@@ -1,1 +1,242 @@
+name: Build MAMAHALA 4.7 iOS
 
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Dependencies & Setup Theos
+        run: |
+          brew install ldid xz
+          export THEOS=/opt/theos
+          sudo mkdir -p $THEOS
+          sudo chown -R $(whoami) $THEOS
+          git clone --depth 1 --recursive https://github.com/theos/theos.git $THEOS
+          curl -sL https://github.com/theos/sdks/archive/master.tar.gz | tar -xz -C $THEOS/sdks --strip-components=1
+
+      - name: Extract Source & SDK 4.7
+        run: |
+          mkdir -p work_src work_sdk
+          unzip -q "inoy.zip" -d work_src
+          unzip -q "MUELLER SDK IOS 4.7.zip" -d work_sdk
+
+          # پاککردنەوەی فایلە زیادەکانی macOS
+          find work_src work_sdk -name "__MACOSX" -exec rm -rf {} + 2>/dev/null || true
+          find work_src work_sdk -name ".DS_Store" -delete 2>/dev/null || true
+
+          # دۆزینەوەی فۆڵدەری سەرەکی سۆرس و SDK
+          SRC_DIR=$(dirname $(find work_src -name "Makefile" | head -n 1))
+          SDK_HPP=$(find work_sdk -name "SDK.hpp" | head -n 1)
+          SDK_ROOT=$(dirname "$SDK_HPP")
+
+          echo "SRC_DIR=$SRC_DIR" >> $GITHUB_ENV
+          echo "SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
+
+          mkdir -p "$SRC_DIR/SDK"
+          cp -f "$SDK_HPP" "$SRC_DIR/SDK.hpp"
+          find "$SDK_ROOT" -type f \( -name "MUELLER-IOS_*" \) -exec cp -f {} "$SRC_DIR/SDK/" \;
+
+      - name: Patch Offsets (4.7.0), SDK & Branding (MAMAHALA)
+        run: |
+          python3 - << 'EOF'
+          import os, re, glob
+
+          src_dir = os.environ["SRC_DIR"]
+          print("Patching directory:", src_dir)
+
+          # 1. چاککردنی Makefile بۆ MAMAHALA و MUELLER-IOS SDK 4.7
+          makefile_path = os.path.join(src_dir, "Makefile")
+          with open(makefile_path, "r", encoding="utf-8", errors="ignore") as f:
+              mk = f.read()
+
+          mk = mk.replace("M7MD", "MAMAHALA")
+          mk = mk.replace("SHANKS_PUBGM_", "MUELLER-IOS_")
+          mk = mk.replace("$(wildcard Menux/*.mm)$(wildcard", "$(wildcard Menux/*.mm) $(wildcard")
+          mk = mk.replace("MAMAHALA_CFLAGS += -I/opt/theos/include", "MAMAHALA_CFLAGS += -I/opt/theos/include -I.")
+          mk = mk.replace("MAMAHALA_CCFLAGS = -w", "MAMAHALA_CCFLAGS = -w -I.")
+
+          with open(makefile_path, "w", encoding="utf-8") as f:
+              f.write(mk)
+
+          # 2. دروستکردنی MAMAHALA.plist بۆ هەموو وەشانەکان (TW, GL, KR, VNG)
+          old_plist = os.path.join(src_dir, "M7MD.plist")
+          if os.path.exists(old_plist):
+              os.remove(old_plist)
+
+          plist_content = """<?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>Filter</key>
+              <dict>
+                  <key>Bundles</key>
+                  <array>
+                      <string>com.rekoo.pubgm</string>
+                      <string>com.tencent.ig</string>
+                      <string>com.pubg.krmobile</string>
+                      <string>vn.vng.pubgmobile</string>
+                  </array>
+              </dict>
+          </dict>
+          </plist>
+          """
+          with open(os.path.join(src_dir, "MAMAHALA.plist"), "w", encoding="utf-8") as f:
+              f.write(plist_content)
+
+          # 3. ئەپدەیتکردنی ئۆفسێتەکانی 4.7.0 لە Engine.mm
+          engine_mm = os.path.join(src_dir, "Menux", "Engine.mm")
+          if os.path.exists(engine_mm):
+              with open(engine_mm, "r", encoding="utf-8", errors="ignore") as f:
+                  eng = f.read()
+
+              # گۆڕینی obbbbl() بۆ GUObjectArray 4.7.0
+              new_obbbbl = """long obbbbl() {
+              NSDictionary *infoDictionary = [[NSBundle mainBundle] infoDictionary];
+              NSString *BundID = [infoDictionary objectForKey:@"CFBundleIdentifier"];
+              if([BundID containsString:@"rekoo"]){
+                  return getRealOffset(0x10AF7CE68); // TW 4.7.0
+              }
+              if([BundID containsString:@"com.tencent.ig"]){
+                  return getRealOffset(0x10AEEA7E8); // GL 4.7.0
+              }
+              if([BundID containsString:@"kr"]){
+                  return getRealOffset(0x10AAD3898); // KR 4.7.0
+              }
+              if([BundID containsString:@"vn.vng.pubgmobile"]){
+                  return getRealOffset(0x10AAAC2E8); // VNG 4.7.0
+              }
+              return getRealOffset(0x10AF7CE68);
+          };"""
+              eng = re.sub(r"long\s+obbbbl\s*\(\)\s*\{.*?\};", new_obbbbl, eng, flags=re.S)
+
+              # گۆڕینی GetGNames() بۆ GNames 4.7.0 + زیادکردنی ActorDecryOffset 4.7.0
+              new_gnames = """uintptr_t GetActorDecryOffset_47() {
+              NSDictionary *infoDictionary = [[NSBundle mainBundle] infoDictionary];
+              NSString *BundID = [infoDictionary objectForKey:@"CFBundleIdentifier"];
+              if([BundID containsString:@"rekoo"]) return 0x1068B0B30; // TW 4.7.0
+              if([BundID containsString:@"ig"])    return 0x106800304; // GL 4.7.0
+              if([BundID containsString:@"kr"])    return 0x10658EC7C; // KR 4.7.0
+              if([BundID containsString:@"vn"])    return 0x1065AA240; // VNG 4.7.0
+              return 0x1068B0B30;
+          }
+
+          TNameEntryArray *GetGNames() {
+              NSDictionary *infoDictionary = [[NSBundle mainBundle] infoDictionary];
+              NSString *BundID = [infoDictionary objectForKey:@"CFBundleIdentifier"];
+              if([BundID containsString:@"rekoo"]){
+                  return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x10553879C))(); // TW 4.7.0
+              }
+              if([BundID containsString:@"ig"]){
+                  return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x105487F70))(); // GL 4.7.0
+              }
+              if([BundID containsString:@"kr"]){
+                  return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x10522AC98))(); // KR 4.7.0
+              }
+              if([BundID containsString:@"vn"]){
+                  return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x105231F04))(); // VNG 4.7.0
+              }
+              return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x10553879C))();
+          }"""
+              eng = re.sub(r"TNameEntryArray\s*\*\s*GetGNames\s*\(\)\s*\{.*?\n\s*\}", new_gnames, eng, flags=re.S)
+
+              # چارەسەرکردنی خوێندنەوەی ئەکتەرەکان (0xA0) بۆ ئەوەی لە 4.7.0 کراش نەکات
+              new_get_actors = """std::vector<AActor *> getActors() {
+              std::vector<AActor *> actors;
+              auto World = GetFullWorld();
+              if (!World) return actors;
+              TArray<AActor *> Actors2;
+              UGameplayStatics::GetAllActorsOfClass((UObject *)World, AActor::StaticClass(), &Actors2);
+              for (int i = 0; i < Actors2.Num(); i++) {
+                  if (Actors2[i]) actors.push_back(Actors2[i]);
+              }
+              return actors;
+          }"""
+              eng = re.sub(r"std::vector<AActor\s*\*>\s*getActors\s*\(\)\s*\{.*?\n\}", new_get_actors, eng, flags=re.S)
+
+              # گۆڕینی خوێندنەوەی ڕاستەوخۆی 0xA0 لە ناو RenderESP و فەنکشنەکانی تر
+              eng = eng.replace(
+                  "auto Actors = *(TArray<AActor*>*)((uintptr_t)GWorld->PersistentLevel + 0xA0);",
+                  "TArray<AActor*> Actors; UGameplayStatics::GetAllActorsOfClass((UObject*)GWorld, AActor::StaticClass(), &Actors);"
+              )
+              eng = eng.replace(
+                  "TArray<AActor *> Actors = *(TArray<AActor *> *)((uintptr_t)PersistentLevel + Actors_Offset);",
+                  "TArray<AActor *> Actors; UGameplayStatics::GetAllActorsOfClass((UObject *)GWorlld, ASTExtraPlayerCharacter::StaticClass(), &Actors);"
+              )
+
+              # گۆڕینی ناوە کۆنەکان لە Engine.mm بۆ MAMAHALA
+              eng = eng.replace('make_string("TkVYVCBJT1M=")', 'make_string("TUFTQUhBTEE=")')
+              eng = eng.replace('L"Official group：720082449"', 'L"MAMAHALA 4.7.0"')
+
+              with open(engine_mm, "w", encoding="utf-8") as f:
+                  f.write(eng)
+
+          # 4. گۆڕینی هەموو ناوەکان لە Menu.mm و تەواوی فایلەکانی تر بۆ MAMAHALA
+          replacements = [
+              ('make_string("NEXT PUBGM 4.6.0")', 'std::string("TUFTQUhBTEEgNC43LjA=")'),
+              ('make_string("N E X T")', 'std::string("TUFTQUhBTEE=")'),
+              ('make_string("NEXT")', 'std::string("MAMAHALA")'),
+              ('make_string("@mci_h")', 'std::string("MAMAHALA")'),
+              ('Welcome To CHEAT', 'Welcome To MAMAHALA'),
+              ('PUBG MOBILE SECURITY BYPASS SYSTEM v1.1.0', 'MAMAHALA SECURITY BYPASS SYSTEM 4.7'),
+              ('dolphins.ini', 'mamahala.ini'),
+              ('DOLPHIN', 'MAMAHALA'),
+              ('Dolphin', 'MAMAHALA'),
+              ('@mci_h', 'MAMAHALA'),
+              ('NEXT IOS', 'MAMAHALA'),
+              ('NEXT PUBGM', 'MAMAHALA'),
+          ]
+
+          # گۆڕینی هەر ئۆفسێتێکی کۆن ئەگەر لە فایلی تردا مابێت
+          offset_replacements = [
+              ("0x10AB86B98", "0x10AAD3898"),
+              ("0x10ab65e18", "0x10AF7CE68"),
+              ("0x10A692D18", "0x10AAAC2E8"),
+              ("0x105301C24", "0x10522AC98"),
+              ("0x1052DB4F4", "0x10553879C"),
+              ("0x104FD0B5C", "0x105231F04"),
+          ]
+
+          for root, _, files in os.walk(src_dir):
+              if "/SDK" in root:
+                  continue
+              for fn in files:
+                  if fn.endswith((".mm", ".m", ".cpp", ".hpp", ".h")):
+                      fp = os.path.join(root, fn)
+                      with open(fp, "r", encoding="utf-8", errors="ignore") as f:
+                          content = f.read()
+                      orig = content
+                      for old, new in replacements + offset_replacements:
+                          content = content.replace(old, new)
+                      if content != orig:
+                          with open(fp, "w", encoding="utf-8") as f:
+                              f.write(content)
+                          print("Updated:", fp)
+          EOF
+
+      - name: Compile MAMAHALA.dylib
+        run: |
+          export THEOS=/opt/theos
+          cd "$SRC_DIR"
+          make package FINALPACKAGE=1 || make FINALPACKAGE=1
+
+      - name: Prepare Output Artifacts
+        run: |
+          mkdir -p release_output
+          find "$SRC_DIR" -name "MAMAHALA.dylib" -exec cp -f {} release_output/ \;
+          find "$SRC_DIR" -name "*.deb" -exec cp -f {} release_output/ \;
+          cp -f "$SRC_DIR/MAMAHALA.plist" release_output/
+          ls -la release_output/
+
+      - name: Upload MAMAHALA 4.7 Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAMAHALA-4.7-iOS
+          path: release_output/
