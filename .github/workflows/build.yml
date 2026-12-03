@@ -28,11 +28,9 @@ jobs:
           unzip -q "inoy.zip" -d work_src
           unzip -q "MUELLER SDK IOS 4.7.zip" -d work_sdk
 
-          # پاککردنەوەی فایلە زیادەکانی macOS
           find work_src work_sdk -name "__MACOSX" -exec rm -rf {} + 2>/dev/null || true
           find work_src work_sdk -name ".DS_Store" -delete 2>/dev/null || true
 
-          # دۆزینەوەی فۆڵدەری سەرەکی سۆرس و SDK
           SRC_DIR=$(dirname $(find work_src -name "Makefile" | head -n 1))
           SDK_HPP=$(find work_sdk -name "SDK.hpp" | head -n 1)
           SDK_ROOT=$(dirname "$SDK_HPP")
@@ -42,17 +40,42 @@ jobs:
 
           mkdir -p "$SRC_DIR/SDK"
           cp -f "$SDK_HPP" "$SRC_DIR/SDK.hpp"
-          find "$SDK_ROOT" -type f \( -name "MUELLER-IOS_*" \) -exec cp -f {} "$SRC_DIR/SDK/" \;
+          find "$SDK_ROOT" -type f -name "MUELLER-IOS_*" -exec cp -f {} "$SRC_DIR/SDK/" \;
 
-      - name: Patch Offsets (4.7.0), SDK & Branding (MAMAHALA)
+      - name: Patch Offsets (4.7.0), SDK Compatibility & MAMAHALA Branding
         run: |
           python3 - << 'EOF'
-          import os, re, glob
+          import os, re
 
           src_dir = os.environ["SRC_DIR"]
-          print("Patching directory:", src_dir)
 
-          # 1. چاککردنی Makefile بۆ MAMAHALA و MUELLER-IOS SDK 4.7
+          def replace_cpp_function(code, signature_pattern, replacement_code):
+              match = re.search(signature_pattern, code)
+              if not match:
+                  print("Warning: signature not found:", signature_pattern)
+                  return code
+              start_idx = match.start()
+              brace_start = code.find("{", match.end() - 1)
+              if brace_start == -1:
+                  return code
+              depth = 0
+              i = brace_start
+              n = len(code)
+              while i < n:
+                  ch = code[i]
+                  if ch == '{':
+                      depth += 1
+                  elif ch == '}':
+                      depth -= 1
+                      if depth == 0:
+                          end_idx = i + 1
+                          if end_idx < n and code[end_idx] == ';':
+                              end_idx += 1
+                          return code[:start_idx] + replacement_code + code[end_idx:]
+                  i += 1
+              return code
+
+          # 1. چاککردنی Makefile
           makefile_path = os.path.join(src_dir, "Makefile")
           with open(makefile_path, "r", encoding="utf-8", errors="ignore") as f:
               mk = f.read()
@@ -66,7 +89,7 @@ jobs:
           with open(makefile_path, "w", encoding="utf-8") as f:
               f.write(mk)
 
-          # 2. دروستکردنی MAMAHALA.plist بۆ هەموو وەشانەکان (TW, GL, KR, VNG)
+          # 2. دروستکردنی MAMAHALA.plist بۆ TW, GL, KR, VNG
           old_plist = os.path.join(src_dir, "M7MD.plist")
           if os.path.exists(old_plist):
               os.remove(old_plist)
@@ -91,13 +114,49 @@ jobs:
           with open(os.path.join(src_dir, "MAMAHALA.plist"), "w", encoding="utf-8") as f:
               f.write(plist_content)
 
-          # 3. ئەپدەیتکردنی ئۆفسێتەکانی 4.7.0 لە Engine.mm
+          # 3. پشکنینی UVehicleCommonComponent لەناو SDK 4.7 بۆ چارەسەرکردنی HP و Fuel
+          ste_classes = os.path.join(src_dir, "SDK", "MUELLER-IOS_ShadowTrackerExtra_classes.hpp")
+          veh_block = ""
+          if os.path.exists(ste_classes):
+              with open(ste_classes, "r", encoding="utf-8", errors="ignore") as f:
+                  ste_txt = f.read()
+              m_veh = re.search(r"class\s+UVehicleCommonComponent\b.*?\n\};", ste_txt, flags=re.S)
+              if m_veh:
+                  veh_block = m_veh.group(0)
+                  print("Found UVehicleCommonComponent in SDK 4.7")
+
+          def resolve_veh_member(member_name, fallback_expr):
+              if not veh_block:
+                  return fallback_expr
+              if re.search(r"\b" + member_name + r"\s*;", veh_block):
+                  return f"vhebase->{member_name}"
+              if re.search(r"\bGet" + member_name + r"\s*\(", veh_block):
+                  return f"vhebase->Get{member_name}()"
+              alt_map = {
+                  "HP": ["Health", "CurrentHP", "CurHP", "VehicleHP"],
+                  "HPMax": ["HealthMax", "MaxHP", "MaxHealth", "VehicleHPMax"],
+                  "Fuel": ["CurrentFuel", "CurFuel", "Oil", "CurrentOil"],
+                  "FuelMax": ["MaxFuel", "MaxOil", "OilMax"]
+              }
+              for alt in alt_map.get(member_name, []):
+                  if re.search(r"\b" + alt + r"\s*;", veh_block):
+                      return f"vhebase->{alt}"
+                  if re.search(r"\bGet" + alt + r"\s*\(", veh_block):
+                      return f"vhebase->Get{alt}()"
+              return fallback_expr
+
+          hp_expr = resolve_veh_member("HP", "100.0f")
+          hpmax_expr = resolve_veh_member("HPMax", "100.0f")
+          fuel_expr = resolve_veh_member("Fuel", "100.0f")
+          fuelmax_expr = resolve_veh_member("FuelMax", "100.0f")
+          print("Vehicle mappings:", hp_expr, hpmax_expr, fuel_expr, fuelmax_expr)
+
+          # 4. ئەپدەیتکردنی Engine.mm بەبێ تێکدانی کەوانەکان
           engine_mm = os.path.join(src_dir, "Menux", "Engine.mm")
           if os.path.exists(engine_mm):
               with open(engine_mm, "r", encoding="utf-8", errors="ignore") as f:
                   eng = f.read()
 
-              # گۆڕینی obbbbl() بۆ GUObjectArray 4.7.0
               new_obbbbl = """long obbbbl() {
               NSDictionary *infoDictionary = [[NSBundle mainBundle] infoDictionary];
               NSString *BundID = [infoDictionary objectForKey:@"CFBundleIdentifier"];
@@ -115,20 +174,9 @@ jobs:
               }
               return getRealOffset(0x10AF7CE68);
           };"""
-              eng = re.sub(r"long\s+obbbbl\s*\(\)\s*\{.*?\};", new_obbbbl, eng, flags=re.S)
+              eng = replace_cpp_function(eng, r"long\s+obbbbl\s*\(\s*\)\s*\{", new_obbbbl)
 
-              # گۆڕینی GetGNames() بۆ GNames 4.7.0 + زیادکردنی ActorDecryOffset 4.7.0
-              new_gnames = """uintptr_t GetActorDecryOffset_47() {
-              NSDictionary *infoDictionary = [[NSBundle mainBundle] infoDictionary];
-              NSString *BundID = [infoDictionary objectForKey:@"CFBundleIdentifier"];
-              if([BundID containsString:@"rekoo"]) return 0x1068B0B30; // TW 4.7.0
-              if([BundID containsString:@"ig"])    return 0x106800304; // GL 4.7.0
-              if([BundID containsString:@"kr"])    return 0x10658EC7C; // KR 4.7.0
-              if([BundID containsString:@"vn"])    return 0x1065AA240; // VNG 4.7.0
-              return 0x1068B0B30;
-          }
-
-          TNameEntryArray *GetGNames() {
+              new_gnames = """TNameEntryArray *GetGNames() {
               NSDictionary *infoDictionary = [[NSBundle mainBundle] infoDictionary];
               NSString *BundID = [infoDictionary objectForKey:@"CFBundleIdentifier"];
               if([BundID containsString:@"rekoo"]){
@@ -145,9 +193,8 @@ jobs:
               }
               return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x10553879C))();
           }"""
-              eng = re.sub(r"TNameEntryArray\s*\*\s*GetGNames\s*\(\)\s*\{.*?\n\s*\}", new_gnames, eng, flags=re.S)
+              eng = replace_cpp_function(eng, r"TNameEntryArray\s*\*\s*GetGNames\s*\(\s*\)\s*\{", new_gnames)
 
-              # چارەسەرکردنی خوێندنەوەی ئەکتەرەکان (0xA0) بۆ ئەوەی لە 4.7.0 کراش نەکات
               new_get_actors = """std::vector<AActor *> getActors() {
               std::vector<AActor *> actors;
               auto World = GetFullWorld();
@@ -159,9 +206,9 @@ jobs:
               }
               return actors;
           }"""
-              eng = re.sub(r"std::vector<AActor\s*\*>\s*getActors\s*\(\)\s*\{.*?\n\}", new_get_actors, eng, flags=re.S)
+              eng = replace_cpp_function(eng, r"std::vector<AActor\s*\*>\s*getActors\s*\(\s*\)\s*\{", new_get_actors)
 
-              # گۆڕینی خوێندنەوەی ڕاستەوخۆی 0xA0 لە ناو RenderESP و فەنکشنەکانی تر
+              # گۆڕینی خوێندنەوەی 0xA0 بۆ GetAllActorsOfClass
               eng = eng.replace(
                   "auto Actors = *(TArray<AActor*>*)((uintptr_t)GWorld->PersistentLevel + 0xA0);",
                   "TArray<AActor*> Actors; UGameplayStatics::GetAllActorsOfClass((UObject*)GWorld, AActor::StaticClass(), &Actors);"
@@ -171,19 +218,33 @@ jobs:
                   "TArray<AActor *> Actors; UGameplayStatics::GetAllActorsOfClass((UObject *)GWorlld, ASTExtraPlayerCharacter::StaticClass(), &Actors);"
               )
 
-              # گۆڕینی ناوە کۆنەکان لە Engine.mm بۆ MAMAHALA
+              # چاککردنی HP و Fuel لە Vehicle ESP
+              eng = eng.replace("vhebase->HPMax", hpmax_expr)
+              eng = eng.replace("vhebase->HP", hp_expr)
+              eng = eng.replace("vhebase->FuelMax", fuelmax_expr)
+              eng = eng.replace("vhebase->Fuel", fuel_expr)
+
+              # ناوی MAMAHALA لە Engine.mm
               eng = eng.replace('make_string("TkVYVCBJT1M=")', 'make_string("TUFTQUhBTEE=")')
               eng = eng.replace('L"Official group：720082449"', 'L"MAMAHALA 4.7.0"')
 
               with open(engine_mm, "w", encoding="utf-8") as f:
                   f.write(eng)
 
-          # 4. گۆڕینی هەموو ناوەکان لە Menu.mm و تەواوی فایلەکانی تر بۆ MAMAHALA
-          replacements = [
-              ('make_string("NEXT PUBGM 4.6.0")', 'std::string("TUFTQUhBTEEgNC43LjA=")'),
-              ('make_string("N E X T")', 'std::string("TUFTQUhBTEE=")'),
-              ('make_string("NEXT")', 'std::string("MAMAHALA")'),
-              ('make_string("@mci_h")', 'std::string("MAMAHALA")'),
+          # 5. گۆڕینی ناوەکان لە Menu.mm و تەواوی سۆرسەکە بۆ MAMAHALA
+          menu_mm = os.path.join(src_dir, "Menux", "Menu.mm")
+          if os.path.exists(menu_mm):
+              with open(menu_mm, "r", encoding="utf-8", errors="ignore") as f:
+                  mn = f.read()
+              mn = mn.replace('std::string w1 = make_string("NEXT PUBGM 4.6.0");', 'std::string w1 = std::string("TUFTQUhBTEEgNC43LjA=");')
+              mn = mn.replace('make_string("N E X T")', 'std::string("TUFTQUhBTEE=")')
+              mn = mn.replace('make_string("NEXT")', 'std::string("MAMAHALA")')
+              mn = mn.replace('std::string r1 = make_string("@mci_h");', 'std::string r1 = std::string("TUFTQUhBTEE=");')
+              mn = mn.replace('make_string("@mci_h")', 'std::string("MAMAHALA")')
+              with open(menu_mm, "w", encoding="utf-8") as f:
+                  f.write(mn)
+
+          general_replacements = [
               ('Welcome To CHEAT', 'Welcome To MAMAHALA'),
               ('PUBG MOBILE SECURITY BYPASS SYSTEM v1.1.0', 'MAMAHALA SECURITY BYPASS SYSTEM 4.7'),
               ('dolphins.ini', 'mamahala.ini'),
@@ -192,16 +253,12 @@ jobs:
               ('@mci_h', 'MAMAHALA'),
               ('NEXT IOS', 'MAMAHALA'),
               ('NEXT PUBGM', 'MAMAHALA'),
-          ]
-
-          # گۆڕینی هەر ئۆفسێتێکی کۆن ئەگەر لە فایلی تردا مابێت
-          offset_replacements = [
-              ("0x10AB86B98", "0x10AAD3898"),
-              ("0x10ab65e18", "0x10AF7CE68"),
-              ("0x10A692D18", "0x10AAAC2E8"),
-              ("0x105301C24", "0x10522AC98"),
-              ("0x1052DB4F4", "0x10553879C"),
-              ("0x104FD0B5C", "0x105231F04"),
+              ('0x10AB86B98', '0x10AAD3898'),
+              ('0x10ab65e18', '0x10AF7CE68'),
+              ('0x10A692D18', '0x10AAAC2E8'),
+              ('0x105301C24', '0x10522AC98'),
+              ('0x1052DB4F4', '0x10553879C'),
+              ('0x104FD0B5C', '0x105231F04'),
           ]
 
           for root, _, files in os.walk(src_dir):
@@ -213,12 +270,11 @@ jobs:
                       with open(fp, "r", encoding="utf-8", errors="ignore") as f:
                           content = f.read()
                       orig = content
-                      for old, new in replacements + offset_replacements:
+                      for old, new in general_replacements:
                           content = content.replace(old, new)
                       if content != orig:
                           with open(fp, "w", encoding="utf-8") as f:
                               f.write(content)
-                          print("Updated:", fp)
           EOF
 
       - name: Compile MAMAHALA.dylib
