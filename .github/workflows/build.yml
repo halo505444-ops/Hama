@@ -1,4 +1,4 @@
-name: Build MAMAHALA 4.7 Royal Edition
+name: Build MAMAHALA 4.7 AI Neural Edition
 
 on:
   push:
@@ -42,12 +42,15 @@ jobs:
           cp -f "$SDK_HPP" "$SRC_DIR/SDK.hpp"
           find "$SDK_ROOT" -type f -name "MUELLER-IOS_*" -exec cp -f {} "$SRC_DIR/SDK/" \;
 
-      - name: Apply 4.7 Offsets, SDK Fixes & Royal Obsidian-Gold UI
+      - name: Apply 4.7 Offsets, Fix MAMAHALA Name & Build AI Neural UI
         run: |
           python3 - << 'EOF'
-          import os, re
+          import os, re, base64
 
           src_dir = os.environ["SRC_DIR"]
+
+          def b64(s):
+              return base64.b64encode(s.encode("utf-8")).decode("utf-8")
 
           def replace_cpp_function(code, signature_pattern, replacement_code):
               match = re.search(signature_pattern, code)
@@ -74,6 +77,23 @@ jobs:
                           return code[:start_idx] + replacement_code + code[end_idx:]
                   i += 1
               return code
+
+          def extract_cpp_block(code, start_pos):
+              brace_start = code.find("{", start_pos)
+              if brace_start == -1:
+                  return "", -1
+              depth = 0
+              i = brace_start
+              n = len(code)
+              while i < n:
+                  if code[i] == '{':
+                      depth += 1
+                  elif code[i] == '}':
+                      depth -= 1
+                      if depth == 0:
+                          return code[brace_start + 1:i], i + 1
+                  i += 1
+              return "", -1
 
           # 1. چاککردنی Makefile
           makefile_path = os.path.join(src_dir, "Makefile")
@@ -220,186 +240,420 @@ jobs:
               eng = eng.replace("vhebase->FuelMax", fuelmax_expr)
               eng = eng.replace("vhebase->Fuel", fuel_expr)
 
-              eng = eng.replace('make_string("TkVYVCBJT1M=")', 'make_string("TUFTQUhBTEE=")')
-              eng = eng.replace('L"Official group：720082449"', 'L"MAMAHALA ROYAL 4.7.0"')
+              # چاککردنی ناوی Base64 بۆ MAMAHALA بە وردی
+              eng = eng.replace('make_string("TkVYVCBJT1M=")', f'make_string("{b64("MAMAHALA")}")')
+              eng = eng.replace('L"Official group：720082449"', 'L"MAMAHALA AI 4.7.0"')
 
               with open(engine_mm, "w", encoding="utf-8") as f:
                   f.write(eng)
 
-          # 5. دیزاینی پاشایانە (Royal Obsidian & Imperial Gold Theme) لە Menu.mm بەبێ دەستکاریکردنی تایبەتمەندییەکان
-          royal_theme_code = """
-          // === MAMAHALA ROYAL OBSIDIAN & GOLD THEME ===
-          static inline void ApplyRoyalMamahalaTheme() {
-              ImGuiStyle& style = ImGui::GetStyle();
-              style.WindowPadding     = ImVec2(14.0f, 14.0f);
-              style.FramePadding      = ImVec2(10.0f, 7.0f);
-              style.CellPadding       = ImVec2(8.0f, 6.0f);
-              style.ItemSpacing       = ImVec2(10.0f, 9.0f);
-              style.ItemInnerSpacing  = ImVec2(8.0f, 6.0f);
-              style.TouchExtraPadding = ImVec2(2.0f, 2.0f);
-              style.IndentSpacing     = 20.0f;
-              style.ScrollbarSize     = 11.0f;
-              style.GrabMinSize       = 14.0f;
-
-              style.WindowBorderSize  = 1.6f;
-              style.ChildBorderSize   = 1.1f;
-              style.PopupBorderSize   = 1.3f;
-              style.FrameBorderSize   = 1.0f;
-              style.TabBorderSize     = 1.0f;
-
-              style.WindowRounding    = 16.0f;
-              style.ChildRounding     = 12.0f;
-              style.FrameRounding     = 9.0f;
-              style.PopupRounding     = 12.0f;
-              style.ScrollbarRounding = 10.0f;
-              style.GrabRounding      = 8.0f;
-              style.TabRounding       = 9.0f;
-
-              style.WindowTitleAlign  = ImVec2(0.50f, 0.50f);
-              style.ButtonTextAlign   = ImVec2(0.50f, 0.50f);
-
-              ImVec4* colors = style.Colors;
-              // پاشبنەمای ڕەشی شاهانەی قووڵ (Royal Obsidian)
-              colors[ImGuiCol_WindowBg]             = ImVec4(0.055f, 0.055f, 0.070f, 0.96f);
-              colors[ImGuiCol_ChildBg]              = ImVec4(0.082f, 0.080f, 0.102f, 0.92f);
-              colors[ImGuiCol_PopupBg]              = ImVec4(0.065f, 0.065f, 0.082f, 0.98f);
-
-              // لێواری زێڕینی پاشایانە (Imperial Gold)
-              colors[ImGuiCol_Border]               = ImVec4(0.85f, 0.68f, 0.22f, 0.65f);
-              colors[ImGuiCol_BorderShadow]         = ImVec4(0.85f, 0.65f, 0.15f, 0.14f);
-
-              // سەرپەڕە (Title Bar)
-              colors[ImGuiCol_TitleBg]              = ImVec4(0.08f, 0.07f, 0.05f, 1.00f);
-              colors[ImGuiCol_TitleBgActive]        = ImVec4(0.14f, 0.11f, 0.05f, 1.00f);
-              colors[ImGuiCol_TitleBgCollapsed]     = ImVec4(0.07f, 0.06f, 0.05f, 0.95f);
-
-              // نووسینەکان (عاجی و زێڕینی ڕوون)
-              colors[ImGuiCol_Text]                 = ImVec4(0.98f, 0.96f, 0.90f, 1.00f);
-              colors[ImGuiCol_TextDisabled]         = ImVec4(0.58f, 0.54f, 0.45f, 1.00f);
-
-              // خانە و چێکبۆکس و سلایدەرەکان
-              colors[ImGuiCol_FrameBg]              = ImVec4(0.11f, 0.105f, 0.135f, 1.00f);
-              colors[ImGuiCol_FrameBgHovered]       = ImVec4(0.22f, 0.18f, 0.09f, 0.95f);
-              colors[ImGuiCol_FrameBgActive]        = ImVec4(0.32f, 0.25f, 0.10f, 1.00f);
-
-              // نیشانەی سەح (CheckMark) و سلایدەر (SliderGrab) بە زێڕی درەوشاوە
-              colors[ImGuiCol_CheckMark]            = ImVec4(0.98f, 0.80f, 0.26f, 1.00f);
-              colors[ImGuiCol_SliderGrab]           = ImVec4(0.92f, 0.73f, 0.22f, 1.00f);
-              colors[ImGuiCol_SliderGrabActive]     = ImVec4(1.00f, 0.85f, 0.34f, 1.00f);
-
-              // دوگمە شاهانەکان
-              colors[ImGuiCol_Button]               = ImVec4(0.15f, 0.13f, 0.09f, 0.95f);
-              colors[ImGuiCol_ButtonHovered]        = ImVec4(0.78f, 0.60f, 0.18f, 0.92f);
-              colors[ImGuiCol_ButtonActive]         = ImVec4(0.95f, 0.76f, 0.24f, 1.00f);
-
-              // هێدەر و بەشەکان (CollapsingHeader / Selectable)
-              colors[ImGuiCol_Header]               = ImVec4(0.24f, 0.19f, 0.08f, 0.85f);
-              colors[ImGuiCol_HeaderHovered]        = ImVec4(0.75f, 0.58f, 0.17f, 0.85f);
-              colors[ImGuiCol_HeaderActive]         = ImVec4(0.92f, 0.73f, 0.22f, 1.00f);
-
-              // تابەکان (Tabs)
-              colors[ImGuiCol_Tab]                  = ImVec4(0.11f, 0.10f, 0.09f, 0.95f);
-              colors[ImGuiCol_TabHovered]           = ImVec4(0.76f, 0.58f, 0.17f, 0.90f);
-              colors[ImGuiCol_TabActive]            = ImVec4(0.88f, 0.69f, 0.20f, 1.00f);
-              colors[ImGuiCol_TabUnfocused]         = ImVec4(0.09f, 0.09f, 0.10f, 0.90f);
-              colors[ImGuiCol_TabUnfocusedActive]   = ImVec4(0.45f, 0.35f, 0.12f, 0.95f);
-
-              // سکڕۆڵباڕ و هێڵی جیاکەرەوە
-              colors[ImGuiCol_Separator]            = ImVec4(0.85f, 0.68f, 0.22f, 0.45f);
-              colors[ImGuiCol_SeparatorHovered]     = ImVec4(0.96f, 0.78f, 0.26f, 0.85f);
-              colors[ImGuiCol_SeparatorActive]      = ImVec4(1.00f, 0.84f, 0.32f, 1.00f);
-              colors[ImGuiCol_ScrollbarBg]          = ImVec4(0.05f, 0.05f, 0.06f, 0.60f);
-              colors[ImGuiCol_ScrollbarGrab]        = ImVec4(0.65f, 0.50f, 0.15f, 0.80f);
-              colors[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.88f, 0.69f, 0.20f, 0.95f);
-              colors[ImGuiCol_ScrollbarGrabActive]  = ImVec4(1.00f, 0.82f, 0.28f, 1.00f);
-              colors[ImGuiCol_TextSelectedBg]       = ImVec4(0.85f, 0.68f, 0.22f, 0.35f);
-          }
-
-          static inline void DrawRoyalWindowOrnament() {
-              ImDrawList* dl = ImGui::GetWindowDrawList();
-              ImVec2 p = ImGui::GetWindowPos();
-              ImVec2 s = ImGui::GetWindowSize();
-              // هێڵی زێڕینی درەوشاوەی ژێر سەرپەڕەی مینیو
-              dl->AddRectFilledMultiColor(
-                  ImVec2(p.x + 12.0f, p.y + 34.0f),
-                  ImVec2(p.x + s.x - 12.0f, p.y + 36.2f),
-                  IM_COL32(180, 130, 30, 60),
-                  IM_COL32(255, 215, 80, 255),
-                  IM_COL32(255, 215, 80, 255),
-                  IM_COL32(180, 130, 30, 60)
-              );
-              // چوار گۆشەی زێڕینی شاهانە (Royal Corner Accents)
-              ImU32 goldAccent = IM_COL32(255, 212, 75, 230);
-              float len = 18.0f;
-              float pad = 3.0f;
-              // سەرەوە چەپ
-              dl->AddLine(ImVec2(p.x + pad, p.y + pad + 8), ImVec2(p.x + pad, p.y + pad + len), goldAccent, 2.0f);
-              dl->AddLine(ImVec2(p.x + pad + 8, p.y + pad), ImVec2(p.x + pad + len, p.y + pad), goldAccent, 2.0f);
-              // سەرەوە ڕاست
-              dl->AddLine(ImVec2(p.x + s.x - pad, p.y + pad + 8), ImVec2(p.x + s.x - pad, p.y + pad + len), goldAccent, 2.0f);
-              dl->AddLine(ImVec2(p.x + s.x - pad - 8, p.y + pad), ImVec2(p.x + s.x - pad - len, p.y + pad), goldAccent, 2.0f);
-              // خوارەوە چەپ
-              dl->AddLine(ImVec2(p.x + pad, p.y + s.y - pad - 8), ImVec2(p.x + pad, p.y + s.y - pad - len), goldAccent, 2.0f);
-              dl->AddLine(ImVec2(p.x + pad + 8, p.y + s.y - pad), ImVec2(p.x + pad + len, p.y + s.y - pad), goldAccent, 2.0f);
-              // خوارەوە ڕاست
-              dl->AddLine(ImVec2(p.x + s.x - pad, p.y + s.y - pad - 8), ImVec2(p.x + s.x - pad, p.y + s.y - pad - len), goldAccent, 2.0f);
-              dl->AddLine(ImVec2(p.x + s.x - pad - 8, p.y + s.y - pad), ImVec2(p.x + s.x - pad - len, p.y + s.y - pad), goldAccent, 2.0f);
-          }
-          // === END ROYAL THEME ===
-          """
-
+          # 5. دروستکردنی ڕووکاری نوێی تەکنەلۆجی (AI Neural HUD) لە Menu.mm بە پاراستنی 100%ـی تایبەتمەندییەکان
           menu_mm = os.path.join(src_dir, "Menux", "Menu.mm")
           if os.path.exists(menu_mm):
               with open(menu_mm, "r", encoding="utf-8", errors="ignore") as f:
                   mn = f.read()
 
-              # گۆڕینی ناونیشانەکان بۆ شێوازی شاهانەی MAMAHALA
-              mn = mn.replace('std::string w1 = make_string("NEXT PUBGM 4.6.0");', 'std::string w1 = std::string("TUFTQUhBTEEgUk9ZQUwgNC43");')
-              mn = mn.replace('make_string("N E X T")', 'std::string("TUFTQUhBTEE=")')
+              # چاککردنی Base64 بۆ MAMAHALA (پێشتر به هەڵە MASAHALA بوو)
+              mn = mn.replace('make_string("NEXT PUBGM 4.6.0")', f'std::string("{b64("MAMAHALA AI 4.7.0")}")')
+              mn = mn.replace('make_string("N E X T")', f'std::string("{b64("MAMAHALA")}")')
               mn = mn.replace('make_string("NEXT")', 'std::string("MAMAHALA")')
-              mn = mn.replace('std::string r1 = make_string("@mci_h");', 'std::string r1 = std::string("TUFTQUhBTEE=");')
-              mn = mn.replace('make_string("@mci_h")', 'std::string("MAMAHALA")')
+              mn = mn.replace('make_string("@mci_h")', f'std::string("{b64("MAMAHALA")}")')
+              mn = mn.replace('TUFTQUhBTEEgUk9ZQUwgNC43', b64("MAMAHALA AI 4.7.0"))
+              mn = mn.replace('TUFTQUhBTEE=', b64("MAMAHALA"))
+              mn = mn.replace('"v4.2"', '"4.7 AI"')
 
-              # زیادکردنی کۆدی ثیمە شاهانەکە دوای یەکەم #include یان #import
+              # دەرھێنانی بلوکی کۆدەکانی ناو MenuTab 1..8 بۆ ئەوەی هیچ تایبەتمەندییەک ون نەبێت
+              tab_bodies = {}
+              for idx in range(1, 9):
+                  m_case = re.search(rf"case\s+{idx}\s*:", mn)
+                  if m_case:
+                      body, _ = extract_cpp_block(mn, m_case.end())
+                      if body.strip():
+                          tab_bodies[idx] = body
+
+              print("Extracted original tab bodies:", list(tab_bodies.keys()))
+
+              ai_neural_ui_helpers = """
+          // ============================================================================
+          // MAMAHALA AI-CORE NEURAL HUD ENGINE (v4.7)
+          // ============================================================================
+          #include <cmath>
+
+          static inline void ApplyMamahalaNeuralStyle() {
+              ImGuiStyle& s = ImGui::GetStyle();
+              s.WindowPadding      = ImVec2(0.0f, 0.0f);
+              s.FramePadding       = ImVec2(10.0f, 7.0f);
+              s.CellPadding        = ImVec2(8.0f, 6.0f);
+              s.ItemSpacing        = ImVec2(10.0f, 10.0f);
+              s.ItemInnerSpacing   = ImVec2(8.0f, 6.0f);
+              s.TouchExtraPadding  = ImVec2(2.0f, 2.0f);
+              s.IndentSpacing      = 16.0f;
+              s.ScrollbarSize      = 5.0f;
+              s.GrabMinSize        = 14.0f;
+
+              s.WindowBorderSize   = 1.2f;
+              s.ChildBorderSize    = 1.0f;
+              s.PopupBorderSize    = 1.0f;
+              s.FrameBorderSize    = 1.0f;
+              s.TabBorderSize      = 0.0f;
+
+              s.WindowRounding     = 18.0f;
+              s.ChildRounding      = 14.0f;
+              s.FrameRounding      = 10.0f;
+              s.PopupRounding      = 12.0f;
+              s.ScrollbarRounding  = 8.0f;
+              s.GrabRounding       = 10.0f;
+              s.TabRounding        = 10.0f;
+
+              ImVec4* c = s.Colors;
+              // پاشبنەمای کاربۆنی تۆخ (Deep Neural Obsidian)
+              c[ImGuiCol_WindowBg]             = ImVec4(0.035f, 0.042f, 0.062f, 0.96f);
+              c[ImGuiCol_ChildBg]              = ImVec4(0.055f, 0.068f, 0.098f, 0.90f);
+              c[ImGuiCol_PopupBg]              = ImVec4(0.045f, 0.055f, 0.080f, 0.98f);
+
+              // لێواری نیۆن-سیان و تەکنەلۆجی
+              c[ImGuiCol_Border]               = ImVec4(0.00f, 0.82f, 0.98f, 0.35f);
+              c[ImGuiCol_BorderShadow]         = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
+
+              c[ImGuiCol_Text]                 = ImVec4(0.94f, 0.97f, 1.00f, 1.00f);
+              c[ImGuiCol_TextDisabled]         = ImVec4(0.45f, 0.54f, 0.66f, 1.00f);
+
+              c[ImGuiCol_FrameBg]              = ImVec4(0.080f, 0.100f, 0.145f, 1.00f);
+              c[ImGuiCol_FrameBgHovered]       = ImVec4(0.110f, 0.145f, 0.210f, 1.00f);
+              c[ImGuiCol_FrameBgActive]        = ImVec4(0.00f, 0.45f, 0.62f, 0.95f);
+
+              c[ImGuiCol_CheckMark]            = ImVec4(0.00f, 0.92f, 1.00f, 1.00f);
+              c[ImGuiCol_SliderGrab]           = ImVec4(0.00f, 0.86f, 1.00f, 1.00f);
+              c[ImGuiCol_SliderGrabActive]     = ImVec4(0.35f, 0.96f, 1.00f, 1.00f);
+
+              // دوگمەی مۆدێرن (لەبری دوگمە شینە گەورەکەی پێشوو)
+              c[ImGuiCol_Button]               = ImVec4(0.075f, 0.115f, 0.175f, 0.95f);
+              c[ImGuiCol_ButtonHovered]        = ImVec4(0.00f, 0.58f, 0.78f, 0.90f);
+              c[ImGuiCol_ButtonActive]         = ImVec4(0.00f, 0.82f, 0.98f, 1.00f);
+
+              c[ImGuiCol_Header]               = ImVec4(0.00f, 0.48f, 0.65f, 0.45f);
+              c[ImGuiCol_HeaderHovered]        = ImVec4(0.00f, 0.65f, 0.85f, 0.65f);
+              c[ImGuiCol_HeaderActive]         = ImVec4(0.00f, 0.85f, 1.00f, 0.85f);
+
+              c[ImGuiCol_Separator]            = ImVec4(0.00f, 0.82f, 0.98f, 0.22f);
+              c[ImGuiCol_ScrollbarBg]          = ImVec4(0.03f, 0.04f, 0.06f, 0.30f);
+              c[ImGuiCol_ScrollbarGrab]        = ImVec4(0.00f, 0.72f, 0.90f, 0.55f);
+              c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.00f, 0.88f, 1.00f, 0.90f);
+          }
+
+          // گۆڕینی هەموو Checkboxـە کلاسیکەکان بۆ Toggle Switchـی ئەنیمەیشنکراوی AI
+          static inline bool NeuralToggle(const char* label, bool* v) {
+              ImGuiWindow* window = ImGui::GetCurrentWindow();
+              if (window->SkipItems) return false;
+
+              ImGuiContext& g = *GImGui;
+              const ImGuiStyle& style = g.Style;
+              const ImGuiID id = window->GetID(label);
+              const ImVec2 label_size = ImGui::CalcTextSize(label, NULL, true);
+
+              float row_h = 34.0f;
+              float avail_w = ImGui::GetContentRegionAvail().x;
+              if (avail_w < 120.0f) avail_w = 120.0f;
+
+              ImVec2 pos = window->DC.CursorPos;
+              ImRect total_bb(pos, ImVec2(pos.x + avail_w, pos.y + row_h));
+              ImGui::ItemSize(total_bb, style.FramePadding.y);
+              if (!ImGui::ItemAdd(total_bb, id)) return false;
+
+              bool hovered, held;
+              bool pressed = ImGui::ButtonBehavior(total_bb, id, &hovered, &held);
+              if (pressed) {
+                  *v = !(*v);
+                  ImGui::MarkItemEdited(id);
+              }
+
+              ImDrawList* dl = window->DrawList;
+              // کارتی شوشەیی تەکنەلۆجی بۆ هەر بژاردەیەک
+              ImU32 cardBg = *v
+                  ? (hovered ? IM_COL32(12, 46, 68, 220) : IM_COL32(10, 38, 56, 200))
+                  : (hovered ? IM_COL32(20, 27, 42, 210) : IM_COL32(14, 19, 30, 185));
+              ImU32 cardBorder = *v ? IM_COL32(0, 215, 255, 165) : IM_COL32(70, 95, 130, 65);
+
+              dl->AddRectFilled(total_bb.Min, total_bb.Max, cardBg, 10.0f);
+              dl->AddRect(total_bb.Min, total_bb.Max, cardBorder, 10.0f, 0, 1.0f);
+
+              // نیشانەی LED لە لای چەپی کارتەکە
+              ImU32 ledCol = *v ? IM_COL32(0, 235, 255, 255) : IM_COL32(75, 92, 118, 160);
+              dl->AddCircleFilled(ImVec2(pos.x + 13.0f, pos.y + row_h * 0.5f), 3.3f, ledCol);
+
+              // دەقی بژاردەکە
+              ImU32 txtCol = *v ? IM_COL32(242, 250, 255, 255) : IM_COL32(178, 195, 218, 235);
+              dl->AddText(ImVec2(pos.x + 25.0f, pos.y + (row_h - label_size.y) * 0.5f), txtCol, label);
+
+              // سویچی مۆدێرن (Pill Switch) لە لای ڕاست
+              float sw_w = 38.0f;
+              float sw_h = 20.0f;
+              float sw_x = total_bb.Max.x - sw_w - 11.0f;
+              float sw_y = pos.y + (row_h - sw_h) * 0.5f;
+
+              ImU32 trackCol = *v ? IM_COL32(0, 185, 235, 255) : IM_COL32(34, 44, 64, 255);
+              dl->AddRectFilled(ImVec2(sw_x, sw_y), ImVec2(sw_x + sw_w, sw_y + sw_h), trackCol, sw_h * 0.5f);
+              if (*v) {
+                  dl->AddRect(ImVec2(sw_x, sw_y), ImVec2(sw_x + sw_w, sw_y + sw_h), IM_COL32(140, 245, 255, 200), sw_h * 0.5f, 0, 1.0f);
+              }
+
+              float knob_r = 7.2f;
+              float knob_x = *v ? (sw_x + sw_w - knob_r - 3.0f) : (sw_x + knob_r + 3.0f);
+              float knob_y = sw_y + sw_h * 0.5f;
+              dl->AddCircleFilled(ImVec2(knob_x, knob_y), knob_r, IM_COL32(250, 253, 255, 255));
+
+              return pressed;
+          }
+
+          static inline void DrawNeuralBackgroundGrid(ImVec2 p, ImVec2 s) {
+              ImDrawList* dl = ImGui::GetWindowDrawList();
+              float t = (float)ImGui::GetTime();
+              // تۆڕی هێڵکاری تەکنەلۆجی زۆر کاڵ و پڕۆفیشناڵ لە پاشبنەمادا
+              ImU32 gridCol = IM_COL32(0, 200, 255, 11);
+              float step = 28.0f;
+              for (float x = p.x + 18.0f; x < p.x + s.x - 10.0f; x += step) {
+                  dl->AddLine(ImVec2(x, p.y + 48.0f), ImVec2(x, p.y + s.y - 8.0f), gridCol, 1.0f);
+              }
+              for (float y = p.y + 52.0f; y < p.y + s.y - 10.0f; y += step) {
+                  dl->AddLine(ImVec2(p.x + 10.0f, y), ImVec2(p.x + s.x - 10.0f, y), gridCol, 1.0f);
+              }
+              // هێڵی سکانەری جووڵاوی زۆر نەرم (AI Pulse Line)
+              float scanX = p.x + 20.0f + (fmodf(t * 75.0f, s.x - 40.0f));
+              dl->AddRectFilledMultiColor(
+                  ImVec2(p.x + 14.0f, p.y + 46.0f),
+                  ImVec2(scanX, p.y + 47.8f),
+                  IM_COL32(0, 210, 255, 15),
+                  IM_COL32(0, 240, 255, 220),
+                  IM_COL32(0, 240, 255, 220),
+                  IM_COL32(0, 210, 255, 15)
+              );
+              dl->AddRectFilledMultiColor(
+                  ImVec2(scanX, p.y + 46.0f),
+                  ImVec2(p.x + s.x - 14.0f, p.y + 47.8f),
+                  IM_COL32(0, 240, 255, 220),
+                  IM_COL32(0, 210, 255, 15),
+                  IM_COL32(0, 210, 255, 15),
+                  IM_COL32(0, 240, 255, 220)
+              );
+          }
+          // ============================================================================
+          """
+
+              # گۆڕینی ImGui::Checkbox لەناو بلوکی تابەکان بۆ NeuralToggle بۆ ئەوەی هەموو بژاردەکان ببنە Toggle Switchـی مۆدێرن
+              def upgrade_tab_widgets(code_str):
+                  code_str = re.sub(r"\bImGui::Checkbox\s*\(", "NeuralToggle(", code_str)
+                  return code_str
+
+              # زیادکردنی کۆدی ستایل و ویجێتە نوێیەکان لە سەرەتای Menu.mm
               inc_matches = list(re.finditer(r"^\s*#(?:include|import)\s+[<\"].*?[>\"]\s*$", mn, flags=re.M))
               if inc_matches:
                   last_inc_end = inc_matches[-1].end()
-                  mn = mn[:last_inc_end] + "\n" + royal_theme_code + "\n" + mn[last_inc_end:]
+                  mn = mn[:last_inc_end] + "\n" + ai_neural_ui_helpers + "\n" + mn[last_inc_end:]
               else:
-                  mn = royal_theme_code + "\n" + mn
+                  mn = ai_neural_ui_helpers + "\n" + mn
 
-              # چالاککردنی ثیمە شاهانەکە لە پێش ImGui::Begin و کێشانی نەخشە زێڕینەکە لە ناو پەنجەرەکەدا
-              mn = re.sub(
-                  r"(ImGui::Begin\s*\()",
-                  r"ApplyRoyalMamahalaTheme(); \1",
-                  mn
-              )
-              mn = re.sub(
-                  r"(ImGui::Begin\s*\([^;]+?\)\s*;)",
-                  r"\1 DrawRoyalWindowOrnament();",
-                  mn
-              )
+              # دروستکردنەوەی تەواوی ناوەڕۆکی پەنجەرەی سەرەکی بە دیزاینی نوێی AI Neural HUD
+              if len(tab_bodies) >= 4:
+                  t1 = upgrade_tab_widgets(tab_bodies.get(1, ""))
+                  t2 = upgrade_tab_widgets(tab_bodies.get(2, ""))
+                  t3 = upgrade_tab_widgets(tab_bodies.get(3, ""))
+                  t4 = upgrade_tab_widgets(tab_bodies.get(4, ""))
+                  t5 = upgrade_tab_widgets(tab_bodies.get(5, ""))
+                  t6 = upgrade_tab_widgets(tab_bodies.get(6, ""))
+                  t7 = upgrade_tab_widgets(tab_bodies.get(7, ""))
+                  t8 = upgrade_tab_widgets(tab_bodies.get(8, ""))
 
-              # قەبارەیەکی ڕێکوپێکتر و مۆدێرنتر بۆ پەنجەرەی سەرەکی ئەگەر قەبارەی کۆن هەبێت
-              mn = re.sub(
-                  r"ImGui::SetNextWindowSize\s*\(\s*ImVec2\s*\(\s*\d+(?:\.\d+)?f?\s*,\s*\d+(?:\.\d+)?f?\s*\)",
-                  "ImGui::SetNextWindowSize(ImVec2(540.0f, 360.0f)",
-                  mn
-              )
+                  new_main_window_ui = f"""
+              ApplyMamahalaNeuralStyle();
+              ImGui::SetNextWindowSize(ImVec2(590.0f, 385.0f), ImGuiCond_FirstUseEver);
+              ImGui::SetNextWindowPos(ImVec2(90.0f, 55.0f), ImGuiCond_FirstUseEver);
+
+              if (ImGui::Begin("##MAMAHALA_AI_HUD", &IsOpen, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize)) {{
+                  ImDrawList* dl = ImGui::GetWindowDrawList();
+                  ImVec2 wp = ImGui::GetWindowPos();
+                  ImVec2 ws = ImGui::GetWindowSize();
+                  DrawNeuralBackgroundGrid(wp, ws);
+
+                  // === TOP NEURAL HEADER BAR ===
+                  dl->AddRectFilledMultiColor(
+                      wp,
+                      ImVec2(wp.x + ws.x, wp.y + 46.0f),
+                      IM_COL32(8, 16, 28, 250),
+                      IM_COL32(12, 26, 44, 250),
+                      IM_COL32(8, 15, 25, 240),
+                      IM_COL32(6, 11, 18, 240)
+                  );
+
+                  // نیشانەی AI Core Pulse
+                  float pulse = 0.65f + 0.35f * sinf((float)ImGui::GetTime() * 3.5f);
+                  dl->AddCircle(ImVec2(wp.x + 22.0f, wp.y + 23.0f), 8.5f, IM_COL32(0, 225, 255, (int)(180 * pulse)), 24, 1.5f);
+                  dl->AddCircleFilled(ImVec2(wp.x + 22.0f, wp.y + 23.0f), 4.2f, IM_COL32(0, 245, 255, 255));
+
+                  // ناوی فەرمی MAMAHALA AI-CORE
+                  dl->AddText(ImVec2(wp.x + 38.0f, wp.y + 15.0f), IM_COL32(245, 252, 255, 255), "MAMAHALA");
+                  dl->AddText(ImVec2(wp.x + 118.0f, wp.y + 15.0f), IM_COL32(0, 225, 255, 255), "NEURAL CORE  //  PUBGM 4.7");
+
+                  // باجی بارودۆخ (ONLINE Badge) و دوگمەی داخستن
+                  dl->AddRectFilled(ImVec2(ws.x + wp.x - 132.0f, wp.y + 12.0f), ImVec2(ws.x + wp.x - 46.0f, wp.y + 34.0f), IM_COL32(0, 65, 85, 190), 8.0f);
+                  dl->AddRect(ImVec2(ws.x + wp.x - 132.0f, wp.y + 12.0f), ImVec2(ws.x + wp.x - 46.0f, wp.y + 34.0f), IM_COL32(0, 225, 255, 160), 8.0f);
+                  dl->AddCircleFilled(ImVec2(ws.x + wp.x - 120.0f, wp.y + 23.0f), 3.2f, IM_COL32(40, 255, 165, 255));
+                  dl->AddText(ImVec2(ws.x + wp.x - 110.0f, wp.y + 15.5f), IM_COL32(215, 250, 255, 255), "ACTIVE");
+
+                  ImGui::SetCursorPos(ImVec2(ws.x - 36.0f, 10.0f));
+                  ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.14f, 0.08f, 0.11f, 0.90f));
+                  ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.75f, 0.16f, 0.25f, 0.95f));
+                  if (ImGui::Button("X", ImVec2(26.0f, 26.0f))) {{
+                      IsOpen = false;
+                  }}
+                  ImGui::PopStyleColor(2);
+
+                  // === BODY LAYOUT: LEFT AI SIDEBAR + RIGHT MODULE DECK ===
+                  ImGui::SetCursorPos(ImVec2(12.0f, 56.0f));
+                  ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.045f, 0.056f, 0.082f, 0.94f));
+                  ImGui::BeginChild("##AI_Sidebar", ImVec2(142.0f, ws.y - 68.0f), true);
+                  {{
+                      const char* navNames[8] = {{
+                          "CORE SYSTEM",
+                          "VISUAL ESP",
+                          "LOOT RADAR",
+                          "AIM ENGINE",
+                          "SKIN VAULT",
+                          "MEMORY MOD",
+                          "KINEMATICS",
+                          "DIAGNOSTICS"
+                      }};
+                      const char* navCodes[8] = {{ "01", "02", "03", "04", "05", "06", "07", "08" }};
+
+                      ImGui::Spacing();
+                      ImGui::SetCursorPosX(12.0f);
+                      ImGui::TextColored(ImVec4(0.00f, 0.85f, 1.00f, 0.85f), "MODULES");
+                      ImGui::Separator();
+                      ImGui::Spacing();
+
+                      for (int idx = 0; idx < 8; idx++) {{
+                          int tabVal = idx + 1;
+                          bool selected = (MenuTab == tabVal);
+
+                          ImVec2 bp = ImGui::GetCursorScreenPos();
+                          float bw = ImGui::GetContentRegionAvail().x;
+                          float bh = 31.0f;
+
+                          if (ImGui::InvisibleButton(navNames[idx], ImVec2(bw, bh))) {{
+                              MenuTab = tabVal;
+                          }}
+                          bool hov = ImGui::IsItemHovered();
+
+                          ImDrawList* sdl = ImGui::GetWindowDrawList();
+                          if (selected) {{
+                              sdl->AddRectFilledMultiColor(
+                                  bp,
+                                  ImVec2(bp.x + bw, bp.y + bh),
+                                  IM_COL32(0, 175, 225, 95),
+                                  IM_COL32(0, 95, 145, 35),
+                                  IM_COL32(0, 95, 145, 35),
+                                  IM_COL32(0, 175, 225, 95)
+                              );
+                              sdl->AddRect(bp, ImVec2(bp.x + bw, bp.y + bh), IM_COL32(0, 225, 255, 180), 8.0f);
+                              // هێڵی نیۆن لە لای چەپی تابی چالاک
+                              sdl->AddRectFilled(ImVec2(bp.x + 2.0f, bp.y + 5.0f), ImVec2(bp.x + 5.2f, bp.y + bh - 5.0f), IM_COL32(0, 245, 255, 255), 2.0f);
+                          }} else if (hov) {{
+                              sdl->AddRectFilled(bp, ImVec2(bp.x + bw, bp.y + bh), IM_COL32(25, 38, 60, 140), 8.0f);
+                          }}
+
+                          sdl->AddText(ImVec2(bp.x + 11.0f, bp.y + 8.0f), selected ? IM_COL32(0, 240, 255, 255) : IM_COL32(95, 120, 155, 220), navCodes[idx]);
+                          sdl->AddText(ImVec2(bp.x + 32.0f, bp.y + 8.0f), selected ? IM_COL32(250, 253, 255, 255) : IM_COL32(175, 192, 215, 225), navNames[idx]);
+                      }}
+                  }}
+                  ImGui::EndChild();
+                  ImGui::PopStyleColor();
+
+                  ImGui::SameLine(0.0f, 10.0f);
+
+                  // === RIGHT CONTENT PANEL ===
+                  ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.048f, 0.060f, 0.088f, 0.92f));
+                  ImGui::BeginChild("##AI_ContentDeck", ImVec2(ws.x - 176.0f, ws.y - 68.0f), true);
+                  {{
+                      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 12.0f));
+                      ImGui::Spacing();
+                      ImGui::Indent(8.0f);
+
+                      switch (MenuTab) {{
+                          case 1: {{
+                              {t1}
+                              break;
+                          }}
+                          case 2: {{
+                              {t2}
+                              break;
+                          }}
+                          case 3: {{
+                              {t3}
+                              break;
+                          }}
+                          case 4: {{
+                              {t4}
+                              break;
+                          }}
+                          case 5: {{
+                              {t5}
+                              break;
+                          }}
+                          case 6: {{
+                              {t6}
+                              break;
+                          }}
+                          case 7: {{
+                              {t7}
+                              break;
+                          }}
+                          case 8: {{
+                              {t8}
+                              break;
+                          }}
+                          default: {{
+                              {t1}
+                              break;
+                          }}
+                      }}
+
+                      ImGui::Unindent(8.0f);
+                      ImGui::Spacing();
+                      ImGui::PopStyleVar();
+                  }}
+                  ImGui::EndChild();
+                  ImGui::PopStyleColor();
+              }}
+              ImGui::End();
+              """
+
+                  # جێگرتنەوەی پەنجەرەی ImGui::Begin سەرەکی لەناو Menu.mm بە پاراستنی دوگمەی کردنەوەی مینیوەکە
+                  # دۆزینەوەی شوێنی if (IsOpen) { ... }
+                  m_isopen = re.search(r"if\s*\(\s*IsOpen\s*\)\s*\{", mn)
+                  if m_isopen:
+                      old_block, end_pos = extract_cpp_block(mn, m_isopen.end() - 1)
+                      if end_pos != -1:
+                          mn = mn[:m_isopen.start()] + "if (IsOpen) {\n" + new_main_window_ui + "\n}" + mn[end_pos:]
+                          print("Successfully replaced main menu window with AI Neural HUD!")
+
+              # گۆڕینی ناوە کۆنەکانی تر لەناو Menu.mm بۆ MAMAHALA
+              mn = mn.replace("Welcome To MAMAHALA ROYAL", "MAMAHALA NEURAL ENGINE INITIALIZED")
+              mn = mn.replace("Welcome To CHEAT", "MAMAHALA NEURAL ENGINE INITIALIZED")
+              mn = mn.replace("MASAHALA", "MAMAHALA")
 
               with open(menu_mm, "w", encoding="utf-8") as f:
                   f.write(mn)
 
-          # 6. گۆڕینی هەموو ناوە کۆنەکانی تر لە تەواوی سۆرسەکە بۆ MAMAHALA
+          # 6. پاککردنەوەی هەموو پاشماوەی MASAHALA یان ناوە کۆنەکان لە تەواوی فایلەکاندا
           general_replacements = [
-              ('Welcome To CHEAT', 'Welcome To MAMAHALA ROYAL'),
-              ('PUBG MOBILE SECURITY BYPASS SYSTEM v1.1.0', 'MAMAHALA ROYAL SECURITY SYSTEM 4.7'),
+              ('MASAHALA', 'MAMAHALA'),
+              ('Welcome To CHEAT', 'MAMAHALA AI CORE v4.7'),
+              ('PUBG MOBILE SECURITY BYPASS SYSTEM v1.1.0', 'MAMAHALA NEURAL SHIELD 4.7'),
               ('dolphins.ini', 'mamahala.ini'),
               ('DOLPHIN', 'MAMAHALA'),
               ('Dolphin', 'MAMAHALA'),
               ('@mci_h', 'MAMAHALA'),
-              ('NEXT IOS', 'MAMAHALA ROYAL'),
-              ('NEXT PUBGM', 'MAMAHALA ROYAL'),
+              ('NEXT IOS', 'MAMAHALA AI'),
+              ('NEXT PUBGM', 'MAMAHALA AI'),
               ('0x10AB86B98', '0x10AAD3898'),
               ('0x10ab65e18', '0x10AF7CE68'),
               ('0x10A692D18', '0x10AAAC2E8'),
@@ -438,8 +692,8 @@ jobs:
           cp -f "$SRC_DIR/MAMAHALA.plist" release_output/
           ls -la release_output/
 
-      - name: Upload MAMAHALA 4.7 Royal Build
+      - name: Upload MAMAHALA 4.7 AI Neural Build
         uses: actions/upload-artifact@v4
         with:
-          name: MAMAHALA-4.7-Royal-iOS
+          name: MAMAHALA-4.7-AI-Neural-iOS
           path: release_output/
