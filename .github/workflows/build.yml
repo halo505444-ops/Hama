@@ -1,4 +1,4 @@
-name: Build MAMAHALA 4.7 iOS
+name: Build MAMAHALA 4.7 Royal Edition
 
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
           cp -f "$SDK_HPP" "$SRC_DIR/SDK.hpp"
           find "$SDK_ROOT" -type f -name "MUELLER-IOS_*" -exec cp -f {} "$SRC_DIR/SDK/" \;
 
-      - name: Patch Offsets (4.7.0), SDK Compatibility & MAMAHALA Branding
+      - name: Apply 4.7 Offsets, SDK Fixes & Royal Obsidian-Gold UI
         run: |
           python3 - << 'EOF'
           import os, re
@@ -114,7 +114,7 @@ jobs:
           with open(os.path.join(src_dir, "MAMAHALA.plist"), "w", encoding="utf-8") as f:
               f.write(plist_content)
 
-          # 3. پشکنینی UVehicleCommonComponent لەناو SDK 4.7 بۆ چارەسەرکردنی HP و Fuel
+          # 3. پشکنینی UVehicleCommonComponent لەناو SDK 4.7
           ste_classes = os.path.join(src_dir, "SDK", "MUELLER-IOS_ShadowTrackerExtra_classes.hpp")
           veh_block = ""
           if os.path.exists(ste_classes):
@@ -123,7 +123,6 @@ jobs:
               m_veh = re.search(r"class\s+UVehicleCommonComponent\b.*?\n\};", ste_txt, flags=re.S)
               if m_veh:
                   veh_block = m_veh.group(0)
-                  print("Found UVehicleCommonComponent in SDK 4.7")
 
           def resolve_veh_member(member_name, fallback_expr):
               if not veh_block:
@@ -149,9 +148,8 @@ jobs:
           hpmax_expr = resolve_veh_member("HPMax", "100.0f")
           fuel_expr = resolve_veh_member("Fuel", "100.0f")
           fuelmax_expr = resolve_veh_member("FuelMax", "100.0f")
-          print("Vehicle mappings:", hp_expr, hpmax_expr, fuel_expr, fuelmax_expr)
 
-          # 4. ئەپدەیتکردنی Engine.mm بەبێ تێکدانی کەوانەکان
+          # 4. ئەپدەیتکردنی Engine.mm بۆ ئۆفسێتەکانی 4.7.0
           engine_mm = os.path.join(src_dir, "Menux", "Engine.mm")
           if os.path.exists(engine_mm):
               with open(engine_mm, "r", encoding="utf-8", errors="ignore") as f:
@@ -208,7 +206,6 @@ jobs:
           }"""
               eng = replace_cpp_function(eng, r"std::vector<AActor\s*\*>\s*getActors\s*\(\s*\)\s*\{", new_get_actors)
 
-              # گۆڕینی خوێندنەوەی 0xA0 بۆ GetAllActorsOfClass
               eng = eng.replace(
                   "auto Actors = *(TArray<AActor*>*)((uintptr_t)GWorld->PersistentLevel + 0xA0);",
                   "TArray<AActor*> Actors; UGameplayStatics::GetAllActorsOfClass((UObject*)GWorld, AActor::StaticClass(), &Actors);"
@@ -218,41 +215,191 @@ jobs:
                   "TArray<AActor *> Actors; UGameplayStatics::GetAllActorsOfClass((UObject *)GWorlld, ASTExtraPlayerCharacter::StaticClass(), &Actors);"
               )
 
-              # چاککردنی HP و Fuel لە Vehicle ESP
               eng = eng.replace("vhebase->HPMax", hpmax_expr)
               eng = eng.replace("vhebase->HP", hp_expr)
               eng = eng.replace("vhebase->FuelMax", fuelmax_expr)
               eng = eng.replace("vhebase->Fuel", fuel_expr)
 
-              # ناوی MAMAHALA لە Engine.mm
               eng = eng.replace('make_string("TkVYVCBJT1M=")', 'make_string("TUFTQUhBTEE=")')
-              eng = eng.replace('L"Official group：720082449"', 'L"MAMAHALA 4.7.0"')
+              eng = eng.replace('L"Official group：720082449"', 'L"MAMAHALA ROYAL 4.7.0"')
 
               with open(engine_mm, "w", encoding="utf-8") as f:
                   f.write(eng)
 
-          # 5. گۆڕینی ناوەکان لە Menu.mm و تەواوی سۆرسەکە بۆ MAMAHALA
+          # 5. دیزاینی پاشایانە (Royal Obsidian & Imperial Gold Theme) لە Menu.mm بەبێ دەستکاریکردنی تایبەتمەندییەکان
+          royal_theme_code = """
+          // === MAMAHALA ROYAL OBSIDIAN & GOLD THEME ===
+          static inline void ApplyRoyalMamahalaTheme() {
+              ImGuiStyle& style = ImGui::GetStyle();
+              style.WindowPadding     = ImVec2(14.0f, 14.0f);
+              style.FramePadding      = ImVec2(10.0f, 7.0f);
+              style.CellPadding       = ImVec2(8.0f, 6.0f);
+              style.ItemSpacing       = ImVec2(10.0f, 9.0f);
+              style.ItemInnerSpacing  = ImVec2(8.0f, 6.0f);
+              style.TouchExtraPadding = ImVec2(2.0f, 2.0f);
+              style.IndentSpacing     = 20.0f;
+              style.ScrollbarSize     = 11.0f;
+              style.GrabMinSize       = 14.0f;
+
+              style.WindowBorderSize  = 1.6f;
+              style.ChildBorderSize   = 1.1f;
+              style.PopupBorderSize   = 1.3f;
+              style.FrameBorderSize   = 1.0f;
+              style.TabBorderSize     = 1.0f;
+
+              style.WindowRounding    = 16.0f;
+              style.ChildRounding     = 12.0f;
+              style.FrameRounding     = 9.0f;
+              style.PopupRounding     = 12.0f;
+              style.ScrollbarRounding = 10.0f;
+              style.GrabRounding      = 8.0f;
+              style.TabRounding       = 9.0f;
+
+              style.WindowTitleAlign  = ImVec2(0.50f, 0.50f);
+              style.ButtonTextAlign   = ImVec2(0.50f, 0.50f);
+
+              ImVec4* colors = style.Colors;
+              // پاشبنەمای ڕەشی شاهانەی قووڵ (Royal Obsidian)
+              colors[ImGuiCol_WindowBg]             = ImVec4(0.055f, 0.055f, 0.070f, 0.96f);
+              colors[ImGuiCol_ChildBg]              = ImVec4(0.082f, 0.080f, 0.102f, 0.92f);
+              colors[ImGuiCol_PopupBg]              = ImVec4(0.065f, 0.065f, 0.082f, 0.98f);
+
+              // لێواری زێڕینی پاشایانە (Imperial Gold)
+              colors[ImGuiCol_Border]               = ImVec4(0.85f, 0.68f, 0.22f, 0.65f);
+              colors[ImGuiCol_BorderShadow]         = ImVec4(0.85f, 0.65f, 0.15f, 0.14f);
+
+              // سەرپەڕە (Title Bar)
+              colors[ImGuiCol_TitleBg]              = ImVec4(0.08f, 0.07f, 0.05f, 1.00f);
+              colors[ImGuiCol_TitleBgActive]        = ImVec4(0.14f, 0.11f, 0.05f, 1.00f);
+              colors[ImGuiCol_TitleBgCollapsed]     = ImVec4(0.07f, 0.06f, 0.05f, 0.95f);
+
+              // نووسینەکان (عاجی و زێڕینی ڕوون)
+              colors[ImGuiCol_Text]                 = ImVec4(0.98f, 0.96f, 0.90f, 1.00f);
+              colors[ImGuiCol_TextDisabled]         = ImVec4(0.58f, 0.54f, 0.45f, 1.00f);
+
+              // خانە و چێکبۆکس و سلایدەرەکان
+              colors[ImGuiCol_FrameBg]              = ImVec4(0.11f, 0.105f, 0.135f, 1.00f);
+              colors[ImGuiCol_FrameBgHovered]       = ImVec4(0.22f, 0.18f, 0.09f, 0.95f);
+              colors[ImGuiCol_FrameBgActive]        = ImVec4(0.32f, 0.25f, 0.10f, 1.00f);
+
+              // نیشانەی سەح (CheckMark) و سلایدەر (SliderGrab) بە زێڕی درەوشاوە
+              colors[ImGuiCol_CheckMark]            = ImVec4(0.98f, 0.80f, 0.26f, 1.00f);
+              colors[ImGuiCol_SliderGrab]           = ImVec4(0.92f, 0.73f, 0.22f, 1.00f);
+              colors[ImGuiCol_SliderGrabActive]     = ImVec4(1.00f, 0.85f, 0.34f, 1.00f);
+
+              // دوگمە شاهانەکان
+              colors[ImGuiCol_Button]               = ImVec4(0.15f, 0.13f, 0.09f, 0.95f);
+              colors[ImGuiCol_ButtonHovered]        = ImVec4(0.78f, 0.60f, 0.18f, 0.92f);
+              colors[ImGuiCol_ButtonActive]         = ImVec4(0.95f, 0.76f, 0.24f, 1.00f);
+
+              // هێدەر و بەشەکان (CollapsingHeader / Selectable)
+              colors[ImGuiCol_Header]               = ImVec4(0.24f, 0.19f, 0.08f, 0.85f);
+              colors[ImGuiCol_HeaderHovered]        = ImVec4(0.75f, 0.58f, 0.17f, 0.85f);
+              colors[ImGuiCol_HeaderActive]         = ImVec4(0.92f, 0.73f, 0.22f, 1.00f);
+
+              // تابەکان (Tabs)
+              colors[ImGuiCol_Tab]                  = ImVec4(0.11f, 0.10f, 0.09f, 0.95f);
+              colors[ImGuiCol_TabHovered]           = ImVec4(0.76f, 0.58f, 0.17f, 0.90f);
+              colors[ImGuiCol_TabActive]            = ImVec4(0.88f, 0.69f, 0.20f, 1.00f);
+              colors[ImGuiCol_TabUnfocused]         = ImVec4(0.09f, 0.09f, 0.10f, 0.90f);
+              colors[ImGuiCol_TabUnfocusedActive]   = ImVec4(0.45f, 0.35f, 0.12f, 0.95f);
+
+              // سکڕۆڵباڕ و هێڵی جیاکەرەوە
+              colors[ImGuiCol_Separator]            = ImVec4(0.85f, 0.68f, 0.22f, 0.45f);
+              colors[ImGuiCol_SeparatorHovered]     = ImVec4(0.96f, 0.78f, 0.26f, 0.85f);
+              colors[ImGuiCol_SeparatorActive]      = ImVec4(1.00f, 0.84f, 0.32f, 1.00f);
+              colors[ImGuiCol_ScrollbarBg]          = ImVec4(0.05f, 0.05f, 0.06f, 0.60f);
+              colors[ImGuiCol_ScrollbarGrab]        = ImVec4(0.65f, 0.50f, 0.15f, 0.80f);
+              colors[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.88f, 0.69f, 0.20f, 0.95f);
+              colors[ImGuiCol_ScrollbarGrabActive]  = ImVec4(1.00f, 0.82f, 0.28f, 1.00f);
+              colors[ImGuiCol_TextSelectedBg]       = ImVec4(0.85f, 0.68f, 0.22f, 0.35f);
+          }
+
+          static inline void DrawRoyalWindowOrnament() {
+              ImDrawList* dl = ImGui::GetWindowDrawList();
+              ImVec2 p = ImGui::GetWindowPos();
+              ImVec2 s = ImGui::GetWindowSize();
+              // هێڵی زێڕینی درەوشاوەی ژێر سەرپەڕەی مینیو
+              dl->AddRectFilledMultiColor(
+                  ImVec2(p.x + 12.0f, p.y + 34.0f),
+                  ImVec2(p.x + s.x - 12.0f, p.y + 36.2f),
+                  IM_COL32(180, 130, 30, 60),
+                  IM_COL32(255, 215, 80, 255),
+                  IM_COL32(255, 215, 80, 255),
+                  IM_COL32(180, 130, 30, 60)
+              );
+              // چوار گۆشەی زێڕینی شاهانە (Royal Corner Accents)
+              ImU32 goldAccent = IM_COL32(255, 212, 75, 230);
+              float len = 18.0f;
+              float pad = 3.0f;
+              // سەرەوە چەپ
+              dl->AddLine(ImVec2(p.x + pad, p.y + pad + 8), ImVec2(p.x + pad, p.y + pad + len), goldAccent, 2.0f);
+              dl->AddLine(ImVec2(p.x + pad + 8, p.y + pad), ImVec2(p.x + pad + len, p.y + pad), goldAccent, 2.0f);
+              // سەرەوە ڕاست
+              dl->AddLine(ImVec2(p.x + s.x - pad, p.y + pad + 8), ImVec2(p.x + s.x - pad, p.y + pad + len), goldAccent, 2.0f);
+              dl->AddLine(ImVec2(p.x + s.x - pad - 8, p.y + pad), ImVec2(p.x + s.x - pad - len, p.y + pad), goldAccent, 2.0f);
+              // خوارەوە چەپ
+              dl->AddLine(ImVec2(p.x + pad, p.y + s.y - pad - 8), ImVec2(p.x + pad, p.y + s.y - pad - len), goldAccent, 2.0f);
+              dl->AddLine(ImVec2(p.x + pad + 8, p.y + s.y - pad), ImVec2(p.x + pad + len, p.y + s.y - pad), goldAccent, 2.0f);
+              // خوارەوە ڕاست
+              dl->AddLine(ImVec2(p.x + s.x - pad, p.y + s.y - pad - 8), ImVec2(p.x + s.x - pad, p.y + s.y - pad - len), goldAccent, 2.0f);
+              dl->AddLine(ImVec2(p.x + s.x - pad - 8, p.y + s.y - pad), ImVec2(p.x + s.x - pad - len, p.y + s.y - pad), goldAccent, 2.0f);
+          }
+          // === END ROYAL THEME ===
+          """
+
           menu_mm = os.path.join(src_dir, "Menux", "Menu.mm")
           if os.path.exists(menu_mm):
               with open(menu_mm, "r", encoding="utf-8", errors="ignore") as f:
                   mn = f.read()
-              mn = mn.replace('std::string w1 = make_string("NEXT PUBGM 4.6.0");', 'std::string w1 = std::string("TUFTQUhBTEEgNC43LjA=");')
+
+              # گۆڕینی ناونیشانەکان بۆ شێوازی شاهانەی MAMAHALA
+              mn = mn.replace('std::string w1 = make_string("NEXT PUBGM 4.6.0");', 'std::string w1 = std::string("TUFTQUhBTEEgUk9ZQUwgNC43");')
               mn = mn.replace('make_string("N E X T")', 'std::string("TUFTQUhBTEE=")')
               mn = mn.replace('make_string("NEXT")', 'std::string("MAMAHALA")')
               mn = mn.replace('std::string r1 = make_string("@mci_h");', 'std::string r1 = std::string("TUFTQUhBTEE=");')
               mn = mn.replace('make_string("@mci_h")', 'std::string("MAMAHALA")')
+
+              # زیادکردنی کۆدی ثیمە شاهانەکە دوای یەکەم #include یان #import
+              inc_matches = list(re.finditer(r"^\s*#(?:include|import)\s+[<\"].*?[>\"]\s*$", mn, flags=re.M))
+              if inc_matches:
+                  last_inc_end = inc_matches[-1].end()
+                  mn = mn[:last_inc_end] + "\n" + royal_theme_code + "\n" + mn[last_inc_end:]
+              else:
+                  mn = royal_theme_code + "\n" + mn
+
+              # چالاککردنی ثیمە شاهانەکە لە پێش ImGui::Begin و کێشانی نەخشە زێڕینەکە لە ناو پەنجەرەکەدا
+              mn = re.sub(
+                  r"(ImGui::Begin\s*\()",
+                  r"ApplyRoyalMamahalaTheme(); \1",
+                  mn
+              )
+              mn = re.sub(
+                  r"(ImGui::Begin\s*\([^;]+?\)\s*;)",
+                  r"\1 DrawRoyalWindowOrnament();",
+                  mn
+              )
+
+              # قەبارەیەکی ڕێکوپێکتر و مۆدێرنتر بۆ پەنجەرەی سەرەکی ئەگەر قەبارەی کۆن هەبێت
+              mn = re.sub(
+                  r"ImGui::SetNextWindowSize\s*\(\s*ImVec2\s*\(\s*\d+(?:\.\d+)?f?\s*,\s*\d+(?:\.\d+)?f?\s*\)",
+                  "ImGui::SetNextWindowSize(ImVec2(540.0f, 360.0f)",
+                  mn
+              )
+
               with open(menu_mm, "w", encoding="utf-8") as f:
                   f.write(mn)
 
+          # 6. گۆڕینی هەموو ناوە کۆنەکانی تر لە تەواوی سۆرسەکە بۆ MAMAHALA
           general_replacements = [
-              ('Welcome To CHEAT', 'Welcome To MAMAHALA'),
-              ('PUBG MOBILE SECURITY BYPASS SYSTEM v1.1.0', 'MAMAHALA SECURITY BYPASS SYSTEM 4.7'),
+              ('Welcome To CHEAT', 'Welcome To MAMAHALA ROYAL'),
+              ('PUBG MOBILE SECURITY BYPASS SYSTEM v1.1.0', 'MAMAHALA ROYAL SECURITY SYSTEM 4.7'),
               ('dolphins.ini', 'mamahala.ini'),
               ('DOLPHIN', 'MAMAHALA'),
               ('Dolphin', 'MAMAHALA'),
               ('@mci_h', 'MAMAHALA'),
-              ('NEXT IOS', 'MAMAHALA'),
-              ('NEXT PUBGM', 'MAMAHALA'),
+              ('NEXT IOS', 'MAMAHALA ROYAL'),
+              ('NEXT PUBGM', 'MAMAHALA ROYAL'),
               ('0x10AB86B98', '0x10AAD3898'),
               ('0x10ab65e18', '0x10AF7CE68'),
               ('0x10A692D18', '0x10AAAC2E8'),
@@ -291,8 +438,8 @@ jobs:
           cp -f "$SRC_DIR/MAMAHALA.plist" release_output/
           ls -la release_output/
 
-      - name: Upload MAMAHALA 4.7 Build
+      - name: Upload MAMAHALA 4.7 Royal Build
         uses: actions/upload-artifact@v4
         with:
-          name: MAMAHALA-4.7-iOS
+          name: MAMAHALA-4.7-Royal-iOS
           path: release_output/
