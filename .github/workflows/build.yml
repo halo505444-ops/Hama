@@ -220,7 +220,6 @@ jobs:
               eng = eng.replace("vhebase->FuelMax", fuelmax_expr)
               eng = eng.replace("vhebase->Fuel", fuel_expr)
 
-              # لابردنی تەواوی نووسینەکانی سەر شاشە
               eng = eng.replace('make_string("TkVYVCBJT1M=")', 'std::string("")')
               eng = eng.replace('L"Official group：720082449"', 'L""')
               eng = re.sub(r'\bNSLog\s*\([^;]*?\)\s*;', '', eng)
@@ -228,7 +227,7 @@ jobs:
               with open(engine_mm, "w", encoding="utf-8") as f:
                   f.write(eng)
 
-          # 5. دۆزینەوەی فایلە ڕاستەقینەکەی مینیو لەناو تەواوی سۆرسەکەدا
+          # 5. دۆزینەوەی فایلە ڕاستەقینەکەی مینیو
           target_menu_file = None
           for root, _, files in os.walk(src_dir):
               if "/SDK" in root:
@@ -245,40 +244,30 @@ jobs:
                   break
 
           if not target_menu_file:
-              print("ERROR: Could not locate menu file containing ESP/Loot/Aim!")
+              print("ERROR: Could not locate menu file!")
               sys.exit(1)
 
-          print("Found exact menu file:", target_menu_file)
           with open(target_menu_file, "r", encoding="utf-8", errors="ignore") as f:
               mn = f.read()
 
-          # دۆزینەوەی ناوی گۆڕاوی تابی چالاک (بۆ نموونە tab = 1; یان MenuTab = 1;)
           tab_var = None
           m_tvar = re.search(r'ImGui::Button\s*\(\s*"Main"[^)]*\)\s*\)\s*\{?\s*([A-Za-z0-9_]+)\s*=\s*(\d+)\s*;', mn, flags=re.S)
           if m_tvar:
               tab_var = m_tvar.group(1)
-              first_tab_idx = int(m_tvar.group(2))
           else:
               m_tvar2 = re.search(r'(?:switch\s*\(|if\s*\()\s*([A-Za-z0-9_]+)\s*(?:\)|==\s*[01])', mn)
               tab_var = m_tvar2.group(1) if m_tvar2 else "tab"
-              first_tab_idx = 0
 
-          print("Detected tab_var:", tab_var, "starting at:", first_tab_idx)
-
-          # دەرھێنانی بلوکی کۆدی هەموو تابەکان جا بە if (tab == X) بێت یان case X:
           tab_blocks = {}
           for idx in range(0, 10):
-              # گەڕان بەدوای if (tab_var == idx) { ... }
               m_if = re.search(rf"if\s*\(\s*{re.escape(tab_var)}\s*==\s*{idx}\s*\)\s*\{{", mn)
               if m_if:
                   body, _, _ = extract_cpp_block(mn, m_if.end() - 1)
                   if body.strip():
                       tab_blocks[idx] = body.strip()
                       continue
-              # یان گەڕان بەدوای case idx:
               m_cs = re.search(rf"case\s+{idx}\s*:", mn)
               if m_cs:
-                  # ئەگەر دوای case کەوانەی { هەبێت
                   after_cs = mn[m_cs.end():m_cs.end() + 20].lstrip()
                   if after_cs.startswith("{"):
                       body, _, _ = extract_cpp_block(mn, m_cs.end())
@@ -292,13 +281,10 @@ jobs:
                           if raw_b:
                               tab_blocks[idx] = raw_b
 
-          print("Extracted tab indices:", sorted(tab_blocks.keys()))
           if len(tab_blocks) < 4:
-              print("ERROR: Failed to extract enough tab blocks from menu!")
+              print("ERROR: Failed to extract tab blocks!")
               sys.exit(1)
 
-          # دۆزینەوەی پەنجەرەی سەرەکی مینیو (ئەو ImGui::Beginـەی کە سایدباڕ و تابەکانی تێدایە)
-          # گەڕان بەدوای یەکەم ImGui::Begin پێش دوگمەی "Main"
           main_btn_pos = mn.find('"Main"')
           begins_before = list(re.finditer(r"ImGui::Begin\s*\(([^;]+?)\)", mn[:main_btn_pos]))
           if not begins_before:
@@ -307,13 +293,9 @@ jobs:
 
           main_begin_match = begins_before[-1]
           begin_args = main_begin_match.group(1)
-          # دۆزینەوەی ناوی گۆڕاوی bool* لەناو ImGui::Begin(title, &openVar, ...)
           m_open = re.search(r",\s*&\s*([A-Za-z0-9_]+)", begin_args)
           open_var = m_open.group(1) if m_open else None
-          print("Detected open_var:", open_var)
 
-          # دۆزینەوەی سەرەتا و کۆتایی تەواوی پەنجەرەی مینیوەکە
-          # گەڕان بەدوای if (ImGui::Begin(...)) { ... } یان ImGui::Begin(...); ... ImGui::End();
           if_begin_m = re.search(r"if\s*\(\s*ImGui::Begin\s*\([^)]*\)\s*\)\s*\{", mn[max(0, main_begin_match.start() - 10):main_begin_match.end() + 10])
           if if_begin_m:
               win_replace_start = max(0, main_begin_match.start() - 10) + if_begin_m.start()
@@ -322,9 +304,7 @@ jobs:
               m_end = re.search(r"ImGui::End\s*\(\s*\)\s*;", after_b)
               win_replace_end = brace_end + (m_end.end() if m_end else 0)
           else:
-              # شێوازی ImGui::Begin(...); ... ImGui::End(); بەبێ if
               win_replace_start = main_begin_match.start()
-              # گەڕان بەدوای ImGui::End()ـی کۆتایی پەنجەرەکە (دوای هەموو Child و EndChildـەکان)
               pos = main_begin_match.end()
               child_depth = 0
               win_replace_end = -1
@@ -340,8 +320,18 @@ jobs:
                       break
 
           if win_replace_end == -1:
-              print("ERROR: Could not find matching ImGui::End() for main menu window!")
+              print("ERROR: Could not find matching ImGui::End()!")
               sys.exit(1)
+
+          # پاراستنی هەموو ناساندنی گۆڕاوەکان کە لە ناو پەنجەرە کۆنەکەدا هەبوون پێش تابەکان (وەک ImVec4 color = ...)
+          old_win_region = mn[win_replace_start:win_replace_end]
+          preserved_decls = []
+          for decl_m in re.finditer(r"^\s*(?:ImVec4|ImVec2|float|int|bool|std::string)\s+[A-Za-z0-9_]+\s*=[^;]+;", old_win_region, flags=re.M):
+              line_str = decl_m.group(0).strip()
+              if "ImGui::" not in line_str:
+                  preserved_decls.append(line_str)
+          preserved_decls_code = "\n".join(dict.fromkeys(preserved_decls))
+          print("Preserved local declarations:", preserved_decls_code)
 
           def clean_widget_code(code_str):
               code_str = code_str.replace('make_string("NEXT PUBGM 4.6.0")', 'std::string("MAMAHALA 4.7")')
@@ -353,11 +343,9 @@ jobs:
               code_str = code_str.replace('Welcome To MAMAHALA ROYAL', 'MAMAHALA NEURAL ENGINE 4.7')
               code_str = code_str.replace('MAMAHALA SIGNATURE 4.7', 'MAMAHALA NEURAL ENGINE 4.7')
               code_str = code_str.replace('"v4.2"', '"4.7"')
-              # گۆڕینی چێکبۆکسەکان بۆ سویچی مۆدێرن
               code_str = re.sub(r"\bImGui::Checkbox\s*\(", "MamahalaModernSwitch(", code_str)
               return code_str
 
-          # ئامادەکردنی کۆدی سویچەکان بۆ هەموو تابەکان
           sorted_keys = sorted(tab_blocks.keys())
           cases_cpp = []
           for k in sorted_keys:
@@ -517,6 +505,8 @@ jobs:
           """
 
           new_window_block = f"""
+          {preserved_decls_code}
+          static ImVec4 color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
           ApplyMamahalaGlassTheme();
           ImGui::SetNextWindowSize(ImVec2(615.0f, 395.0f), ImGuiCond_FirstUseEver);
           ImGui::SetNextWindowPos(ImVec2(80.0f, 48.0f), ImGuiCond_FirstUseEver);
@@ -551,7 +541,7 @@ jobs:
               }}
               ImGui::PopStyleColor(2);
 
-              // 2. TOP DYNAMIC CAPSULE NAVIGATION BAR (REPLACES OLD LEFT SIDEBAR)
+              // 2. TOP DYNAMIC CAPSULE NAVIGATION BAR
               ImGui::SetCursorPos(ImVec2(14.0f, 65.0f));
               ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.062f, 0.065f, 0.080f, 0.96f));
               ImGui::BeginChild("##TopCapsuleNav", ImVec2(ws.x - 28.0f, 42.0f), true, ImGuiWindowFlags_NoScrollbar);
@@ -613,10 +603,8 @@ jobs:
           ImGui::End();
           """
 
-          # جێگرتنەوەی پەنجەرە کۆنەکە بە پەنجەرە نوێیەکە
           mn = mn[:win_replace_start] + new_window_block + mn[win_replace_end:]
 
-          # زیادکردنی کۆدی ستایل و ویجێتەکان لە سەرەتای فایلەکەدا
           inc_matches = list(re.finditer(r"^\s*#(?:include|import)\s+[<\"].*?[>\"]\s*$", mn, flags=re.M))
           if inc_matches:
               last_inc_end = inc_matches[-1].end()
@@ -627,15 +615,14 @@ jobs:
           with open(target_menu_file, "w", encoding="utf-8") as f:
               f.write(mn)
 
-          # پشکنینی دڵنیابوونەوە لەوەی کە دیزاینە نوێیەکە بە تەواوی جێگیر بووە
           with open(target_menu_file, "r", encoding="utf-8") as f:
               verify_txt = f.read()
           if "MAMAHALA_GLASS_HUD" not in verify_txt:
-              print("ERROR: Verification failed, MAMAHALA_GLASS_HUD not written!")
+              print("ERROR: Verification failed!")
               sys.exit(1)
           print("SUCCESS: MAMAHALA 2026 Bento Glass UI verified and applied!")
 
-          # 6. پاککردنەوەی هەموو پاشماوەی ناوە کۆنەکان لە تەواوی سۆرسەکە
+          # 6. پاککردنەوەی ناوە کۆنەکان لە تەواوی فایلەکانی سۆرس
           general_replacements = [
               ('MASAHALA', 'MAMAHALA'),
               ('Welcome To CHEAT', 'MAMAHALA ENGINE 4.7'),
