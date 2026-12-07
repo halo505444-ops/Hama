@@ -42,7 +42,7 @@ jobs:
           cp -f "$SDK_HPP" "$SRC_DIR/SDK.hpp"
           find "$SDK_ROOT" -type f -name "MUELLER-IOS_*" -exec cp -f {} "$SRC_DIR/SDK/" \;
 
-      - name: Patch 4.7 Offsets, Fix ProjectWorldLocationToScreen & Inject Team/Name ESP
+      - name: Patch 4.7 Offsets, Native Gear Toggle Only & Team/Name ESP
         run: |
           python3 - << 'EOF'
           import os, re, sys
@@ -259,7 +259,6 @@ jobs:
               eng = eng.replace('L"Official group：720082449"', 'L""')
               eng = re.sub(r'\bNSLog\s*\([^;]*?\)\s*;', '', eng)
 
-              # فەنکشنی پیشاندانی ناوی یاریزان، ژمارەی تیم، خوێن و مەودا بە ڕیزبەندی دروستی ProjectWorldLocationToScreen(headPos, false, &screenHead)
               team_overlay_fn = f"""
           static inline void DrawMamahalaTeamAndNames() {{
               auto World = GetFullWorld();
@@ -659,8 +658,7 @@ jobs:
               7: f"""
                   ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "MAMAHALA 4.7 INTERFACE SETTINGS");
                   ImGui::Separator();
-                  ImGui::Text("Open Menu: 3-Finger Tap Anywhere on Screen");
-                  ImGui::Text("Close Menu: Tap CLOSE [X] Button at Top-Right");
+                  ImGui::Text("Toggle Menu: Tap the Settings Gear Icon");
                   ImGui::Text("Build: MAMAHALA SIGNATURE EDITION 4.7.0");
                   ImGui::Spacing();
                   if (ImGui::Button("Reset All Settings to Safe Default", ImVec2(-1, 48))) {{
@@ -676,7 +674,7 @@ jobs:
           for decl_m in re.finditer(r"^\s*(?:static\s+)?(?:ImVec4|ImVec2|float|int|bool|std::string)\s+([A-Za-z0-9_]+)\s*=[^;]+;", old_win_region, flags=re.M):
               line_str = decl_m.group(0).strip()
               vname = decl_m.group(1)
-              if "ImGui::" not in line_str and vname not in ("color", "glow_increasing", "mamahala_ui_tab", "mamahala_menu_visible"):
+              if "ImGui::" not in line_str and vname not in ("color", "glow_increasing", "mamahala_ui_tab"):
                   preserved_decls.append(line_str)
           preserved_decls_code = "\n".join(dict.fromkeys(preserved_decls))
 
@@ -727,11 +725,18 @@ jobs:
           nav_list_str = ", ".join(nav_entries)
           nav_len = len(valid_keys)
 
-          sync_open_var_code = f"{open_var} = mamahala_menu_visible;" if open_var else ""
+          # پێکەوەبەستنەوەی راستەوخۆ بە گۆڕاوی کراوەیی مینیوی دوگمەی چەرخە سەرەکییەکە (open_var)
+          if open_var:
+              menu_cond_expr = open_var
+              close_btn_action = f"{open_var} = false;"
+          else:
+              menu_cond_expr = "true"
+              close_btn_action = ""
 
+          # بێ سێ پەنجە و بێ دوگمەی M: تەنها پاراستنی تەچەکانی یاری لە دەرەوەی مینیو + دوگمەی چەرخە سەرەکییەکەت
           custom_ui_header = f"""
           // ============================================================================
-          // MAMAHALA 2026 LIQUID GLASS HUD + NON-FREEZING TOUCH
+          // MAMAHALA 2026 LIQUID GLASS HUD (NATIVE GEAR ICON ONLY + SAFE TOUCH)
           // ============================================================================
           #include <cmath>
           #import <UIKit/UIKit.h>
@@ -739,117 +744,6 @@ jobs:
           static ImVec4 color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
           static bool glow_increasing = true;
           static int mamahala_ui_tab = 0;
-          static bool mamahala_menu_visible = true;
-          static bool mamahala_gesture_installed = false;
-
-          @interface MamahalaSafeTouchOverlay : UIView
-          @end
-
-          @implementation MamahalaSafeTouchOverlay
-          - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {{
-              if (!mamahala_menu_visible) return nil;
-              return [super hitTest:point withEvent:event];
-          }}
-          - (void)updateImGuiTouch:(NSSet<UITouch *> *)touches down:(BOOL)isDown {{
-              UITouch *t = [touches anyObject];
-              if (!t) return;
-              CGPoint pt = [t locationInView:self];
-              ImGuiIO &io = ImGui::GetIO();
-              if (io.DisplaySize.x > 0 && self.bounds.size.width > 0) {{
-                  float sx = io.DisplaySize.x / self.bounds.size.width;
-                  float sy = io.DisplaySize.y / self.bounds.size.height;
-                  io.MousePos = ImVec2(pt.x * sx, pt.y * sy);
-              }} else {{
-                  CGFloat sc = [UIScreen mainScreen].scale;
-                  io.MousePos = ImVec2(pt.x * sc, pt.y * sc);
-              }}
-              io.MouseDown[0] = isDown ? true : false;
-          }}
-          - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {{
-              [self updateImGuiTouch:touches down:YES];
-          }}
-          - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {{
-              [self updateImGuiTouch:touches down:YES];
-          }}
-          - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {{
-              [self updateImGuiTouch:touches down:NO];
-          }}
-          - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {{
-              [self updateImGuiTouch:touches down:NO];
-          }}
-          @end
-
-          @interface MamahalaThreeFingerOpener : NSObject
-          + (instancetype)shared;
-          - (void)onThreeFingerTap:(UITapGestureRecognizer *)sender;
-          @end
-
-          @implementation MamahalaThreeFingerOpener
-          + (instancetype)shared {{
-              static MamahalaThreeFingerOpener *inst = nil;
-              static dispatch_once_t onceToken;
-              dispatch_once(&onceToken, ^{{
-                  inst = [[MamahalaThreeFingerOpener alloc] init];
-              }});
-              return inst;
-          }}
-          - (void)onThreeFingerTap:(UITapGestureRecognizer *)sender {{
-              if (sender.state == UIGestureRecognizerStateEnded) {{
-                  mamahala_menu_visible = true;
-              }}
-          }}
-          @end
-
-          static MamahalaSafeTouchOverlay *g_mh_touch_overlay = nil;
-
-          static inline void InstallMamahalaSafeTouch() {{
-              UIWindow *keyWin = nil;
-              if (@available(iOS 13.0, *)) {{
-                  for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {{
-                      if (scene.activationState == UISceneActivationStateForegroundActive &&
-                          [scene isKindOfClass:[UIWindowScene class]]) {{
-                          UIWindowScene *ws = (UIWindowScene *)scene;
-                          for (UIWindow *w in ws.windows) {{
-                              if (w.isKeyWindow) {{ keyWin = w; break; }}
-                          }}
-                          if (!keyWin && ws.windows.count > 0) keyWin = ws.windows.firstObject;
-                      }}
-                      if (keyWin) break;
-                  }}
-              }}
-              if (!keyWin) {{
-                  #pragma clang diagnostic push
-                  #pragma clang diagnostic ignored "-Wdeprecated-declarations"
-                  keyWin = [UIApplication sharedApplication].keyWindow;
-                  #pragma clang diagnostic pop
-              }}
-              if (!keyWin) return;
-
-              if (!mamahala_gesture_installed) {{
-                  UITapGestureRecognizer *tap3 = [[UITapGestureRecognizer alloc]
-                      initWithTarget:[MamahalaThreeFingerOpener shared]
-                              action:@selector(onThreeFingerTap:)];
-                  tap3.numberOfTouchesRequired = 3;
-                  tap3.numberOfTapsRequired = 1;
-                  tap3.cancelsTouchesInView = NO;
-                  tap3.delaysTouchesBegan = NO;
-                  tap3.delaysTouchesEnded = NO;
-                  [keyWin addGestureRecognizer:tap3];
-
-                  g_mh_touch_overlay = [[MamahalaSafeTouchOverlay alloc] initWithFrame:keyWin.bounds];
-                  g_mh_touch_overlay.backgroundColor = [UIColor clearColor];
-                  g_mh_touch_overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-                  [keyWin addSubview:g_mh_touch_overlay];
-                  mamahala_gesture_installed = true;
-              }}
-
-              if (g_mh_touch_overlay) {{
-                  g_mh_touch_overlay.userInteractionEnabled = mamahala_menu_visible ? YES : NO;
-                  if (mamahala_menu_visible && g_mh_touch_overlay.superview == keyWin) {{
-                      [keyWin bringSubviewToFront:g_mh_touch_overlay];
-                  }}
-              }}
-          }}
 
           static bool mh_f_esp = true, mh_f_aim = false, mh_f_shield = true, mh_f_stream = false;
           static bool mh_f_line = true, mh_f_box = true, mh_f_skel = true, mh_f_hp = true, mh_f_name = true, mh_f_dist = true, mh_f_weap = true, mh_f_alert = true, mh_f_veh = true;
@@ -987,25 +881,22 @@ jobs:
 
           new_window_block = f"""
           {preserved_decls_code}
-          InstallMamahalaSafeTouch();
           ApplyMamahalaGlassTheme();
 
-          {sync_open_var_code}
-
-          if (mamahala_menu_visible) {{
+          if ({menu_cond_expr}) {{
               ImVec2 disp = ImGui::GetIO().DisplaySize;
               if (disp.x < 300.0f) disp = ImVec2(1136.0f, 640.0f);
-              float winW = disp.x * 0.86f;
-              float winH = disp.y * 0.86f;
-              if (winW > 1140.0f) winW = 1140.0f;
-              if (winH > 700.0f)  winH = 700.0f;
+              float winW = disp.x * 0.84f;
+              float winH = disp.y * 0.84f;
+              if (winW > 1100.0f) winW = 1100.0f;
+              if (winH > 680.0f)  winH = 680.0f;
               float winX = (disp.x - winW) * 0.5f;
               float winY = (disp.y - winH) * 0.5f;
 
-              ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_Always);
-              ImGui::SetNextWindowPos(ImVec2(winX, winY), ImGuiCond_Always);
+              ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_Once);
+              ImGui::SetNextWindowPos(ImVec2(winX, winY), ImGuiCond_Once);
 
-              if (ImGui::Begin("##MAMAHALA_GLASS_HUD", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize)) {{
+              if (ImGui::Begin("##MAMAHALA_GLASS_HUD", {f"&{open_var}" if open_var else "nullptr"}, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse)) {{
                   ImGui::SetWindowFontScale(1.30f);
                   ImDrawList* dl = ImGui::GetWindowDrawList();
                   ImVec2 wp = ImGui::GetWindowPos();
@@ -1038,7 +929,7 @@ jobs:
                   ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.65f, 0.12f, 0.16f, 1.00f));
                   ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.00f, 1.00f, 1.00f, 1.00f));
                   if (ImGui::Button("CLOSE [X]", ImVec2(126.0f, 48.0f))) {{
-                      mamahala_menu_visible = false;
+                      {close_btn_action}
                       ImGui::GetIO().MouseDown[0] = false;
                   }}
                   ImGui::PopStyleColor(4);
