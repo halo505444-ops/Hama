@@ -301,14 +301,14 @@ jobs:
           # دۆزینەوەی ناوی گۆڕاوی تاب و ژمارەی ڕاستەقینەی هەر تابێک
           ignored_vars = {"glow_increasing", "IsOpen", "isOpen", "open", "show", "enabled", "bShowMenu"}
           btn_label_order = [
-              ('"Main"', "MAIN", u8"سەرەکی"),
-              ('"ESP"', "ESP", u8"ئێس پی"),
-              ('"Loot"', "LOOT", u8"لوت"),
-              ('"Aim"', "AIM", u8"ئێمبۆت"),
-              ('"Skin"', "SKIN", u8"سکین"),
-              ('"Memory"', "MEM", u8"میمۆری"),
-              ('"Movement"', "MOVE", u8"جوڵە"),
-              ('"Settings"', "SET", u8"ڕێکخستن"),
+              ('"Main"', "MAIN", "سەرەکی"),
+              ('"ESP"', "ESP", "ئێس پی"),
+              ('"Loot"', "LOOT", "لوت"),
+              ('"Aim"', "AIM", "ئێمبۆت"),
+              ('"Skin"', "SKIN", "سکین"),
+              ('"Memory"', "MEM", "میمۆری"),
+              ('"Movement"', "MOVE", "جوڵە"),
+              ('"Settings"', "SET", "ڕێکخستن"),
           ]
 
           tab_var = None
@@ -548,7 +548,7 @@ jobs:
           en_lookup = {x[0]: x[1] for x in discovered_tabs}
           ku_lookup = {x[0]: x[2] for x in discovered_tabs}
           fallback_en = ["MAIN", "ESP", "LOOT", "AIM", "SKIN", "MEM", "MOVE", "SET"]
-          fallback_ku = [u8"سەرەکی", u8"ئێس پی", u8"لوت", u8"ئێمبۆت", u8"سکین", u8"میمۆری", u8"جوڵە", u8"ڕێکخستن"]
+          fallback_ku = ["سەرەکی", "ئێس پی", "لوت", "ئێمبۆت", "سکین", "میمۆری", "جوڵە", "ڕێکخستن"]
 
           nav_entries = []
           for idx in valid_keys:
@@ -571,7 +571,7 @@ jobs:
           static ImVec4 color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
           static bool glow_increasing = true;
           static int mamahala_ui_tab = 0;
-          static bool mamahala_lang_ku = true; // زمانی کوردی سۆرانی بە شێوەی بنەڕەتی چالاکە
+          static bool mamahala_lang_ku = true;
           static ImFont* mamahala_ku_font = nullptr;
           static bool mamahala_font_checked = false;
 
