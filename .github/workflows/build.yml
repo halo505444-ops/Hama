@@ -42,7 +42,7 @@ jobs:
           cp -f "$SDK_HPP" "$SRC_DIR/SDK.hpp"
           find "$SDK_ROOT" -type f -name "MUELLER-IOS_*" -exec cp -f {} "$SRC_DIR/SDK/" \;
 
-      - name: Patch 4.7 Offsets, Fix Touch Freeze, Sleek Counter & Player Name/Team ESP
+      - name: Patch 4.7 Offsets, Fix Menu.mm Compilation & Inject Team/Name ESP in Engine.mm
         run: |
           python3 - << 'EOF'
           import os, re, sys
@@ -170,7 +170,6 @@ jobs:
           fuel_expr = resolve_veh_member("Fuel", "100.0f")
           fuelmax_expr = resolve_veh_member("FuelMax", "100.0f")
 
-          # دۆزینەوەی ناوی دروستی ئەندامەکانی ناو و تیم و خوێن لە SDK 4.7
           name_field = "PlayerName"
           for cand in ["PlayerName", "CharacterName", "UserName", "NickName"]:
               if re.search(r"\b" + cand + r"\s*;", char_block):
@@ -201,7 +200,7 @@ jobs:
                   hpmax_char_field = cand
                   break
 
-          # 4. ئەپدەیتکردنی Engine.mm بۆ ئۆفسێتەکانی 4.7.0 و گۆڕینی شێوەی PLAYERS/BOTS
+          # 4. ئەپدەیتکردنی Engine.mm (لێرەدا هەموو SDK پێناسەکراوە)
           engine_mm = os.path.join(src_dir, "Menux", "Engine.mm")
           if os.path.exists(engine_mm):
               with open(engine_mm, "r", encoding="utf-8", errors="ignore") as f:
@@ -260,41 +259,135 @@ jobs:
               eng = eng.replace('L"Official group：720082449"', 'L""')
               eng = re.sub(r'\bNSLog\s*\([^;]*?\)\s*;', '', eng)
 
-              # گۆڕینی شێوەی نووسینە سوورە کۆنەکەی PLAYERS: [0] | BOTS: | TOTAL: بۆ کەپسولێکی شیک لە سەرەوەی ناوەڕاست
-              sleek_badge_snippet = """
-              {
-                  ImDrawList* bg_dl = ImGui::GetBackgroundDrawList();
-                  ImVec2 scr = ImGui::GetIO().DisplaySize;
-                  if (scr.x < 300.0f) scr = ImVec2(1136.0f, 640.0f);
-                  float bw = 220.0f, bh = 30.0f;
-                  float bx = (scr.x - bw) * 0.5f;
-                  float by = 44.0f;
-                  bg_dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(14, 15, 22, 215), 15.0f);
-                  bg_dl->AddRect(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(245, 206, 115, 195), 15.0f, 0, 1.3f);
-                  char badge_txt[64];
-                  snprintf(badge_txt, sizeof(badge_txt), "PLAYERS: %d   |   BOTS: %d", (int)playerCount, (int)botCount);
-                  ImVec2 ts = ImGui::CalcTextSize(badge_txt);
-                  bg_dl->AddText(ImVec2(bx + (bw - ts.x) * 0.5f, by + (bh - ts.y) * 0.5f), IM_COL32(255, 240, 190, 255), badge_txt);
-              }
-              """
-              # دۆزینەوەی ناوی گۆڕاوەکانی playerCount و botCount لە Engine.mm
+              # زیادکردنی فەنکشنی پیشاندانی ناوی یاریزان و ژمارەی تیم و خوێن لەناو Engine.mm
+              team_overlay_fn = f"""
+          static inline void DrawMamahalaTeamAndNames() {{
+              auto World = GetFullWorld();
+              if (!World || !World->OwningGameInstance) return;
+              if (World->OwningGameInstance->LocalPlayers.Num() <= 0 || !World->OwningGameInstance->LocalPlayers[0]) return;
+              APlayerController *PC = World->OwningGameInstance->LocalPlayers[0]->PlayerController;
+              if (!PC) return;
+
+              ASTExtraPlayerCharacter *LocalPlayer = (ASTExtraPlayerCharacter *)PC->AcknowledgedPawn;
+              int localTeam = LocalPlayer ? (int)LocalPlayer->{team_field} : -999;
+
+              TArray<AActor *> Pawns;
+              UGameplayStatics::GetAllActorsOfClass((UObject *)World, ASTExtraPlayerCharacter::StaticClass(), &Pawns);
+
+              ImDrawList *dl = ImGui::GetBackgroundDrawList();
+              ImVec2 disp = ImGui::GetIO().DisplaySize;
+              if (disp.x < 300.0f) disp = ImVec2(1136.0f, 640.0f);
+
+              float scaleX = 1.0f, scaleY = 1.0f;
+              int vpW = 0, vpH = 0;
+              PC->GetViewportSize(&vpW, &vpH);
+              if (vpW > 0 && vpH > 0) {{
+                  scaleX = disp.x / (float)vpW;
+                  scaleY = disp.y / (float)vpH;
+              }}
+
+              for (int i = 0; i < Pawns.Num(); i++) {{
+                  ASTExtraPlayerCharacter *Enemy = (ASTExtraPlayerCharacter *)Pawns[i];
+                  if (!Enemy || Enemy == LocalPlayer) continue;
+                  if (Enemy->{hp_char_field} <= 0.0f) continue;
+
+                  int teamId = (int)Enemy->{team_field};
+                  if (teamId == localTeam && localTeam != -999) continue;
+
+                  FVector pos = Enemy->K2_GetActorLocation();
+                  FVector headPos = pos;
+                  headPos.Z += 98.0f;
+
+                  FVector2D screenHead;
+                  if (!PC->ProjectWorldLocationToScreen(headPos, &screenHead, false)) continue;
+
+                  float sx = screenHead.X * scaleX;
+                  float sy = screenHead.Y * scaleY;
+                  if (sx < -100.0f || sx > disp.x + 100.0f || sy < -100.0f || sy > disp.y + 100.0f) continue;
+
+                  float distM = 0.0f;
+                  if (LocalPlayer) {{
+                      FVector lp = LocalPlayer->K2_GetActorLocation();
+                      float dx = pos.X - lp.X, dy = pos.Y - lp.Y, dz = pos.Z - lp.Z;
+                      distM = sqrtf(dx*dx + dy*dy + dz*dz) / 100.0f;
+                  }}
+
+                  bool isBot = (bool)Enemy->{bot_field};
+                  std::string pName = isBot ? "BOT" : Enemy->{name_field}.ToString();
+                  if (pName.empty()) pName = isBot ? "BOT" : "PLAYER";
+
+                  char tagBuf[128];
+                  snprintf(tagBuf, sizeof(tagBuf), "[T:%d] %s  (%.0fm)", teamId, pName.c_str(), distM);
+
+                  ImVec2 ts = ImGui::CalcTextSize(tagBuf);
+                  float boxW = ts.x + 18.0f;
+                  float boxH = 24.0f;
+                  float bx = sx - boxW * 0.5f;
+                  float by = sy - 38.0f;
+
+                  ImU32 teamColors[6] = {{
+                      IM_COL32(238, 196, 102, 235),
+                      IM_COL32(82, 196, 255, 235),
+                      IM_COL32(255, 105, 135, 235),
+                      IM_COL32(130, 235, 145, 235),
+                      IM_COL32(205, 145, 255, 235),
+                      IM_COL32(255, 165, 85, 235)
+                  }};
+                  ImU32 badgeCol = isBot ? IM_COL32(110, 120, 135, 220) : teamColors[abs(teamId) % 6];
+
+                  dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + boxW, by + boxH), IM_COL32(12, 14, 20, 220), 6.0f);
+                  dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + 36.0f, by + boxH), badgeCol, 6.0f);
+                  dl->AddRect(ImVec2(bx, by), ImVec2(bx + boxW, by + boxH), badgeCol, 6.0f, 0, 1.1f);
+                  dl->AddText(ImVec2(bx + 8.0f, by + (boxH - ts.y) * 0.5f), IM_COL32(255, 255, 255, 255), tagBuf);
+
+                  float maxHp = Enemy->{hpmax_char_field} > 1.0f ? Enemy->{hpmax_char_field} : 100.0f;
+                  float hpFrac = Enemy->{hp_char_field} / maxHp;
+                  if (hpFrac < 0.0f) hpFrac = 0.0f;
+                  if (hpFrac > 1.0f) hpFrac = 1.0f;
+                  dl->AddRectFilled(ImVec2(bx, by + boxH + 2.0f), ImVec2(bx + boxW, by + boxH + 6.0f), IM_COL32(20, 20, 26, 210), 2.0f);
+                  ImU32 hpCol = hpFrac > 0.5f ? IM_COL32(90, 235, 130, 255) : (hpFrac > 0.25f ? IM_COL32(250, 205, 75, 255) : IM_COL32(245, 75, 85, 255));
+                  dl->AddRectFilled(ImVec2(bx, by + boxH + 2.0f), ImVec2(bx + boxW * hpFrac, by + boxH + 6.0f), hpCol, 2.0f);
+              }}
+          }}
+          """
+
+              # دانانی فەنکشنەکە پێش فەنکشنی سەرەکی وێنەکێشانی ESP لە Engine.mm
+              m_esp_fn = re.search(r"(?:void|static\s+void)\s+[A-Za-z0-9_]*ESP[A-Za-z0-9_]*\s*\([^)]*\)\s*\{", eng)
+              if not m_esp_fn:
+                  m_esp_fn = re.search(r"long\s+obbbbl\s*\(", eng)
+              if m_esp_fn:
+                  eng = eng[:m_esp_fn.start()] + team_overlay_fn + "\n" + eng[m_esp_fn.start():]
+
+              # گۆڕینی PLAYERS: [0] | BOTS: و بانگکردنی DrawMamahalaTeamAndNames()
               m_pb = re.search(r'PLAYERS:\s*\[\s*%d\s*\][^;]*?,\s*([A-Za-z0-9_]+)\s*,\s*([A-Za-z0-9_]+)', eng)
               if m_pb:
                   p_var, b_var = m_pb.group(1), m_pb.group(2)
-                  sleek_badge_code = sleek_badge_snippet.replace("playerCount", p_var).replace("botCount", b_var)
-                  # لابردنی AddTextـی کۆنی PLAYERS و TOTAL
+                  sleek_badge_code = f"""{{
+                      DrawMamahalaTeamAndNames();
+                      ImDrawList* bg_dl = ImGui::GetBackgroundDrawList();
+                      ImVec2 scr = ImGui::GetIO().DisplaySize;
+                      if (scr.x < 300.0f) scr = ImVec2(1136.0f, 640.0f);
+                      float bw = 230.0f, bh = 30.0f;
+                      float bx = (scr.x - bw) * 0.5f, by = 44.0f;
+                      bg_dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(14, 15, 22, 215), 15.0f);
+                      bg_dl->AddRect(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(245, 206, 115, 195), 15.0f, 0, 1.3f);
+                      char badge_txt[64];
+                      snprintf(badge_txt, sizeof(badge_txt), "PLAYERS: %d   •   BOTS: %d", (int){p_var}, (int){b_var});
+                      ImVec2 ts = ImGui::CalcTextSize(badge_txt);
+                      bg_dl->AddText(ImVec2(bx + (bw - ts.x) * 0.5f, by + (bh - ts.y) * 0.5f), IM_COL32(255, 240, 190, 255), badge_txt);
+                  }}"""
                   eng = re.sub(r'[^\n;]*PLAYERS:\s*\[\s*%d\s*\][^;]*;', sleek_badge_code, eng)
                   eng = re.sub(r'[^\n;]*TOTAL:\s*\[?\s*%d\s*\]?[^;]*;', '', eng)
 
               with open(engine_mm, "w", encoding="utf-8") as f:
                   f.write(eng)
 
-          # هەروەها پشکنینی هەموو فایلەکان بۆ لابردنی TOTAL: و گۆڕینی PLAYERS: [0] | BOTS:
+          # پشکنینی فایلەکانی تریش (جگە لە Menu.mm) بۆ گۆڕینی PLAYERS و TOTAL
           for root, _, files in os.walk(src_dir):
               if "/SDK" in root:
                   continue
               for fn in files:
-                  if fn.endswith((".mm", ".cpp")):
+                  if fn.endswith((".mm", ".cpp")) and fn != "Engine.mm":
                       fp = os.path.join(root, fn)
                       with open(fp, "r", encoding="utf-8", errors="ignore") as f:
                           ftxt = f.read()
@@ -321,7 +414,7 @@ jobs:
                           with open(fp, "w", encoding="utf-8") as f:
                               f.write(ftxt)
 
-          # 5. دۆزینەوەی فایلە ڕاستەقینەکەی مینیو
+          # 5. دۆزینەوەی فایلە ڕاستەقینەکەی مینیو (Menu.mm - تەنها UI تێدایە بەبێ SDK)
           target_menu_file = None
           for root, _, files in os.walk(src_dir):
               if "/SDK" in root:
@@ -502,8 +595,8 @@ jobs:
                   ImGui::Separator();
                   {sw("Enable Master ESP Engine", v_esp_enable)}
                   {sw("Enable Master Aim & Track", v_aim_enable)}
-                  {sw("Show Team ID & Player Name Overlay", "mh_f_team_overlay")}
                   {sw("Anti-Report & Memory Shield 4.7", "mh_f_shield")}
+                  {sw("Stream Mode (Hide Overlay)", "mh_f_stream")}
               """,
               1: f"""
                   ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "PLAYER & VEHICLE VISUALS (ESP)");
@@ -639,9 +732,10 @@ jobs:
 
           sync_open_var_code = f"{open_var} = mamahala_menu_visible;" if open_var else ""
 
+          # تەنها کۆدی UI و تەچ لەناو Menu.mm دادەنرێت (بەبێ FVector و ASTExtraPlayerCharacter)
           custom_ui_header = f"""
           // ============================================================================
-          // MAMAHALA 2026 LIQUID GLASS HUD + NON-FREEZING TOUCH + TEAM/NAME ESP
+          // MAMAHALA 2026 LIQUID GLASS HUD + NON-FREEZING TOUCH
           // ============================================================================
           #include <cmath>
           #import <UIKit/UIKit.h>
@@ -651,15 +745,12 @@ jobs:
           static int mamahala_ui_tab = 0;
           static bool mamahala_menu_visible = true;
           static bool mamahala_gesture_installed = false;
-          static bool mh_f_team_overlay = true;
 
-          // ڕاستەوخۆ بەکارهێنانی تەچەکانی کاتێک مینیو کراوەیە بە بێ ڕەقبوونی شاشە
           @interface MamahalaSafeTouchOverlay : UIView
           @end
 
           @implementation MamahalaSafeTouchOverlay
           - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {{
-              // کاتێک مینیو داخراوە، تەچەکان بە تەواوی دەچن بۆ یارییەکە (شاشە هەرگیز ڕەق نابێت)
               if (!mamahala_menu_visible) return nil;
               return [super hitTest:point withEvent:event];
           }}
@@ -761,99 +852,6 @@ jobs:
                   if (mamahala_menu_visible && g_mh_touch_overlay.superview == keyWin) {{
                       [keyWin bringSubviewToFront:g_mh_touch_overlay];
                   }}
-              }}
-          }}
-
-          // وێنەکێشانی ناوی یاریزان، ژمارەی تیم (Team ID)، خوێن و مەودا لەسەر سەری یاریزانەکان
-          static inline void RenderMamahalaPlayerTeamOverlay() {{
-              if (!mh_f_team_overlay) return;
-              auto World = GetFullWorld();
-              if (!World) return;
-              APlayerController *PC = nullptr;
-              if (World->OwningGameInstance && World->OwningGameInstance->LocalPlayers.Num() > 0 && World->OwningGameInstance->LocalPlayers[0]) {{
-                  PC = World->OwningGameInstance->LocalPlayers[0]->PlayerController;
-              }}
-              if (!PC) return;
-
-              ASTExtraPlayerCharacter *LocalPlayer = (ASTExtraPlayerCharacter *)PC->AcknowledgedPawn;
-              int localTeam = LocalPlayer ? (int)LocalPlayer->{team_field} : -999;
-
-              TArray<AActor *> Pawns;
-              UGameplayStatics::GetAllActorsOfClass((UObject *)World, ASTExtraPlayerCharacter::StaticClass(), &Pawns);
-
-              ImDrawList *dl = ImGui::GetBackgroundDrawList();
-              ImVec2 disp = ImGui::GetIO().DisplaySize;
-              float scaleX = 1.0f, scaleY = 1.0f;
-              int vpW = 0, vpH = 0;
-              PC->GetViewportSize(&vpW, &vpH);
-              if (vpW > 0 && vpH > 0 && disp.x > 0 && disp.y > 0) {{
-                  scaleX = disp.x / (float)vpW;
-                  scaleY = disp.y / (float)vpH;
-              }}
-
-              for (int i = 0; i < Pawns.Num(); i++) {{
-                  ASTExtraPlayerCharacter *Enemy = (ASTExtraPlayerCharacter *)Pawns[i];
-                  if (!Enemy || Enemy == LocalPlayer) continue;
-                  if (Enemy->{hp_char_field} <= 0.0f) continue;
-
-                  int teamId = (int)Enemy->{team_field};
-                  if (teamId == localTeam && localTeam != -999) continue;
-
-                  FVector pos = Enemy->K2_GetActorLocation();
-                  FVector headPos = pos;
-                  headPos.Z += 98.0f;
-
-                  FVector2D screenHead;
-                  if (!PC->ProjectWorldLocationToScreen(headPos, &screenHead, false)) continue;
-
-                  float sx = screenHead.X * scaleX;
-                  float sy = screenHead.Y * scaleY;
-                  if (sx < -100.0f || sx > disp.x + 100.0f || sy < -100.0f || sy > disp.y + 100.0f) continue;
-
-                  float distM = 0.0f;
-                  if (LocalPlayer) {{
-                      FVector lp = LocalPlayer->K2_GetActorLocation();
-                      float dx = pos.X - lp.X, dy = pos.Y - lp.Y, dz = pos.Z - lp.Z;
-                      distM = sqrtf(dx*dx + dy*dy + dz*dz) / 100.0f;
-                  }}
-
-                  bool isBot = (bool)Enemy->{bot_field};
-                  std::string pName = isBot ? "BOT" : Enemy->{name_field}.ToString();
-                  if (pName.empty()) pName = isBot ? "BOT" : "PLAYER";
-
-                  char tagBuf[128];
-                  snprintf(tagBuf, sizeof(tagBuf), "[T:%d] %s  (%.0fm)", teamId, pName.c_str(), distM);
-
-                  ImVec2 ts = ImGui::CalcTextSize(tagBuf);
-                  float boxW = ts.x + 18.0f;
-                  float boxH = 24.0f;
-                  float bx = sx - boxW * 0.5f;
-                  float by = sy - 38.0f;
-
-                  // ڕەنگی تایبەت بە هەر تیمێک بۆ ناسینەوەی ئاسان
-                  ImU32 teamColors[6] = {{
-                      IM_COL32(238, 196, 102, 235),
-                      IM_COL32(82, 196, 255, 235),
-                      IM_COL32(255, 105, 135, 235),
-                      IM_COL32(130, 235, 145, 235),
-                      IM_COL32(205, 145, 255, 235),
-                      IM_COL32(255, 165, 85, 235)
-                  }};
-                  ImU32 badgeCol = isBot ? IM_COL32(110, 120, 135, 220) : teamColors[abs(teamId) % 6];
-
-                  dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + boxW, by + boxH), IM_COL32(12, 14, 20, 220), 6.0f);
-                  dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + 36.0f, by + boxH), badgeCol, 6.0f);
-                  dl->AddRect(ImVec2(bx, by), ImVec2(bx + boxW, by + boxH), badgeCol, 6.0f, 0, 1.1f);
-                  dl->AddText(ImVec2(bx + 8.0f, by + (boxH - ts.y) * 0.5f), IM_COL32(255, 255, 255, 255), tagBuf);
-
-                  // هێڵی خوێن لە ژێر ناوەکە
-                  float maxHp = Enemy->{hpmax_char_field} > 1.0f ? Enemy->{hpmax_char_field} : 100.0f;
-                  float hpFrac = Enemy->{hp_char_field} / maxHp;
-                  if (hpFrac < 0.0f) hpFrac = 0.0f;
-                  if (hpFrac > 1.0f) hpFrac = 1.0f;
-                  dl->AddRectFilled(ImVec2(bx, by + boxH + 2.0f), ImVec2(bx + boxW, by + boxH + 6.0f), IM_COL32(20, 20, 26, 210), 2.0f);
-                  ImU32 hpCol = hpFrac > 0.5f ? IM_COL32(90, 235, 130, 255) : (hpFrac > 0.25f ? IM_COL32(250, 205, 75, 255) : IM_COL32(245, 75, 85, 255));
-                  dl->AddRectFilled(ImVec2(bx, by + boxH + 2.0f), ImVec2(bx + boxW * hpFrac, by + boxH + 6.0f), hpCol, 2.0f);
               }}
           }}
 
@@ -996,7 +994,6 @@ jobs:
           {preserved_decls_code}
           InstallMamahalaSafeTouch();
           ApplyMamahalaGlassTheme();
-          RenderMamahalaPlayerTeamOverlay();
 
           {sync_open_var_code}
 
