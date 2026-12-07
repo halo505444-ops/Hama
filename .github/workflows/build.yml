@@ -42,7 +42,7 @@ jobs:
           cp -f "$SDK_HPP" "$SRC_DIR/SDK.hpp"
           find "$SDK_ROOT" -type f -name "MUELLER-IOS_*" -exec cp -f {} "$SRC_DIR/SDK/" \;
 
-      - name: Patch 4.7 Offsets, Remove Watermark & Rebuild Bilingual Kurdish/English UI
+      - name: Patch 4.7 Offsets, Remove Watermark & Rebuild UI (3-Finger Open / Button Close)
         run: |
           python3 - << 'EOF'
           import os, re, sys
@@ -319,19 +319,19 @@ jobs:
 
           ignored_vars = {"glow_increasing", "IsOpen", "isOpen", "open", "show", "enabled", "bShowMenu"}
           btn_label_order = [
-              ('"Main"', "MAIN", "سەرەکی"),
-              ('"ESP"', "ESP", "ئێس پی"),
-              ('"Loot"', "LOOT", "لوت"),
-              ('"Aim"', "AIM", "ئێمبۆت"),
-              ('"Skin"', "SKIN", "سکین"),
-              ('"Memory"', "MEM", "میمۆری"),
-              ('"Movement"', "MOVE", "جوڵە"),
-              ('"Settings"', "SET", "ڕێکخستن"),
+              ('"Main"', "MAIN"),
+              ('"ESP"', "ESP"),
+              ('"Loot"', "LOOT"),
+              ('"Aim"', "AIM"),
+              ('"Skin"', "SKIN"),
+              ('"Memory"', "MEM"),
+              ('"Movement"', "MOVE"),
+              ('"Settings"', "SET"),
           ]
 
           tab_var = None
           discovered_tabs = []
-          for raw_lbl, en_lbl, ku_lbl in btn_label_order:
+          for raw_lbl, en_lbl in btn_label_order:
               p_idx = old_win_region.find(raw_lbl)
               if p_idx != -1:
                   snippet = old_win_region[p_idx:p_idx + 180]
@@ -343,7 +343,7 @@ jobs:
                               tab_var = v_candidate
                           t_idx = int(m_assign.group(2))
                           if not any(x[0] == t_idx for x in discovered_tabs):
-                              discovered_tabs.append((t_idx, en_lbl, ku_lbl))
+                              discovered_tabs.append((t_idx, en_lbl))
 
           if not tab_var:
               candidates = [v for v in re.findall(r'\b([A-Za-z0-9_]+)\s*==\s*[0-7]\b', old_win_region) if v not in ignored_vars]
@@ -400,88 +400,87 @@ jobs:
           v_move_speed   = pick_declared_bool(["SpeedHack", "FlashSpeed", "bSpeed", "FastRun"], "mh_f_speed")
           v_move_jump    = pick_declared_bool(["HighJump", "LongJump", "bJump", "SkyJump"], "mh_f_jump")
 
-          def sw(en_lbl, ku_lbl, target_var):
-              return f'MamahalaModernSwitch(MH_TR(u8"{en_lbl}", u8"{ku_lbl}"), &{target_var});'
+          def sw(en_lbl, target_var):
+              return f'MamahalaModernSwitch("{en_lbl}", &{target_var});'
 
           fallback_tab_contents = {
               0: f"""
-                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"SYSTEM & PROTECTION STATUS", u8"دۆخی سیستەم و پاراستنی ئەکاونت"));
+                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "SYSTEM & PROTECTION STATUS");
                   ImGui::Separator();
-                  {sw("Enable Master ESP Engine", "چالاککردنی سیستەمی بینینی دوژمن (ESP)", v_esp_enable)}
-                  {sw("Enable Master Aim & Track", "چالاککردنی ئێمبۆت و نیشانەشکێن", v_aim_enable)}
-                  {sw("Anti-Report & Memory Shield 4.7", "پاراستن لە ڕیپۆرت و باندی 4.7", "mh_f_shield")}
-                  {sw("Stream Mode (Hide Overlay in Recording)", "دۆخی ستریم (شاردنەوەی مینیو لە ڤیدیۆ)", "mh_f_stream")}
+                  {sw("Enable Master ESP Engine", v_esp_enable)}
+                  {sw("Enable Master Aim & Track", v_aim_enable)}
+                  {sw("Anti-Report & Memory Shield 4.7", "mh_f_shield")}
+                  {sw("Stream Mode (Hide Overlay)", "mh_f_stream")}
               """,
               1: f"""
-                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"PLAYER & VEHICLE VISUALS (ESP)", u8"بینینی یاریزان و ئۆتۆمبێلەکان"));
+                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "PLAYER & VEHICLE VISUALS (ESP)");
                   ImGui::Separator();
-                  {sw("Player Snaplines", "هێڵی ئاڕاستەی دوژمن (Line)", v_esp_line)}
-                  {sw("Player 2D / Corner Box", "چوارچێوەی دەوری دوژمن (Box)", v_esp_box)}
-                  {sw("Player Skeleton Bones", "ئێسکەپەیکەری دوژمن (Skeleton)", v_esp_skel)}
-                  {sw("Player Health Bar", "هێڵی خوێنی دوژمن (Health)", v_esp_hp)}
-                  {sw("Player Name & Team ID", "ناوی یاریزان و ژمارەی تیم", v_esp_name)}
-                  {sw("Player Distance (Meters)", "دووری دوژمن بە مەتر", v_esp_dist)}
-                  {sw("Player Active Weapon", "پیشاندانی چەکی دەستی دوژمن", v_esp_weapon)}
-                  {sw("360 Off-Screen Enemy & Grenade Alert", "ئاگادارکەرەوەی 360 پلە و نارنجۆک", v_esp_alert)}
-                  {sw("Vehicle ESP (HP & Fuel)", "پیشاندانی ئۆتۆمبێل (خوێن و بەنزین)", v_esp_veh)}
+                  {sw("Player Snaplines", v_esp_line)}
+                  {sw("Player 2D / Corner Box", v_esp_box)}
+                  {sw("Player Skeleton Bones", v_esp_skel)}
+                  {sw("Player Health Bar", v_esp_hp)}
+                  {sw("Player Name & Team ID", v_esp_name)}
+                  {sw("Player Distance (Meters)", v_esp_dist)}
+                  {sw("Player Active Weapon", v_esp_weapon)}
+                  {sw("360 Off-Screen & Grenade Alert", v_esp_alert)}
+                  {sw("Vehicle ESP (HP & Fuel)", v_esp_veh)}
               """,
               2: f"""
-                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"WORLD LOOT & CRATES", u8"لوت و سندوقەکانی ناو یاری"));
+                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "WORLD LOOT & CRATES");
                   ImGui::Separator();
-                  {sw("Enable Ground Item ESP", "چالاککردنی بینینی ئایتمەکانی سەر زەوی", v_esp_loot)}
-                  {sw("AirDrop & Enemy Death Crates", "ئەیر درۆپ و سندوقی دوژمنی کوژراو", v_esp_boxloot)}
-                  {sw("Assault Rifles & Snipers", "چەکە قورسەکان و قەناسەکان", "mh_f_ar")}
-                  {sw("Scopes (3x / 4x / 6x / 8x)", "سکۆپەکان (3x / 4x / 6x / 8x)", "mh_f_scope")}
-                  {sw("Level 3 Helmet / Armor / Backpack", "کڵاو و قەڵغان و جانتای لێڤڵ 3", "mh_f_armor")}
-                  {sw("Medical Kits & Energy Drinks", "چارەسەر و خواردنەوەی وزەبەخش", "mh_f_meds")}
-                  {sw("Flare Gun & Special Drops", "فلێر گەن و درۆپە تایبەتەکان", "mh_f_flare")}
+                  {sw("Enable Ground Item ESP", v_esp_loot)}
+                  {sw("AirDrop & Enemy Death Crates", v_esp_boxloot)}
+                  {sw("Assault Rifles & Snipers", "mh_f_ar")}
+                  {sw("Scopes (3x / 4x / 6x / 8x)", "mh_f_scope")}
+                  {sw("Level 3 Helmet / Armor / Bag", "mh_f_armor")}
+                  {sw("Medical Kits & Energy Drinks", "mh_f_meds")}
+                  {sw("Flare Gun & Special Drops", "mh_f_flare")}
               """,
               3: f"""
-                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"PRECISION AIMBOT & BULLET TRACK", u8"ئێمبۆت و ئاڕاستەکردنی فیشەک"));
+                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "PRECISION AIMBOT & BULLET TRACK");
                   ImGui::Separator();
-                  {sw("Enable Smart Aimbot", "چالاککردنی ئێمبۆتی زیرەک", v_aim_enable)}
-                  {sw("Visibility Check (Wall Check)", "پشکنینی دیوار (تەنها دوژمنی دیار)", v_aim_vis)}
-                  {sw("Ignore Knocked Players", "پشتگوێخستنی یاریزانی نۆکبوو", v_aim_knock)}
-                  {sw("Draw Aim FOV Circle", "پیشاندانی بازنەی ئێمبۆت (FOV)", "mh_f_drawfov")}
-                  ImGui::SliderFloat(MH_TR(u8"Aim FOV Radius", u8"قەبارەی بازنەی ئێمبۆت"), &{v_aim_fov}, 20.0f, 360.0f, "%.0f px");
-                  ImGui::SliderFloat(MH_TR(u8"Aim Smoothness", u8"نەرمی جوڵەی ئێمبۆت"), &{v_aim_smooth}, 1.0f, 25.0f, "%.1f");
-                  ImGui::Combo(MH_TR(u8"Target Bone", u8"شوێنی پێکان"), &mh_c_bone, MH_TR(u8"Head\\0Neck\\0Chest\\0", u8"سەر\\0مل\\0سنگ\\0"));
+                  {sw("Enable Smart Aimbot", v_aim_enable)}
+                  {sw("Visibility Check (Wall Check)", v_aim_vis)}
+                  {sw("Ignore Knocked Players", v_aim_knock)}
+                  {sw("Draw Aim FOV Circle", "mh_f_drawfov")}
+                  ImGui::SliderFloat("Aim FOV Radius", &{v_aim_fov}, 20.0f, 360.0f, "%.0f px");
+                  ImGui::SliderFloat("Aim Smoothness", &{v_aim_smooth}, 1.0f, 25.0f, "%.1f");
+                  ImGui::Combo("Target Bone", &mh_c_bone, "Head\\0Neck\\0Chest\\0");
               """,
               4: f"""
-                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"WEAPON, OUTFIT & VEHICLE SKINS", u8"سکینی چەک و جلوبەرگ و ئۆتۆمبێل"));
+                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "WEAPON, OUTFIT & VEHICLE SKINS");
                   ImGui::Separator();
-                  {sw("Enable Skin Changer (4.7)", "چالاککردنی گۆڕینی سکینەکان (4.7)", "mh_f_skin")}
-                  ImGui::SliderInt(MH_TR(u8"M416 Glacier / Fool ID", u8"سکینی ئێم فۆڕ (M416)"), &mh_sk_m4, 0, 20);
-                  ImGui::SliderInt(MH_TR(u8"AKM / M762 Upgrade ID", u8"سکینی ئەی کەی و ئێم7 (AKM/M762)"), &mh_sk_akm, 0, 20);
-                  ImGui::SliderInt(MH_TR(u8"AWM / Kar98k Skin ID", u8"سکینی قەناس (AWM/Kar98k)"), &mh_sk_awm, 0, 20);
-                  ImGui::SliderInt(MH_TR(u8"X-Suit / Mythic Outfit", u8"بدلەی ئێکس سویت و میسیک"), &mh_sk_suit, 0, 20);
-                  ImGui::SliderInt(MH_TR(u8"Supercar / Coupe Skin", u8"سکینی سەیارەی سپۆرت"), &mh_sk_car, 0, 15);
+                  {sw("Enable Skin Changer (4.7)", "mh_f_skin")}
+                  ImGui::SliderInt("M416 Glacier / Fool ID", &mh_sk_m4, 0, 20);
+                  ImGui::SliderInt("AKM / M762 Upgrade ID", &mh_sk_akm, 0, 20);
+                  ImGui::SliderInt("AWM / Kar98k Skin ID", &mh_sk_awm, 0, 20);
+                  ImGui::SliderInt("X-Suit / Mythic Outfit", &mh_sk_suit, 0, 20);
+                  ImGui::SliderInt("Supercar / Coupe Skin", &mh_sk_car, 0, 15);
               """,
               5: f"""
-                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"WEAPON MEMORY & CAMERA MODS", u8"میمۆری چەک و گۆشەی کامێرا"));
+                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "WEAPON MEMORY & CAMERA MODS");
                   ImGui::Separator();
-                  {sw("Less Recoil / No Shake", "کەمکردنەوەی لەرزینی چەک (No Recoil)", v_mem_recoil)}
-                  {sw("Small Crosshair / No Spread", "بچووککردنەوەی نیشانە و بڵاونەبوونەوە", v_mem_spread)}
-                  {sw("Instant Hit / Fast Bullet", "خێراکردنی گەیشتنی فیشەک", v_mem_instant)}
-                  {sw("iPad Wide View Angle", "شاشەی ئایپاد (iPad View)", v_mem_ipad)}
-                  ImGui::SliderFloat(MH_TR(u8"Camera FOV Value", u8"ئاستی فراوانی کامێرا"), &mh_s_camfov, 80.0f, 135.0f, "%.0f");
+                  {sw("Less Recoil / No Shake", v_mem_recoil)}
+                  {sw("Small Crosshair / No Spread", v_mem_spread)}
+                  {sw("Instant Hit / Fast Bullet", v_mem_instant)}
+                  {sw("iPad Wide View Angle", v_mem_ipad)}
+                  ImGui::SliderFloat("Camera FOV Value", &mh_s_camfov, 80.0f, 135.0f, "%.0f");
               """,
               6: f"""
-                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"MOVEMENT & AGILITY", u8"خێرایی و جوڵەی یاریزان"));
+                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "MOVEMENT & AGILITY");
                   ImGui::Separator();
-                  {sw("Micro Speed Boost", "خێراکردنی ڕاکردن (Speed)", v_move_speed)}
-                  {sw("High Jump / Parachute Fast Land", "بازدانی بەرز و دابەزینی خێرا", v_move_jump)}
-                  ImGui::SliderFloat(MH_TR(u8"Speed Multiplier", u8"ڕادەی خێرایی"), &mh_s_speed, 1.0f, 2.5f, "%.2fx");
+                  {sw("Micro Speed Boost", v_move_speed)}
+                  {sw("High Jump / Fast Parachute", v_move_jump)}
+                  ImGui::SliderFloat("Speed Multiplier", &mh_s_speed, 1.0f, 2.5f, "%.2fx");
               """,
               7: f"""
-                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"MAMAHALA 4.7 INTERFACE SETTINGS", u8"ڕێکخستنی ڕووکاری ماماهاڵا 4.7"));
+                  ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "MAMAHALA 4.7 INTERFACE SETTINGS");
                   ImGui::Separator();
-                  {sw("Kurdish Language (کوردی سۆرانی)", "زمانی کوردی سۆرانی (Kurdish)", "mamahala_lang_ku")}
+                  ImGui::Text("Open Menu: 3-Finger Tap Anywhere on Screen");
+                  ImGui::Text("Close Menu: Tap CLOSE [X] Button at Top-Right");
+                  ImGui::Text("Build: MAMAHALA SIGNATURE EDITION 4.7.0");
                   ImGui::Spacing();
-                  ImGui::Text("%s", MH_TR(u8"Build: MAMAHALA SIGNATURE EDITION 4.7.0", u8"وەشان: ماماهاڵا سیگنیچەر 4.7.0"));
-                  ImGui::Text("%s", MH_TR(u8"Developer: MAMAHALA iOS Engine", u8"گەشەپێدەر: بزوێنەری ماماهاڵا بۆ ئای ئۆ ئێس"));
-                  ImGui::Spacing();
-                  if (ImGui::Button(MH_TR(u8"Reset All Settings to Safe Default", u8"گەڕاندنەوەی هەموو ڕێکخستنەکان بۆ دۆخی سەرەتایی"), ImVec2(-1, 48))) {{
+                  if (ImGui::Button("Reset All Settings to Safe Default", ImVec2(-1, 48))) {{
                       mh_s_fov = 120.0f;
                       mh_s_smooth = 6.0f;
                       mh_s_camfov = 100.0f;
@@ -494,7 +493,7 @@ jobs:
           for decl_m in re.finditer(r"^\s*(?:static\s+)?(?:ImVec4|ImVec2|float|int|bool|std::string)\s+([A-Za-z0-9_]+)\s*=[^;]+;", old_win_region, flags=re.M):
               line_str = decl_m.group(0).strip()
               vname = decl_m.group(1)
-              if "ImGui::" not in line_str and vname not in ("color", "glow_increasing", "mamahala_ui_tab", "mamahala_lang_ku"):
+              if "ImGui::" not in line_str and vname not in ("color", "glow_increasing", "mamahala_ui_tab", "mamahala_menu_visible"):
                   preserved_decls.append(line_str)
           preserved_decls_code = "\n".join(dict.fromkeys(preserved_decls))
 
@@ -536,71 +535,85 @@ jobs:
                   }}"""
 
           en_lookup = {x[0]: x[1] for x in discovered_tabs}
-          ku_lookup = {x[0]: x[2] for x in discovered_tabs}
           fallback_en = ["MAIN", "ESP", "LOOT", "AIM", "SKIN", "MEM", "MOVE", "SET"]
-          fallback_ku = ["سەرەکی", "ئێس پی", "لوت", "ئێمبۆت", "سکین", "میمۆری", "جوڵە", "ڕێکخستن"]
 
           nav_entries = []
           for idx in valid_keys:
               el = en_lookup.get(idx, fallback_en[idx])
-              kl = ku_lookup.get(idx, fallback_ku[idx])
-              nav_entries.append(f'{{ {idx}, u8"{el}", u8"{kl}" }}')
+              nav_entries.append(f'{{ {idx}, "{el}" }}')
           nav_list_str = ", ".join(nav_entries)
           nav_len = len(valid_keys)
 
-          open_arg_str = f"&{open_var}" if open_var else "nullptr"
-          close_btn_code = f"{open_var} = false;" if open_var else ""
+          sync_open_var_code = f"{open_var} = mamahala_menu_visible;" if open_var else ""
 
           custom_ui_header = f"""
           // ============================================================================
-          // MAMAHALA 2026 FULLSCREEN BILINGUAL (KURDISH SORANI + ENGLISH) LIQUID GLASS UI
+          // MAMAHALA 2026 LIQUID GLASS HUD (3-FINGER TAP OPEN + TOP-RIGHT CLOSE BUTTON)
           // ============================================================================
           #include <cmath>
-          #include <unistd.h>
+          #import <UIKit/UIKit.h>
 
           static ImVec4 color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
           static bool glow_increasing = true;
           static int mamahala_ui_tab = 0;
-          static bool mamahala_lang_ku = true;
-          static ImFont* mamahala_ku_font = nullptr;
-          static bool mamahala_font_checked = false;
+          static bool mamahala_menu_visible = true;
+          static bool mamahala_gesture_installed = false;
 
-          #define MH_TR(en_str, ku_str) (mamahala_lang_ku ? (ku_str) : (en_str))
+          @interface MamahalaThreeFingerHandler : NSObject
+          + (instancetype)shared;
+          - (void)onThreeFingerTap:(UITapGestureRecognizer *)sender;
+          @end
 
-          static inline void EnsureMamahalaKurdishFont() {{
-              if (mamahala_font_checked) return;
-              mamahala_font_checked = true;
-              ImGuiIO& io = ImGui::GetIO();
-              if (!io.Fonts) return;
-              static const ImWchar ranges[] = {{
-                  0x0020, 0x00FF,
-                  0x0600, 0x06FF,
-                  0x0750, 0x077F,
-                  0xFB50, 0xFDFF,
-                  0xFE70, 0xFEFF,
-                  0
-              }};
-              const char* candidates[] = {{
-                  "/System/Library/Fonts/LanguageSupport/GeezaPro.ttc",
-                  "/System/Library/Fonts/Core/GeezaPro.ttc",
-                  "/System/Library/Fonts/CoreAddition/ArialHB.ttc",
-                  "/System/Library/Fonts/Core/ArialHB.ttc",
-                  "/System/Library/Fonts/Supplemental/Arial.ttf"
-              }};
-              for (int i = 0; i < 5; i++) {{
-                  if (access(candidates[i], R_OK) == 0) {{
-                      ImFontConfig cfg;
-                      cfg.OversampleH = 2;
-                      cfg.OversampleV = 2;
-                      cfg.PixelSnapH = true;
-                      ImFont* loaded = io.Fonts->AddFontFromFileTTF(candidates[i], 21.0f, &cfg, ranges);
-                      if (loaded) {{
-                          io.Fonts->Build();
-                          mamahala_ku_font = loaded;
-                          break;
+          @implementation MamahalaThreeFingerHandler
+          + (instancetype)shared {{
+              static MamahalaThreeFingerHandler *inst = nil;
+              static dispatch_once_t onceToken;
+              dispatch_once(&onceToken, ^{{
+                  inst = [[MamahalaThreeFingerHandler alloc] init];
+              }});
+              return inst;
+          }}
+          - (void)onThreeFingerTap:(UITapGestureRecognizer *)sender {{
+              if (sender.state == UIGestureRecognizerStateEnded) {{
+                  mamahala_menu_visible = true;
+              }}
+          }}
+          @end
+
+          static inline void InstallMamahalaThreeFingerGesture() {{
+              if (mamahala_gesture_installed) return;
+              UIWindow *keyWin = nil;
+              if (@available(iOS 13.0, *)) {{
+                  for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {{
+                      if (scene.activationState == UISceneActivationStateForegroundActive &&
+                          [scene isKindOfClass:[UIWindowScene class]]) {{
+                          UIWindowScene *ws = (UIWindowScene *)scene;
+                          for (UIWindow *w in ws.windows) {{
+                              if (w.isKeyWindow) {{ keyWin = w; break; }}
+                          }}
+                          if (!keyWin && ws.windows.count > 0) keyWin = ws.windows.firstObject;
                       }}
+                      if (keyWin) break;
                   }}
               }}
+              if (!keyWin) {{
+                  #pragma clang diagnostic push
+                  #pragma clang diagnostic ignored "-Wdeprecated-declarations"
+                  keyWin = [UIApplication sharedApplication].keyWindow;
+                  #pragma clang diagnostic pop
+              }}
+              if (!keyWin) return;
+
+              UITapGestureRecognizer *tap3 = [[UITapGestureRecognizer alloc]
+                  initWithTarget:[MamahalaThreeFingerHandler shared]
+                          action:@selector(onThreeFingerTap:)];
+              tap3.numberOfTouchesRequired = 3;
+              tap3.numberOfTapsRequired = 1;
+              tap3.cancelsTouchesInView = NO;
+              tap3.delaysTouchesBegan = NO;
+              tap3.delaysTouchesEnded = NO;
+              [keyWin addGestureRecognizer:tap3];
+              mamahala_gesture_installed = true;
           }}
 
           // Guaranteed declared UI state variables
@@ -615,32 +628,32 @@ jobs:
           static inline void ApplyMamahalaGlassTheme() {{
               ImGuiStyle& s = ImGui::GetStyle();
               s.WindowPadding      = ImVec2(0.0f, 0.0f);
-              s.FramePadding       = ImVec2(16.0f, 12.0f);
-              s.CellPadding        = ImVec2(12.0f, 10.0f);
-              s.ItemSpacing        = ImVec2(12.0f, 12.0f);
-              s.ItemInnerSpacing   = ImVec2(10.0f, 8.0f);
+              s.FramePadding       = ImVec2(14.0f, 10.0f);
+              s.CellPadding        = ImVec2(10.0f, 8.0f);
+              s.ItemSpacing        = ImVec2(10.0f, 10.0f);
+              s.ItemInnerSpacing   = ImVec2(8.0f, 6.0f);
               s.TouchExtraPadding  = ImVec2(4.0f, 4.0f);
-              s.IndentSpacing      = 14.0f;
+              s.IndentSpacing      = 12.0f;
               s.ScrollbarSize      = 8.0f;
-              s.GrabMinSize        = 22.0f;
+              s.GrabMinSize        = 20.0f;
 
               s.WindowBorderSize   = 1.8f;
               s.ChildBorderSize    = 1.1f;
               s.PopupBorderSize    = 1.1f;
               s.FrameBorderSize    = 1.1f;
 
-              s.WindowRounding     = 26.0f;
-              s.ChildRounding      = 18.0f;
-              s.FrameRounding      = 13.0f;
-              s.PopupRounding      = 16.0f;
+              s.WindowRounding     = 22.0f;
+              s.ChildRounding      = 16.0f;
+              s.FrameRounding      = 12.0f;
+              s.PopupRounding      = 14.0f;
               s.ScrollbarRounding  = 10.0f;
-              s.GrabRounding       = 13.0f;
+              s.GrabRounding       = 12.0f;
 
               ImVec4* c = s.Colors;
               c[ImGuiCol_WindowBg]             = ImVec4(0.042f, 0.044f, 0.056f, 0.96f);
               c[ImGuiCol_ChildBg]              = ImVec4(0.068f, 0.072f, 0.090f, 0.92f);
               c[ImGuiCol_PopupBg]              = ImVec4(0.052f, 0.055f, 0.070f, 0.98f);
-              c[ImGuiCol_Border]               = ImVec4(0.94f, 0.80f, 0.48f, 0.48f);
+              c[ImGuiCol_Border]               = ImVec4(0.94f, 0.80f, 0.48f, 0.55f);
               c[ImGuiCol_BorderShadow]         = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
 
               c[ImGuiCol_Text]                 = ImVec4(0.98f, 0.98f, 1.00f, 1.00f);
@@ -669,18 +682,18 @@ jobs:
           }}
 
           static inline void DrawMamahalaCrest(ImDrawList* dl, ImVec2 c, float r) {{
-              dl->AddCircleFilled(c, r + 5.0f, IM_COL32(245, 206, 115, 35), 48);
+              dl->AddCircleFilled(c, r + 4.0f, IM_COL32(245, 206, 115, 35), 48);
               dl->AddCircleFilled(c, r, IM_COL32(20, 21, 28, 255), 48);
-              dl->AddCircle(c, r, IM_COL32(248, 208, 112, 255), 48, 3.0f);
-              dl->AddCircle(c, r - 5.5f, IM_COL32(255, 255, 255, 65), 48, 1.5f);
+              dl->AddCircle(c, r, IM_COL32(248, 208, 112, 255), 48, 2.8f);
+              dl->AddCircle(c, r - 5.0f, IM_COL32(255, 255, 255, 65), 48, 1.4f);
 
               float s = r * 0.48f;
               ImU32 gold = IM_COL32(252, 218, 128, 255);
-              dl->AddLine(ImVec2(c.x - s, c.y + s * 0.78f), ImVec2(c.x - s, c.y - s * 0.78f), gold, 3.8f);
-              dl->AddLine(ImVec2(c.x - s, c.y - s * 0.78f), ImVec2(c.x,     c.y + s * 0.18f), gold, 3.8f);
-              dl->AddLine(ImVec2(c.x,     c.y + s * 0.18f), ImVec2(c.x + s, c.y - s * 0.78f), gold, 3.8f);
-              dl->AddLine(ImVec2(c.x + s, c.y - s * 0.78f), ImVec2(c.x + s, c.y + s * 0.78f), gold, 3.8f);
-              dl->AddCircleFilled(ImVec2(c.x, c.y - s * 0.88f), 3.8f, IM_COL32(255, 246, 205, 255));
+              dl->AddLine(ImVec2(c.x - s, c.y + s * 0.78f), ImVec2(c.x - s, c.y - s * 0.78f), gold, 3.5f);
+              dl->AddLine(ImVec2(c.x - s, c.y - s * 0.78f), ImVec2(c.x,     c.y + s * 0.18f), gold, 3.5f);
+              dl->AddLine(ImVec2(c.x,     c.y + s * 0.18f), ImVec2(c.x + s, c.y - s * 0.78f), gold, 3.5f);
+              dl->AddLine(ImVec2(c.x + s, c.y - s * 0.78f), ImVec2(c.x + s, c.y + s * 0.78f), gold, 3.5f);
+              dl->AddCircleFilled(ImVec2(c.x, c.y - s * 0.88f), 3.5f, IM_COL32(255, 246, 205, 255));
           }}
 
           static inline bool MamahalaModernSwitch(const char* label, bool* v) {{
@@ -692,9 +705,9 @@ jobs:
               const ImGuiID id = window->GetID(label);
               const ImVec2 label_size = ImGui::CalcTextSize(label, NULL, true);
 
-              float card_h = 54.0f;
+              float card_h = 48.0f;
               float avail_w = ImGui::GetContentRegionAvail().x;
-              if (avail_w < 180.0f) avail_w = 180.0f;
+              if (avail_w < 160.0f) avail_w = 160.0f;
 
               ImVec2 pos = window->DC.CursorPos;
               ImRect bb(pos, ImVec2(pos.x + avail_w, pos.y + card_h));
@@ -714,22 +727,22 @@ jobs:
                   : (hovered ? IM_COL32(28, 30, 40, 232) : IM_COL32(20, 22, 30, 215));
               ImU32 brdCol = *v ? IM_COL32(245, 206, 115, 200) : IM_COL32(255, 255, 255, 30);
 
-              dl->AddRectFilled(bb.Min, bb.Max, bgCol, 14.0f);
-              dl->AddRect(bb.Min, bb.Max, brdCol, 14.0f, 0, 1.2f);
+              dl->AddRectFilled(bb.Min, bb.Max, bgCol, 13.0f);
+              dl->AddRect(bb.Min, bb.Max, brdCol, 13.0f, 0, 1.2f);
 
               ImU32 txtCol = *v ? IM_COL32(255, 248, 232, 255) : IM_COL32(215, 220, 232, 245);
-              dl->AddText(ImVec2(pos.x + 18.0f, pos.y + (card_h - label_size.y) * 0.5f), txtCol, label);
+              dl->AddText(ImVec2(pos.x + 16.0f, pos.y + (card_h - label_size.y) * 0.5f), txtCol, label);
 
-              float pw = 56.0f;
-              float ph = 30.0f;
-              float px = bb.Max.x - pw - 16.0f;
+              float pw = 50.0f;
+              float ph = 26.0f;
+              float px = bb.Max.x - pw - 14.0f;
               float py = pos.y + (card_h - ph) * 0.5f;
 
               ImU32 pillTrack = *v ? IM_COL32(238, 196, 102, 255) : IM_COL32(46, 50, 64, 255);
               dl->AddRectFilled(ImVec2(px, py), ImVec2(px + pw, py + ph), pillTrack, ph * 0.5f);
 
-              float kr = 11.0f;
-              float kx = *v ? (px + pw - kr - 4.0f) : (px + kr + 4.0f);
+              float kr = 9.5f;
+              float kx = *v ? (px + pw - kr - 3.5f) : (px + kr + 3.5f);
               float ky = py + ph * 0.5f;
               dl->AddCircleFilled(ImVec2(kx, ky), kr, *v ? IM_COL32(18, 16, 12, 255) : IM_COL32(225, 230, 240, 255));
 
@@ -740,137 +753,138 @@ jobs:
 
           new_window_block = f"""
           {preserved_decls_code}
-          EnsureMamahalaKurdishFont();
+          InstallMamahalaThreeFingerGesture();
           ApplyMamahalaGlassTheme();
 
-          ImVec2 disp = ImGui::GetIO().DisplaySize;
-          if (disp.x < 300.0f) disp = ImVec2(1280.0f, 720.0f);
-          float winW = disp.x * 0.86f;
-          float winH = disp.y * 0.88f;
-          if (winW > 1220.0f) winW = 1220.0f;
-          if (winH > 780.0f)  winH = 780.0f;
-          float winX = (disp.x - winW) * 0.5f;
-          float winY = (disp.y - winH) * 0.5f;
-
-          ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_FirstUseEver);
-          ImGui::SetNextWindowPos(ImVec2(winX, winY), ImGuiCond_FirstUseEver);
-
-          bool hasKuFont = (mamahala_ku_font != nullptr && mamahala_ku_font->IsLoaded());
-          if (hasKuFont) ImGui::PushFont(mamahala_ku_font);
-
-          if (ImGui::Begin("##MAMAHALA_GLASS_HUD", {open_arg_str}, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse)) {{
-              ImGui::SetWindowFontScale(1.45f);
-              ImDrawList* dl = ImGui::GetWindowDrawList();
-              ImVec2 wp = ImGui::GetWindowPos();
-              ImVec2 ws = ImGui::GetWindowSize();
-
-              float headerH = 98.0f;
-              float navH    = 60.0f;
-              float pad     = 18.0f;
-
-              // 1. LARGE ROYAL HEADER BAR + BIG MAMAHALA CREST & LOGO
-              dl->AddRectFilledMultiColor(
-                  wp,
-                  ImVec2(wp.x + ws.x, wp.y + headerH),
-                  IM_COL32(18, 19, 26, 255),
-                  IM_COL32(42, 34, 21, 255),
-                  IM_COL32(14, 15, 21, 250),
-                  IM_COL32(14, 15, 21, 250)
-              );
-              dl->AddLine(ImVec2(wp.x + pad, wp.y + headerH), ImVec2(wp.x + ws.x - pad, wp.y + headerH), IM_COL32(248, 208, 112, 125), 1.8f);
-
-              DrawMamahalaCrest(dl, ImVec2(wp.x + 52.0f, wp.y + headerH * 0.5f), 32.0f);
-
-              ImFont* fnt = ImGui::GetFont();
-              dl->AddText(fnt, 38.0f, ImVec2(wp.x + 100.0f, wp.y + 16.0f), IM_COL32(255, 234, 175, 255), "M A M A H A L A");
-              dl->AddText(fnt, 18.0f, ImVec2(wp.x + 102.0f, wp.y + 58.0f), IM_COL32(190, 198, 216, 245), MH_TR(u8"SIGNATURE EDITION  •  PUBGM 4.7", u8"ماماهاڵا سیگنیچەر  •  وەشانی 4.7"));
-
-              // دوگمەی خێرای گۆڕینی زمان (کوردی / EN)
-              ImGui::SetCursorPos(ImVec2(ws.x - 178.0f, 26.0f));
-              ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.86f, 0.70f, 0.34f, 0.95f));
-              ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.98f, 0.82f, 0.44f, 1.00f));
-              ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.08f, 0.07f, 0.05f, 1.00f));
-              if (ImGui::Button(mamahala_lang_ku ? u8"EN" : u8"کوردی", ImVec2(106.0f, 44.0f))) {{
-                  mamahala_lang_ku = !mamahala_lang_ku;
-              }}
-              ImGui::PopStyleColor(3);
-
-              // دوگمەی داخستنی پەنجەرە
-              ImGui::SetCursorPos(ImVec2(ws.x - 62.0f, 26.0f));
-              ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.18f, 0.18f, 0.24f, 0.95f));
-              ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.86f, 0.24f, 0.28f, 0.98f));
-              if (ImGui::Button("X", ImVec2(44.0f, 44.0f))) {{
-                  {close_btn_code}
-              }}
-              ImGui::PopStyleColor(2);
-
-              // 2. TOP DYNAMIC CAPSULE NAVIGATION BAR
-              ImGui::SetCursorPos(ImVec2(pad, headerH + 10.0f));
-              ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.062f, 0.065f, 0.080f, 0.98f));
-              ImGui::BeginChild("##TopCapsuleNav", ImVec2(ws.x - pad * 2.0f, navH), true, ImGuiWindowFlags_NoScrollbar);
-              {{
-                  struct NavCap {{ int id; const char* en_name; const char* ku_name; }};
-                  NavCap items[{nav_len}] = {{ {nav_list_str} }};
-
-                  float totalW = ImGui::GetContentRegionAvail().x - 16.0f;
-                  float spacing = 8.0f;
-                  float btnW = (totalW - spacing * ({nav_len} - 1)) / (float){nav_len};
-                  if (btnW < 78.0f) btnW = 78.0f;
-
-                  ImGui::SetCursorPos(ImVec2(8.0f, 8.0f));
-                  for (int i = 0; i < {nav_len}; i++) {{
-                      if (i > 0) ImGui::SameLine(0.0f, spacing);
-                      bool isSel = (mamahala_ui_tab == items[i].id);
-                      const char* dispName = mamahala_lang_ku ? items[i].ku_name : items[i].en_name;
-
-                      ImVec2 p = ImGui::GetCursorScreenPos();
-                      char btnId[32];
-                      snprintf(btnId, sizeof(btnId), "##nav_%d", i);
-                      if (ImGui::InvisibleButton(btnId, ImVec2(btnW, navH - 16.0f))) {{
-                          mamahala_ui_tab = items[i].id;
-                      }}
-                      bool hov = ImGui::IsItemHovered();
-
-                      ImDrawList* ndl = ImGui::GetWindowDrawList();
-                      if (isSel) {{
-                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + navH - 16.0f), IM_COL32(238, 196, 102, 255), 12.0f);
-                      }} else if (hov) {{
-                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + navH - 16.0f), IM_COL32(38, 40, 52, 215), 12.0f);
-                      }} else {{
-                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + navH - 16.0f), IM_COL32(24, 26, 35, 175), 12.0f);
-                      }}
-
-                      ImVec2 ts = ImGui::CalcTextSize(dispName);
-                      ImU32 tc = isSel ? IM_COL32(18, 16, 12, 255) : IM_COL32(212, 218, 230, 245);
-                      ndl->AddText(ImVec2(p.x + (btnW - ts.x) * 0.5f, p.y + ((navH - 16.0f) - ts.y) * 0.5f), tc, dispName);
-                  }}
-              }}
-              ImGui::EndChild();
-              ImGui::PopStyleColor();
-
-              // 3. BENTO CONTENT WORKSPACE
-              float bodyTop = headerH + navH + 20.0f;
-              ImGui::SetCursorPos(ImVec2(pad, bodyTop));
-              ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.058f, 0.060f, 0.075f, 0.94f));
-              ImGui::BeginChild("##BentoDeck", ImVec2(ws.x - pad * 2.0f, ws.y - bodyTop - pad), true);
-              {{
-                  ImGui::Spacing();
-                  ImGui::Indent(14.0f);
-                  ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x - 20.0f);
-
-                  switch (mamahala_ui_tab) {{
-                      {all_cases_str}
-                  }}
-
-                  ImGui::PopItemWidth();
-                  ImGui::Unindent(14.0f);
-                  ImGui::Spacing();
-              }}
-              ImGui::EndChild();
-              ImGui::PopStyleColor();
+          // سێ پەنجە تەنها مینیوەکە دەکاتەوە (بۆ داخستن تەنها دوگمەی CLOSE لەسەر مینیو بەکاردێت)
+          int mh_active_touches = 0;
+          for (int t_i = 0; t_i < 5; t_i++) {{
+              if (ImGui::GetIO().MouseDown[t_i]) mh_active_touches++;
           }}
-          ImGui::End();
-          if (hasKuFont) ImGui::PopFont();
+          if (mh_active_touches >= 3) {{
+              mamahala_menu_visible = true;
+          }}
+
+          {sync_open_var_code}
+
+          if (mamahala_menu_visible) {{
+              ImVec2 disp = ImGui::GetIO().DisplaySize;
+              if (disp.x < 300.0f) disp = ImVec2(1136.0f, 640.0f);
+              float winW = disp.x * 0.84f;
+              float winH = disp.y * 0.84f;
+              if (winW > 1100.0f) winW = 1100.0f;
+              if (winH > 680.0f)  winH = 680.0f;
+              float winX = (disp.x - winW) * 0.5f;
+              float winY = (disp.y - winH) * 0.5f;
+
+              ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_FirstUseEver);
+              ImGui::SetNextWindowPos(ImVec2(winX, winY), ImGuiCond_FirstUseEver);
+
+              if (ImGui::Begin("##MAMAHALA_GLASS_HUD", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse)) {{
+                  ImGui::SetWindowFontScale(1.30f);
+                  ImDrawList* dl = ImGui::GetWindowDrawList();
+                  ImVec2 wp = ImGui::GetWindowPos();
+                  ImVec2 ws = ImGui::GetWindowSize();
+
+                  float headerH = 84.0f;
+                  float navH    = 52.0f;
+                  float pad     = 14.0f;
+
+                  // 1. ROYAL HEADER BAR + BIG MAMAHALA CREST & LOGO
+                  dl->AddRectFilledMultiColor(
+                      wp,
+                      ImVec2(wp.x + ws.x, wp.y + headerH),
+                      IM_COL32(18, 19, 26, 255),
+                      IM_COL32(42, 34, 21, 255),
+                      IM_COL32(14, 15, 21, 250),
+                      IM_COL32(14, 15, 21, 250)
+                  );
+                  dl->AddLine(ImVec2(wp.x + pad, wp.y + headerH), ImVec2(wp.x + ws.x - pad, wp.y + headerH), IM_COL32(248, 208, 112, 135), 1.8f);
+
+                  DrawMamahalaCrest(dl, ImVec2(wp.x + 46.0f, wp.y + headerH * 0.5f), 28.0f);
+
+                  ImFont* fnt = ImGui::GetFont();
+                  dl->AddText(fnt, 32.0f, ImVec2(wp.x + 88.0f, wp.y + 14.0f), IM_COL32(255, 234, 175, 255), "M A M A H A L A");
+                  dl->AddText(fnt, 16.0f, ImVec2(wp.x + 90.0f, wp.y + 50.0f), IM_COL32(190, 198, 216, 245), "SIGNATURE EDITION  •  3-FINGER OPEN");
+
+                  // دوگمەی تایبەتی داخستنی مینیو لەسەر پەنجەرەکە (CLOSE X)
+                  ImGui::SetCursorPos(ImVec2(ws.x - 134.0f, 20.0f));
+                  ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.78f, 0.18f, 0.22f, 0.95f));
+                  ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.95f, 0.26f, 0.30f, 1.00f));
+                  ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.65f, 0.12f, 0.16f, 1.00f));
+                  ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.00f, 1.00f, 1.00f, 1.00f));
+                  if (ImGui::Button("CLOSE [X]", ImVec2(118.0f, 44.0f))) {{
+                      mamahala_menu_visible = false;
+                  }}
+                  ImGui::PopStyleColor(4);
+
+                  // 2. TOP DYNAMIC CAPSULE NAVIGATION BAR
+                  ImGui::SetCursorPos(ImVec2(pad, headerH + 8.0f));
+                  ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.062f, 0.065f, 0.080f, 0.98f));
+                  ImGui::BeginChild("##TopCapsuleNav", ImVec2(ws.x - pad * 2.0f, navH), true, ImGuiWindowFlags_NoScrollbar);
+                  {{
+                      struct NavCap {{ int id; const char* en_name; }};
+                      NavCap items[{nav_len}] = {{ {nav_list_str} }};
+
+                      float totalW = ImGui::GetContentRegionAvail().x - 14.0f;
+                      float spacing = 6.0f;
+                      float btnW = (totalW - spacing * ({nav_len} - 1)) / (float){nav_len};
+                      if (btnW < 68.0f) btnW = 68.0f;
+
+                      ImGui::SetCursorPos(ImVec2(7.0f, 7.0f));
+                      for (int i = 0; i < {nav_len}; i++) {{
+                          if (i > 0) ImGui::SameLine(0.0f, spacing);
+                          bool isSel = (mamahala_ui_tab == items[i].id);
+                          const char* dispName = items[i].en_name;
+
+                          ImVec2 p = ImGui::GetCursorScreenPos();
+                          char btnId[32];
+                          snprintf(btnId, sizeof(btnId), "##nav_%d", i);
+                          if (ImGui::InvisibleButton(btnId, ImVec2(btnW, navH - 14.0f))) {{
+                              mamahala_ui_tab = items[i].id;
+                          }}
+                          bool hov = ImGui::IsItemHovered();
+
+                          ImDrawList* ndl = ImGui::GetWindowDrawList();
+                          if (isSel) {{
+                              ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + navH - 14.0f), IM_COL32(238, 196, 102, 255), 10.0f);
+                          }} else if (hov) {{
+                              ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + navH - 14.0f), IM_COL32(38, 40, 52, 215), 10.0f);
+                          }} else {{
+                              ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + navH - 14.0f), IM_COL32(24, 26, 35, 175), 10.0f);
+                          }}
+
+                          ImVec2 ts = ImGui::CalcTextSize(dispName);
+                          ImU32 tc = isSel ? IM_COL32(18, 16, 12, 255) : IM_COL32(212, 218, 230, 245);
+                          ndl->AddText(ImVec2(p.x + (btnW - ts.x) * 0.5f, p.y + ((navH - 14.0f) - ts.y) * 0.5f), tc, dispName);
+                      }}
+                  }}
+                  ImGui::EndChild();
+                  ImGui::PopStyleColor();
+
+                  // 3. BENTO CONTENT WORKSPACE
+                  float bodyTop = headerH + navH + 16.0f;
+                  ImGui::SetCursorPos(ImVec2(pad, bodyTop));
+                  ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.058f, 0.060f, 0.075f, 0.94f));
+                  ImGui::BeginChild("##BentoDeck", ImVec2(ws.x - pad * 2.0f, ws.y - bodyTop - pad), true);
+                  {{
+                      ImGui::Spacing();
+                      ImGui::Indent(12.0f);
+                      ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x - 16.0f);
+
+                      switch (mamahala_ui_tab) {{
+                          {all_cases_str}
+                      }}
+
+                      ImGui::PopItemWidth();
+                      ImGui::Unindent(12.0f);
+                      ImGui::Spacing();
+                  }}
+                  ImGui::EndChild();
+                  ImGui::PopStyleColor();
+              }}
+              ImGui::End();
+          }}
           """
 
           mn = mn[:win_replace_start] + new_window_block + mn[win_replace_end:]
