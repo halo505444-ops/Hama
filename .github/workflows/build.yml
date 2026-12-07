@@ -304,18 +304,20 @@ jobs:
           m_open = re.search(r",\s*&\s*([A-Za-z0-9_]+)", begin_args)
           open_var = m_open.group(1) if m_open else None
 
-          # التحقق مما إذا كان ImGui::Begin داخل if (ImGui::Begin(...)) { ... } أو كجملة مستقلة
-          pre_ctx = mn[max(0, main_begin_match.start() - 15):main_begin_match.start()]
-          post_ctx = mn[main_begin_match.end():main_begin_match.end() + 15]
-          if re.search(r"\bif\s*\(\s*$", pre_ctx) and re.match(r"^\s*\)\s*\{", post_ctx):
-              win_replace_start = max(0, main_begin_match.start() - 15) + re.search(r"\bif\s*\(\s*$", pre_ctx).start()
-              _, _, brace_end = extract_cpp_block(mn, win_replace_start)
-              after_b = mn[brace_end:brace_end + 50]
-              m_end = re.search(r"ImGui::End\s*\(\s*\)\s*;", after_b)
-              win_replace_end = brace_end + (m_end.end() if m_end else 0)
+          # فحص السياق قبل ImGui::Begin (بما في ذلك الأسطر السابقة) لاكتشاف أي if ( مفتوح
+          pre_window = mn[max(0, main_begin_match.start() - 60):main_begin_match.start()]
+          m_leading_if = re.search(r"\bif\s*\(\s*$", pre_window)
+          if m_leading_if:
+              win_replace_start = max(0, main_begin_match.start() - 60) + m_leading_if.start()
+              _, _, brace_end = extract_cpp_block(mn, main_begin_match.end())
+              if brace_end != -1:
+                  after_b = mn[brace_end:brace_end + 60]
+                  m_end = re.search(r"ImGui::End\s*\(\s*\)\s*;", after_b)
+                  win_replace_end = brace_end + (m_end.end() if m_end else 0)
+              else:
+                  win_replace_end = -1
           else:
               win_replace_start = main_begin_match.start()
-              # تجاوز الفاصلة المنقوطة بعد ImGui::Begin(...)
               semi_after_begin = mn.find(";", main_begin_match.end())
               pos = semi_after_begin + 1 if semi_after_begin != -1 else main_begin_match.end()
               child_depth = 0
@@ -520,7 +522,6 @@ jobs:
           // ============================================================================
           """
 
-          # بدون أقواس خارجية زائدة حتى لا يتعارض مع any if بدون أقواس قبل ImGui::Begin
           new_window_block = f"""
           {preserved_decls_code}
           ApplyMamahalaGlassTheme();
