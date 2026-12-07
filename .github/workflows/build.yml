@@ -46,6 +46,7 @@ jobs:
         run: |
           python3 - << 'EOF'
           import os, re, sys
+          from collections import Counter
 
           src_dir = os.environ["SRC_DIR"]
 
@@ -165,7 +166,7 @@ jobs:
           fuel_expr = resolve_veh_member("Fuel", "100.0f")
           fuelmax_expr = resolve_veh_member("FuelMax", "100.0f")
 
-          # 4. ئەپدەیتکردنی Engine.mm
+          # 4. ئەپدەیتکردنی Engine.mm بۆ ئۆفسێتەکانی 4.7.0 و لابردنی نووسینی سەر شاشە
           engine_mm = os.path.join(src_dir, "Menux", "Engine.mm")
           if os.path.exists(engine_mm):
               with open(engine_mm, "r", encoding="utf-8", errors="ignore") as f:
@@ -250,13 +251,23 @@ jobs:
           with open(target_menu_file, "r", encoding="utf-8", errors="ignore") as f:
               mn = f.read()
 
+          # دۆزینەوەی ناوی دروستی گۆڕاوی تاب (دوور لە گۆڕاوەکانی وەک glow_increasing)
+          ignored_vars = {"glow_increasing", "IsOpen", "isOpen", "open", "show", "enabled"}
           tab_var = None
-          m_tvar = re.search(r'ImGui::Button\s*\(\s*"Main"[^)]*\)\s*\)\s*\{?\s*([A-Za-z0-9_]+)\s*=\s*(\d+)\s*;', mn, flags=re.S)
-          if m_tvar:
-              tab_var = m_tvar.group(1)
-          else:
-              m_tvar2 = re.search(r'(?:switch\s*\(|if\s*\()\s*([A-Za-z0-9_]+)\s*(?:\)|==\s*[01])', mn)
-              tab_var = m_tvar2.group(1) if m_tvar2 else "tab"
+          for btn_lbl in ['"ESP"', '"Loot"', '"Aim"', '"Main"']:
+              m_tvar = re.search(rf'ImGui::Button\s*\(\s*{btn_lbl}[^)]*\)\s*\)\s*\{{?\s*([A-Za-z0-9_]+)\s*=\s*\d+\s*;', mn, flags=re.S)
+              if m_tvar and m_tvar.group(1) not in ignored_vars:
+                  tab_var = m_tvar.group(1)
+                  break
+
+          if not tab_var:
+              candidates = [v for v in re.findall(r'\b([A-Za-z0-9_]+)\s*==\s*[1-5]\b', mn) if v not in ignored_vars]
+              if candidates:
+                  tab_var = Counter(candidates).most_common(1)[0][0]
+              else:
+                  tab_var = "tab"
+
+          print("Exact tab variable detected:", tab_var)
 
           tab_blocks = {}
           for idx in range(0, 10):
@@ -281,6 +292,7 @@ jobs:
                           if raw_b:
                               tab_blocks[idx] = raw_b
 
+          print("Extracted tab blocks:", sorted(tab_blocks.keys()))
           if len(tab_blocks) < 4:
               print("ERROR: Failed to extract tab blocks!")
               sys.exit(1)
@@ -323,12 +335,13 @@ jobs:
               print("ERROR: Could not find matching ImGui::End()!")
               sys.exit(1)
 
-          # پاراستنی هەموو ناساندنی گۆڕاوەکان کە لە ناو پەنجەرە کۆنەکەدا هەبوون
+          # پاراستنی گۆڕاوە ناوخۆییەکان (جگە لە color و glow_increasing کە لە ئاستی گشتیدا ناسێندراون)
           old_win_region = mn[win_replace_start:win_replace_end]
           preserved_decls = []
-          for decl_m in re.finditer(r"^\s*(?:ImVec4|ImVec2|float|int|bool|std::string)\s+[A-Za-z0-9_]+\s*=[^;]+;", old_win_region, flags=re.M):
+          for decl_m in re.finditer(r"^\s*(?:static\s+)?(?:ImVec4|ImVec2|float|int|bool|std::string)\s+([A-Za-z0-9_]+)\s*=[^;]+;", old_win_region, flags=re.M):
               line_str = decl_m.group(0).strip()
-              if "ImGui::" not in line_str and not re.match(r"^ImVec4\s+color\b", line_str):
+              vname = decl_m.group(1)
+              if "ImGui::" not in line_str and vname not in ("color", "glow_increasing"):
                   preserved_decls.append(line_str)
           preserved_decls_code = "\n".join(dict.fromkeys(preserved_decls))
 
@@ -368,6 +381,7 @@ jobs:
               nav_entries.append(f'{{ {k}, "{lbl}" }}')
           nav_list_str = ", ".join(nav_entries)
           nav_len = len(sorted_keys)
+          first_tab_val = sorted_keys[0]
 
           open_arg_str = f"&{open_var}" if open_var else "nullptr"
           close_btn_code = f"{open_var} = false;" if open_var else ""
@@ -378,8 +392,8 @@ jobs:
           // ============================================================================
           #include <cmath>
 
-          // ناساندنی گۆڕاوی color لە ئاستی گشتیدا بۆ ئەوەی لە هەموو دێڕەکانی فایلەکەدا بەردەست بێت
           static ImVec4 color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
+          static bool glow_increasing = true;
 
           static inline void ApplyMamahalaGlassTheme() {
               ImGuiStyle& s = ImGui::GetStyle();
@@ -508,6 +522,7 @@ jobs:
 
           new_window_block = f"""
           {preserved_decls_code}
+          static int mamahala_ui_tab = {first_tab_val};
           ApplyMamahalaGlassTheme();
           ImGui::SetNextWindowSize(ImVec2(615.0f, 395.0f), ImGuiCond_FirstUseEver);
           ImGui::SetNextWindowPos(ImVec2(80.0f, 48.0f), ImGuiCond_FirstUseEver);
@@ -558,11 +573,11 @@ jobs:
                   ImGui::SetCursorPosY(5.0f);
                   for (int i = 0; i < {nav_len}; i++) {{
                       if (i > 0) ImGui::SameLine(0.0f, spacing);
-                      bool isSel = ({tab_var} == items[i].id);
+                      bool isSel = (mamahala_ui_tab == items[i].id);
 
                       ImVec2 p = ImGui::GetCursorScreenPos();
                       if (ImGui::InvisibleButton(items[i].name, ImVec2(btnW, 30.0f))) {{
-                          {tab_var} = items[i].id;
+                          mamahala_ui_tab = items[i].id;
                       }}
                       bool hov = ImGui::IsItemHovered();
 
@@ -590,7 +605,7 @@ jobs:
                   ImGui::Indent(10.0f);
                   ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x - 14.0f);
 
-                  switch ({tab_var}) {{
+                  switch (mamahala_ui_tab) {{
                       {all_cases_str}
                   }}
 
@@ -606,22 +621,27 @@ jobs:
 
           mn = mn[:win_replace_start] + new_window_block + mn[win_replace_end:]
 
-          inc_matches = list(re.finditer(r"^\s*#(?:include|import)\s+[<\"].*?[>\"]\s*$", mn, flags=re.M))
-          if inc_matches:
-              last_inc_end = inc_matches[-1].end()
-              mn = mn[:last_inc_end] + "\n" + custom_ui_header + "\n" + mn[last_inc_end:]
+          # دانانی گۆڕاوە گشتییەکان و ستایلەکان لە سەرەتای فایلەکەدا
+          first_inc = re.search(r"^\s*#(?:include|import)\s+[<\"].*?[>\"]\s*$", mn, flags=re.M)
+          if first_inc:
+              # دۆزینەوەی کۆتایی یەکەم گرووپی #include لە سەرەتای فایلەکە (لەناو 80 دێڕی یەکەمدا)
+              top_chunk = mn[:3500]
+              top_incs = list(re.finditer(r"^\s*#(?:include|import)\s+[<\"].*?[>\"]\s*$", top_chunk, flags=re.M))
+              insert_pos = top_incs[-1].end() if top_incs else first_inc.end()
+              mn = mn[:insert_pos] + "\n" + custom_ui_header + "\n" + mn[insert_pos:]
           else:
               mn = custom_ui_header + "\n" + mn
 
           with open(target_menu_file, "w", encoding="utf-8") as f:
               f.write(mn)
 
+          # پشکنینی دڵنیابوونەوە لەوەی هیچ ئاماژەیەکی هەڵە بە glow_increasing نەماوە
           with open(target_menu_file, "r", encoding="utf-8") as f:
               verify_txt = f.read()
-          if "MAMAHALA_GLASS_HUD" not in verify_txt:
+          if "MAMAHALA_GLASS_HUD" not in verify_txt or "switch (glow_increasing)" in verify_txt:
               print("ERROR: Verification failed!")
               sys.exit(1)
-          print("SUCCESS: MAMAHALA 2026 Bento Glass UI verified and applied!")
+          print("SUCCESS: MAMAHALA 2026 Bento Glass UI verified and applied cleanly!")
 
           # 6. پاککردنەوەی ناوە کۆنەکان لە تەواوی فایلەکانی سۆرس
           general_replacements = [
