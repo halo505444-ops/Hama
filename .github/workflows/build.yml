@@ -168,7 +168,6 @@ jobs:
 
           # 4. ئەپدەیتکردنی Engine.mm بۆ ئۆفسێتەکانی 4.7.0
           engine_mm = os.path.join(src_dir, "Menux", "Engine.mm")
-          eng_code = ""
           if os.path.exists(engine_mm):
               with open(engine_mm, "r", encoding="utf-8", errors="ignore") as f:
                   eng = f.read()
@@ -228,7 +227,6 @@ jobs:
 
               with open(engine_mm, "w", encoding="utf-8") as f:
                   f.write(eng)
-              eng_code = eng
 
           # 5. دۆزینەوەی فایلە ڕاستەقینەکەی مینیو
           target_menu_file = None
@@ -298,6 +296,28 @@ jobs:
 
           old_win_region = mn[win_replace_start:win_replace_end]
 
+          # پشکنینی گۆڕاوە ڕاستەقینە پێناسەکراوەکانی ناو Menu.mm و هێدەرەکانی بۆ ئەوەی هەرگیز هەڵەی undeclared دروست نەبێت
+          menu_scope_code = mn[:win_replace_start] + "\n" + old_win_region
+          for root, _, files in os.walk(src_dir):
+              if "/SDK" in root:
+                  continue
+              for fn in files:
+                  if fn.endswith((".h", ".hpp")):
+                      with open(os.path.join(root, fn), "r", encoding="utf-8", errors="ignore") as hf:
+                          menu_scope_code += "\n" + hf.read()
+
+          def pick_declared_bool(candidates, fallback_name):
+              for c in candidates:
+                  if re.search(r"\b(?:extern\s+|static\s+)?bool\s+(?:[A-Za-z0-9_]+\s*,\s*)*" + re.escape(c) + r"\b", menu_scope_code):
+                      return c
+              return fallback_name
+
+          def pick_declared_float(candidates, fallback_name):
+              for c in candidates:
+                  if re.search(r"\b(?:extern\s+|static\s+)?float\s+(?:[A-Za-z0-9_]+\s*,\s*)*" + re.escape(c) + r"\b", menu_scope_code):
+                      return c
+              return fallback_name
+
           # دۆزینەوەی ناوی گۆڕاوی تاب و ژمارەی ڕاستەقینەی هەر تابێک
           ignored_vars = {"glow_increasing", "IsOpen", "isOpen", "open", "show", "enabled", "bShowMenu"}
           btn_label_order = [
@@ -359,108 +379,81 @@ jobs:
                                   tab_blocks[idx] = raw_b
                                   break
 
-          if len(tab_blocks) < 4:
-              for root, _, files in os.walk(src_dir):
-                  if "/SDK" in root:
-                      continue
-                  for fn in files:
-                      if fn.endswith((".mm", ".cpp", ".h", ".hpp")):
-                          fp = os.path.join(root, fn)
-                          with open(fp, "r", encoding="utf-8", errors="ignore") as f:
-                              ftxt = f.read()
-                          for idx in range(0, 8):
-                              if idx in tab_blocks:
-                                  continue
-                              m_if = re.search(rf"(?:else\s+)?if\s*\(\s*{re.escape(tab_var)}\s*==\s*{idx}\s*\)\s*\{{", ftxt)
-                              if m_if:
-                                  body, _, _ = extract_cpp_block(ftxt, m_if.end() - 1)
-                                  if body.strip() and ("Checkbox" in body or "Slider" in body or "Button" in body or "Text" in body):
-                                      tab_blocks[idx] = body.strip()
+          v_esp_enable   = pick_declared_bool(["ESP", "bESP", "EnableESP", "DrawESP", "isESP"], "mh_f_esp")
+          v_esp_line     = pick_declared_bool(["ESPLine", "Line", "bLine", "DrawLine", "PlayerLine"], "mh_f_line")
+          v_esp_box      = pick_declared_bool(["ESPBox", "Box", "bBox", "DrawBox", "PlayerBox"], "mh_f_box")
+          v_esp_skel     = pick_declared_bool(["ESPSkeleton", "Skeleton", "bSkeleton", "DrawSkeleton", "Bone"], "mh_f_skel")
+          v_esp_hp       = pick_declared_bool(["ESPHealth", "Health", "bHealth", "DrawHealth", "HP"], "mh_f_hp")
+          v_esp_name     = pick_declared_bool(["ESPName", "Name", "bName", "DrawName", "PlayerName"], "mh_f_name")
+          v_esp_dist     = pick_declared_bool(["ESPDistance", "Distance", "bDistance", "DrawDistance"], "mh_f_dist")
+          v_esp_weapon   = pick_declared_bool(["ESPWeapon", "Weapon", "bWeapon", "DrawWeapon"], "mh_f_weap")
+          v_esp_alert    = pick_declared_bool(["ESPAlert", "Alert360", "bAlert", "DrawArrow", "GrenadeWarning"], "mh_f_alert")
+          v_esp_veh      = pick_declared_bool(["ESPVehicle", "Vehicle", "bVehicle", "DrawVehicle"], "mh_f_veh")
+          v_esp_loot     = pick_declared_bool(["ESPLoot", "Loot", "bLoot", "DrawLoot", "ItemESP"], "mh_f_loot")
+          v_esp_boxloot  = pick_declared_bool(["DeathBox", "DeadBox", "LootBox", "bDeathBox", "AirDrop"], "mh_f_crate")
+          v_aim_enable   = pick_declared_bool(["Aimbot", "Aim", "bAimbot", "EnableAim", "SilentAim", "Track"], "mh_f_aim")
+          v_aim_fov      = pick_declared_float(["AimFOV", "FOV", "FovSize", "AimbotFOV", "fov"], "mh_s_fov")
+          v_aim_smooth   = pick_declared_float(["AimSmooth", "Smooth", "Smoothness", "AimSpeed"], "mh_s_smooth")
+          v_aim_vis      = pick_declared_bool(["VisCheck", "VisibleCheck", "bVisible", "AimVisible"], "mh_f_vis")
+          v_aim_knock    = pick_declared_bool(["SkipKnock", "IgnoreKnock", "bKnock", "AimKnock"], "mh_f_knock")
+          v_mem_recoil   = pick_declared_bool(["NoRecoil", "LessRecoil", "bNoRecoil", "Recoil"], "mh_f_recoil")
+          v_mem_spread   = pick_declared_bool(["NoSpread", "SmallCrosshair", "bNoSpread"], "mh_f_spread")
+          v_mem_instant  = pick_declared_bool(["InstantHit", "FastBullet", "bInstantHit", "MagicBullet"], "mh_f_instant")
+          v_mem_ipad     = pick_declared_bool(["IpadView", "WideView", "bIpadView", "CameraFOV"], "mh_f_ipad")
+          v_move_speed   = pick_declared_bool(["SpeedHack", "FlashSpeed", "bSpeed", "FastRun"], "mh_f_speed")
+          v_move_jump    = pick_declared_bool(["HighJump", "LongJump", "bJump", "SkyJump"], "mh_f_jump")
 
-          # بەستنەوەی گۆڕاوەکانی Engine.mm
-          all_src_text = mn + "\n" + eng_code
-          def pick_var(candidates):
-              for c in candidates:
-                  if re.search(r"\b" + re.escape(c) + r"\b", all_src_text):
-                      return c
-              return None
-
-          v_esp_enable   = pick_var(["ESP", "bESP", "EnableESP", "DrawESP", "isESP"])
-          v_esp_line     = pick_var(["ESPLine", "Line", "bLine", "DrawLine", "PlayerLine"])
-          v_esp_box      = pick_var(["ESPBox", "Box", "bBox", "DrawBox", "PlayerBox"])
-          v_esp_skel     = pick_var(["ESPSkeleton", "Skeleton", "bSkeleton", "DrawSkeleton", "Bone"])
-          v_esp_hp       = pick_var(["ESPHealth", "Health", "bHealth", "DrawHealth", "HP"])
-          v_esp_name     = pick_var(["ESPName", "Name", "bName", "DrawName", "PlayerName"])
-          v_esp_dist     = pick_var(["ESPDistance", "Distance", "bDistance", "DrawDistance"])
-          v_esp_weapon   = pick_var(["ESPWeapon", "Weapon", "bWeapon", "DrawWeapon"])
-          v_esp_alert    = pick_var(["ESPAlert", "Alert360", "bAlert", "DrawArrow", "GrenadeWarning"])
-          v_esp_veh      = pick_var(["ESPVehicle", "Vehicle", "bVehicle", "DrawVehicle"])
-          v_esp_loot     = pick_var(["ESPLoot", "Loot", "bLoot", "DrawLoot", "ItemESP"])
-          v_esp_boxloot  = pick_var(["DeathBox", "DeadBox", "LootBox", "bDeathBox", "AirDrop"])
-          v_aim_enable   = pick_var(["Aimbot", "Aim", "bAimbot", "EnableAim", "SilentAim", "Track"])
-          v_aim_fov      = pick_var(["AimFOV", "FOV", "FovSize", "AimbotFOV", "fov"])
-          v_aim_smooth   = pick_var(["AimSmooth", "Smooth", "Smoothness", "AimSpeed"])
-          v_aim_vis      = pick_var(["VisCheck", "VisibleCheck", "bVisible", "AimVisible"])
-          v_aim_knock    = pick_var(["SkipKnock", "IgnoreKnock", "bKnock", "AimKnock"])
-          v_mem_recoil   = pick_var(["NoRecoil", "LessRecoil", "bNoRecoil", "Recoil"])
-          v_mem_spread   = pick_var(["NoSpread", "SmallCrosshair", "bNoSpread"])
-          v_mem_instant  = pick_var(["InstantHit", "FastBullet", "bInstantHit", "MagicBullet"])
-          v_mem_ipad     = pick_var(["IpadView", "WideView", "bIpadView", "CameraFOV"])
-          v_move_speed   = pick_var(["SpeedHack", "FlashSpeed", "bSpeed", "FastRun"])
-          v_move_jump    = pick_var(["HighJump", "LongJump", "bJump", "SkyJump"])
-
-          def sw(en_lbl, ku_lbl, var_name, fallback_flag):
-              target = var_name if var_name else fallback_flag
-              return f'MamahalaModernSwitch(MH_TR(u8"{en_lbl}", u8"{ku_lbl}"), &{target});'
+          def sw(en_lbl, ku_lbl, target_var):
+              return f'MamahalaModernSwitch(MH_TR(u8"{en_lbl}", u8"{ku_lbl}"), &{target_var});'
 
           fallback_tab_contents = {
               0: f"""
                   ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"SYSTEM & PROTECTION STATUS", u8"دۆخی سیستەم و پاراستنی ئەکاونت"));
                   ImGui::Separator();
-                  {sw("Enable Master ESP Engine", "چالاککردنی سیستەمی بینینی دوژمن (ESP)", v_esp_enable, "mh_f_esp")}
-                  {sw("Enable Master Aim & Track", "چالاککردنی ئێمبۆت و نیشانەشکێن", v_aim_enable, "mh_f_aim")}
-                  {sw("Anti-Report & Memory Shield 4.7", "پاراستن لە ڕیپۆرت و باندی 4.7", None, "mh_f_shield")}
-                  {sw("Stream Mode (Hide Overlay in Recording)", "دۆخی ستریم (شاردنەوەی مینیو لە ڤیدیۆ)", None, "mh_f_stream")}
+                  {sw("Enable Master ESP Engine", "چالاککردنی سیستەمی بینینی دوژمن (ESP)", v_esp_enable)}
+                  {sw("Enable Master Aim & Track", "چالاککردنی ئێمبۆت و نیشانەشکێن", v_aim_enable)}
+                  {sw("Anti-Report & Memory Shield 4.7", "پاراستن لە ڕیپۆرت و باندی 4.7", "mh_f_shield")}
+                  {sw("Stream Mode (Hide Overlay in Recording)", "دۆخی ستریم (شاردنەوەی مینیو لە ڤیدیۆ)", "mh_f_stream")}
               """,
               1: f"""
                   ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"PLAYER & VEHICLE VISUALS (ESP)", u8"بینینی یاریزان و ئۆتۆمبێلەکان"));
                   ImGui::Separator();
-                  {sw("Player Snaplines", "هێڵی ئاڕاستەی دوژمن (Line)", v_esp_line, "mh_f_line")}
-                  {sw("Player 2D / Corner Box", "چوارچێوەی دەوری دوژمن (Box)", v_esp_box, "mh_f_box")}
-                  {sw("Player Skeleton Bones", "ئێسکەپەیکەری دوژمن (Skeleton)", v_esp_skel, "mh_f_skel")}
-                  {sw("Player Health Bar", "هێڵی خوێنی دوژمن (Health)", v_esp_hp, "mh_f_hp")}
-                  {sw("Player Name & Team ID", "ناوی یاریزان و ژمارەی تیم", v_esp_name, "mh_f_name")}
-                  {sw("Player Distance (Meters)", "دووری دوژمن بە مەتر", v_esp_dist, "mh_f_dist")}
-                  {sw("Player Active Weapon", "پیشاندانی چەکی دەستی دوژمن", v_esp_weapon, "mh_f_weap")}
-                  {sw("360 Off-Screen Enemy & Grenade Alert", "ئاگادارکەرەوەی 360 پلە و نارنجۆک", v_esp_alert, "mh_f_alert")}
-                  {sw("Vehicle ESP (HP & Fuel)", "پیشاندانی ئۆتۆمبێل (خوێن و بەنزین)", v_esp_veh, "mh_f_veh")}
+                  {sw("Player Snaplines", "هێڵی ئاڕاستەی دوژمن (Line)", v_esp_line)}
+                  {sw("Player 2D / Corner Box", "چوارچێوەی دەوری دوژمن (Box)", v_esp_box)}
+                  {sw("Player Skeleton Bones", "ئێسکەپەیکەری دوژمن (Skeleton)", v_esp_skel)}
+                  {sw("Player Health Bar", "هێڵی خوێنی دوژمن (Health)", v_esp_hp)}
+                  {sw("Player Name & Team ID", "ناوی یاریزان و ژمارەی تیم", v_esp_name)}
+                  {sw("Player Distance (Meters)", "دووری دوژمن بە مەتر", v_esp_dist)}
+                  {sw("Player Active Weapon", "پیشاندانی چەکی دەستی دوژمن", v_esp_weapon)}
+                  {sw("360 Off-Screen Enemy & Grenade Alert", "ئاگادارکەرەوەی 360 پلە و نارنجۆک", v_esp_alert)}
+                  {sw("Vehicle ESP (HP & Fuel)", "پیشاندانی ئۆتۆمبێل (خوێن و بەنزین)", v_esp_veh)}
               """,
               2: f"""
                   ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"WORLD LOOT & CRATES", u8"لوت و سندوقەکانی ناو یاری"));
                   ImGui::Separator();
-                  {sw("Enable Ground Item ESP", "چالاککردنی بینینی ئایتمەکانی سەر زەوی", v_esp_loot, "mh_f_loot")}
-                  {sw("AirDrop & Enemy Death Crates", "ئەیر درۆپ و سندوقی دوژمنی کوژراو", v_esp_boxloot, "mh_f_crate")}
-                  {sw("Assault Rifles & Snipers", "چەکە قورسەکان و قەناسەکان", None, "mh_f_ar")}
-                  {sw("Scopes (3x / 4x / 6x / 8x)", "سکۆپەکان (3x / 4x / 6x / 8x)", None, "mh_f_scope")}
-                  {sw("Level 3 Helmet / Armor / Backpack", "کڵاو و قەڵغان و جانتای لێڤڵ 3", None, "mh_f_armor")}
-                  {sw("Medical Kits & Energy Drinks", "چارەسەر و خواردنەوەی وزەبەخش", None, "mh_f_meds")}
-                  {sw("Flare Gun & Special Drops", "فلێر گەن و درۆپە تایبەتەکان", None, "mh_f_flare")}
+                  {sw("Enable Ground Item ESP", "چالاککردنی بینینی ئایتمەکانی سەر زەوی", v_esp_loot)}
+                  {sw("AirDrop & Enemy Death Crates", "ئەیر درۆپ و سندوقی دوژمنی کوژراو", v_esp_boxloot)}
+                  {sw("Assault Rifles & Snipers", "چەکە قورسەکان و قەناسەکان", "mh_f_ar")}
+                  {sw("Scopes (3x / 4x / 6x / 8x)", "سکۆپەکان (3x / 4x / 6x / 8x)", "mh_f_scope")}
+                  {sw("Level 3 Helmet / Armor / Backpack", "کڵاو و قەڵغان و جانتای لێڤڵ 3", "mh_f_armor")}
+                  {sw("Medical Kits & Energy Drinks", "چارەسەر و خواردنەوەی وزەبەخش", "mh_f_meds")}
+                  {sw("Flare Gun & Special Drops", "فلێر گەن و درۆپە تایبەتەکان", "mh_f_flare")}
               """,
               3: f"""
                   ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"PRECISION AIMBOT & BULLET TRACK", u8"ئێمبۆت و ئاڕاستەکردنی فیشەک"));
                   ImGui::Separator();
-                  {sw("Enable Smart Aimbot", "چالاککردنی ئێمبۆتی زیرەک", v_aim_enable, "mh_f_aim2")}
-                  {sw("Visibility Check (Wall Check)", "پشکنینی دیوار (تەنها دوژمنی دیار)", v_aim_vis, "mh_f_vis")}
-                  {sw("Ignore Knocked Players", "پشتگوێخستنی یاریزانی نۆکبوو", v_aim_knock, "mh_f_knock")}
-                  {sw("Draw Aim FOV Circle", "پیشاندانی بازنەی ئێمبۆت (FOV)", None, "mh_f_drawfov")}
-                  ImGui::SliderFloat(MH_TR(u8"Aim FOV Radius", u8"قەبارەی بازنەی ئێمبۆت"), &{v_aim_fov if v_aim_fov else "mh_s_fov"}, 20.0f, 360.0f, "%.0f px");
-                  ImGui::SliderFloat(MH_TR(u8"Aim Smoothness", u8"نەرمی جوڵەی ئێمبۆت"), &{v_aim_smooth if v_aim_smooth else "mh_s_smooth"}, 1.0f, 25.0f, "%.1f");
+                  {sw("Enable Smart Aimbot", "چالاککردنی ئێمبۆتی زیرەک", v_aim_enable)}
+                  {sw("Visibility Check (Wall Check)", "پشکنینی دیوار (تەنها دوژمنی دیار)", v_aim_vis)}
+                  {sw("Ignore Knocked Players", "پشتگوێخستنی یاریزانی نۆکبوو", v_aim_knock)}
+                  {sw("Draw Aim FOV Circle", "پیشاندانی بازنەی ئێمبۆت (FOV)", "mh_f_drawfov")}
+                  ImGui::SliderFloat(MH_TR(u8"Aim FOV Radius", u8"قەبارەی بازنەی ئێمبۆت"), &{v_aim_fov}, 20.0f, 360.0f, "%.0f px");
+                  ImGui::SliderFloat(MH_TR(u8"Aim Smoothness", u8"نەرمی جوڵەی ئێمبۆت"), &{v_aim_smooth}, 1.0f, 25.0f, "%.1f");
                   ImGui::Combo(MH_TR(u8"Target Bone", u8"شوێنی پێکان"), &mh_c_bone, MH_TR(u8"Head\\0Neck\\0Chest\\0", u8"سەر\\0مل\\0سنگ\\0"));
               """,
               4: f"""
                   ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"WEAPON, OUTFIT & VEHICLE SKINS", u8"سکینی چەک و جلوبەرگ و ئۆتۆمبێل"));
                   ImGui::Separator();
-                  {sw("Enable Skin Changer (4.7)", "چالاککردنی گۆڕینی سکینەکان (4.7)", None, "mh_f_skin")}
+                  {sw("Enable Skin Changer (4.7)", "چالاککردنی گۆڕینی سکینەکان (4.7)", "mh_f_skin")}
                   ImGui::SliderInt(MH_TR(u8"M416 Glacier / Fool ID", u8"سکینی ئێم فۆڕ (M416)"), &mh_sk_m4, 0, 20);
                   ImGui::SliderInt(MH_TR(u8"AKM / M762 Upgrade ID", u8"سکینی ئەی کەی و ئێم7 (AKM/M762)"), &mh_sk_akm, 0, 20);
                   ImGui::SliderInt(MH_TR(u8"AWM / Kar98k Skin ID", u8"سکینی قەناس (AWM/Kar98k)"), &mh_sk_awm, 0, 20);
@@ -470,23 +463,23 @@ jobs:
               5: f"""
                   ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"WEAPON MEMORY & CAMERA MODS", u8"میمۆری چەک و گۆشەی کامێرا"));
                   ImGui::Separator();
-                  {sw("Less Recoil / No Shake", "کەمکردنەوەی لەرزینی چەک (No Recoil)", v_mem_recoil, "mh_f_recoil")}
-                  {sw("Small Crosshair / No Spread", "بچووککردنەوەی نیشانە و بڵاونەبوونەوە", v_mem_spread, "mh_f_spread")}
-                  {sw("Instant Hit / Fast Bullet", "خێراکردنی گەیشتنی فیشەک", v_mem_instant, "mh_f_instant")}
-                  {sw("iPad Wide View Angle", "شاشەی ئایپاد (iPad View)", v_mem_ipad, "mh_f_ipad")}
+                  {sw("Less Recoil / No Shake", "کەمکردنەوەی لەرزینی چەک (No Recoil)", v_mem_recoil)}
+                  {sw("Small Crosshair / No Spread", "بچووککردنەوەی نیشانە و بڵاونەبوونەوە", v_mem_spread)}
+                  {sw("Instant Hit / Fast Bullet", "خێراکردنی گەیشتنی فیشەک", v_mem_instant)}
+                  {sw("iPad Wide View Angle", "شاشەی ئایپاد (iPad View)", v_mem_ipad)}
                   ImGui::SliderFloat(MH_TR(u8"Camera FOV Value", u8"ئاستی فراوانی کامێرا"), &mh_s_camfov, 80.0f, 135.0f, "%.0f");
               """,
               6: f"""
                   ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"MOVEMENT & AGILITY", u8"خێرایی و جوڵەی یاریزان"));
                   ImGui::Separator();
-                  {sw("Micro Speed Boost", "خێراکردنی ڕاکردن (Speed)", v_move_speed, "mh_f_speed")}
-                  {sw("High Jump / Parachute Fast Land", "بازدانی بەرز و دابەزینی خێرا", v_move_jump, "mh_f_jump")}
+                  {sw("Micro Speed Boost", "خێراکردنی ڕاکردن (Speed)", v_move_speed)}
+                  {sw("High Jump / Parachute Fast Land", "بازدانی بەرز و دابەزینی خێرا", v_move_jump)}
                   ImGui::SliderFloat(MH_TR(u8"Speed Multiplier", u8"ڕادەی خێرایی"), &mh_s_speed, 1.0f, 2.5f, "%.2fx");
               """,
               7: f"""
                   ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "%s", MH_TR(u8"MAMAHALA 4.7 INTERFACE SETTINGS", u8"ڕێکخستنی ڕووکاری ماماهاڵا 4.7"));
                   ImGui::Separator();
-                  {sw("Kurdish Language (کوردی سۆرانی)", "زمانی کوردی سۆرانی (Kurdish)", None, "mamahala_lang_ku")}
+                  {sw("Kurdish Language (کوردی سۆرانی)", "زمانی کوردی سۆرانی (Kurdish)", "mamahala_lang_ku")}
                   ImGui::Spacing();
                   ImGui::Text("%s", MH_TR(u8"Build: MAMAHALA SIGNATURE EDITION 4.7.0", u8"وەشان: ماماهاڵا سیگنیچەر 4.7.0"));
                   ImGui::Text("%s", MH_TR(u8"Developer: MAMAHALA iOS Engine", u8"گەشەپێدەر: بزوێنەری ماماهاڵا بۆ ئای ئۆ ئێس"));
@@ -605,11 +598,11 @@ jobs:
               }}
           }}
 
-          // Fallback UI state variables
+          // Guaranteed declared UI state variables
           static bool mh_f_esp = true, mh_f_aim = false, mh_f_shield = true, mh_f_stream = false;
           static bool mh_f_line = true, mh_f_box = true, mh_f_skel = true, mh_f_hp = true, mh_f_name = true, mh_f_dist = true, mh_f_weap = true, mh_f_alert = true, mh_f_veh = true;
           static bool mh_f_loot = true, mh_f_crate = true, mh_f_ar = true, mh_f_scope = true, mh_f_armor = true, mh_f_meds = false, mh_f_flare = true;
-          static bool mh_f_aim2 = false, mh_f_vis = true, mh_f_knock = true, mh_f_drawfov = true;
+          static bool mh_f_vis = true, mh_f_knock = true, mh_f_drawfov = true;
           static bool mh_f_skin = false, mh_f_recoil = false, mh_f_spread = false, mh_f_instant = false, mh_f_ipad = false, mh_f_speed = false, mh_f_jump = false;
           static float mh_s_fov = 120.0f, mh_s_smooth = 6.0f, mh_s_camfov = 100.0f, mh_s_speed = 1.0f;
           static int mh_c_bone = 0, mh_sk_m4 = 0, mh_sk_akm = 0, mh_sk_awm = 0, mh_sk_suit = 0, mh_sk_car = 0;
