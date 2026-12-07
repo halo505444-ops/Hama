@@ -296,25 +296,25 @@ jobs:
 
           old_win_region = mn[win_replace_start:win_replace_end]
 
-          # پشکنینی گۆڕاوە ڕاستەقینە پێناسەکراوەکانی ناو Menu.mm و هێدەرەکانی بۆ ئەوەی هەرگیز هەڵەی undeclared دروست نەبێت
-          menu_scope_code = mn[:win_replace_start] + "\n" + old_win_region
+          # تەنها گۆڕاوە گلۆباڵەکانی پێش مینیو و هێدەرەکان دەپشکنێت نەک گۆڕاوە ناوخۆییەکان (وەک fov)
+          global_scope_code = mn[:win_replace_start]
           for root, _, files in os.walk(src_dir):
               if "/SDK" in root:
                   continue
               for fn in files:
                   if fn.endswith((".h", ".hpp")):
                       with open(os.path.join(root, fn), "r", encoding="utf-8", errors="ignore") as hf:
-                          menu_scope_code += "\n" + hf.read()
+                          global_scope_code += "\n" + hf.read()
 
           def pick_declared_bool(candidates, fallback_name):
               for c in candidates:
-                  if re.search(r"\b(?:extern\s+|static\s+)?bool\s+(?:[A-Za-z0-9_]+\s*,\s*)*" + re.escape(c) + r"\b", menu_scope_code):
+                  if re.search(r"^\s*(?:extern\s+|static\s+)?bool\s+(?:[A-Za-z0-9_]+\s*,\s*)*" + re.escape(c) + r"\b", global_scope_code, flags=re.M):
                       return c
               return fallback_name
 
           def pick_declared_float(candidates, fallback_name):
               for c in candidates:
-                  if re.search(r"\b(?:extern\s+|static\s+)?float\s+(?:[A-Za-z0-9_]+\s*,\s*)*" + re.escape(c) + r"\b", menu_scope_code):
+                  if re.search(r"^\s*(?:extern\s+|static\s+)?float\s+(?:[A-Za-z0-9_]+\s*,\s*)*" + re.escape(c) + r"\b", global_scope_code, flags=re.M):
                       return c
               return fallback_name
 
@@ -391,9 +391,9 @@ jobs:
           v_esp_veh      = pick_declared_bool(["ESPVehicle", "Vehicle", "bVehicle", "DrawVehicle"], "mh_f_veh")
           v_esp_loot     = pick_declared_bool(["ESPLoot", "Loot", "bLoot", "DrawLoot", "ItemESP"], "mh_f_loot")
           v_esp_boxloot  = pick_declared_bool(["DeathBox", "DeadBox", "LootBox", "bDeathBox", "AirDrop"], "mh_f_crate")
-          v_aim_enable   = pick_declared_bool(["Aimbot", "Aim", "bAimbot", "EnableAim", "SilentAim", "Track"], "mh_f_aim")
-          v_aim_fov      = pick_declared_float(["AimFOV", "FOV", "FovSize", "AimbotFOV", "fov"], "mh_s_fov")
-          v_aim_smooth   = pick_declared_float(["AimSmooth", "Smooth", "Smoothness", "AimSpeed"], "mh_s_smooth")
+          v_aim_enable   = pick_declared_bool(["Aimbot", "bAimbot", "EnableAim", "SilentAim", "Track"], "mh_f_aim")
+          v_aim_fov      = pick_declared_float(["AimFOV", "FovSize", "AimbotFOV"], "mh_s_fov")
+          v_aim_smooth   = pick_declared_float(["AimSmooth", "Smoothness", "AimSpeed"], "mh_s_smooth")
           v_aim_vis      = pick_declared_bool(["VisCheck", "VisibleCheck", "bVisible", "AimVisible"], "mh_f_vis")
           v_aim_knock    = pick_declared_bool(["SkipKnock", "IgnoreKnock", "bKnock", "AimKnock"], "mh_f_knock")
           v_mem_recoil   = pick_declared_bool(["NoRecoil", "LessRecoil", "bNoRecoil", "Recoil"], "mh_f_recoil")
