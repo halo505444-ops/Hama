@@ -42,7 +42,7 @@ jobs:
           cp -f "$SDK_HPP" "$SRC_DIR/SDK.hpp"
           find "$SDK_ROOT" -type f -name "MUELLER-IOS_*" -exec cp -f {} "$SRC_DIR/SDK/" \;
 
-      - name: Patch 4.7 Offsets, Remove Watermark & Rebuild UI (3-Finger Open / Button Close)
+      - name: Patch 4.7 Offsets, Fix Touch Freeze, Sleek Counter & Player Name/Team ESP
         run: |
           python3 - << 'EOF'
           import os, re, sys
@@ -131,15 +131,19 @@ jobs:
           with open(os.path.join(src_dir, "MAMAHALA.plist"), "w", encoding="utf-8") as f:
               f.write(plist_content)
 
-          # 3. پشکنینی UVehicleCommonComponent لەناو SDK 4.7
+          # 3. پشکنینی UVehicleCommonComponent و ASTExtraPlayerCharacter لەناو SDK 4.7
           ste_classes = os.path.join(src_dir, "SDK", "MUELLER-IOS_ShadowTrackerExtra_classes.hpp")
           veh_block = ""
+          char_block = ""
           if os.path.exists(ste_classes):
               with open(ste_classes, "r", encoding="utf-8", errors="ignore") as f:
                   ste_txt = f.read()
               m_veh = re.search(r"class\s+UVehicleCommonComponent\b.*?\n\};", ste_txt, flags=re.S)
               if m_veh:
                   veh_block = m_veh.group(0)
+              m_chr = re.search(r"class\s+ASTExtraPlayerCharacter\b.*?\n\};", ste_txt, flags=re.S)
+              if m_chr:
+                  char_block = m_chr.group(0)
 
           def resolve_veh_member(member_name, fallback_expr):
               if not veh_block:
@@ -166,7 +170,38 @@ jobs:
           fuel_expr = resolve_veh_member("Fuel", "100.0f")
           fuelmax_expr = resolve_veh_member("FuelMax", "100.0f")
 
-          # 4. ئەپدەیتکردنی Engine.mm بۆ ئۆفسێتەکانی 4.7.0
+          # دۆزینەوەی ناوی دروستی ئەندامەکانی ناو و تیم و خوێن لە SDK 4.7
+          name_field = "PlayerName"
+          for cand in ["PlayerName", "CharacterName", "UserName", "NickName"]:
+              if re.search(r"\b" + cand + r"\s*;", char_block):
+                  name_field = cand
+                  break
+
+          team_field = "TeamID"
+          for cand in ["TeamID", "TeamId", "CampID", "SquadID", "TeamIndex"]:
+              if re.search(r"\b" + cand + r"\s*;", char_block):
+                  team_field = cand
+                  break
+
+          bot_field = "bEnsure"
+          for cand in ["bEnsure", "bIsAI", "IsAI", "bIsBot", "bAI"]:
+              if re.search(r"\b" + cand + r"\s*;", char_block):
+                  bot_field = cand
+                  break
+
+          hp_char_field = "Health"
+          for cand in ["Health", "CurrentHealth", "HP"]:
+              if re.search(r"\b" + cand + r"\s*;", char_block):
+                  hp_char_field = cand
+                  break
+
+          hpmax_char_field = "HealthMax"
+          for cand in ["HealthMax", "MaxHealth", "HPMax"]:
+              if re.search(r"\b" + cand + r"\s*;", char_block):
+                  hpmax_char_field = cand
+                  break
+
+          # 4. ئەپدەیتکردنی Engine.mm بۆ ئۆفسێتەکانی 4.7.0 و گۆڕینی شێوەی PLAYERS/BOTS
           engine_mm = os.path.join(src_dir, "Menux", "Engine.mm")
           if os.path.exists(engine_mm):
               with open(engine_mm, "r", encoding="utf-8", errors="ignore") as f:
@@ -225,8 +260,66 @@ jobs:
               eng = eng.replace('L"Official group：720082449"', 'L""')
               eng = re.sub(r'\bNSLog\s*\([^;]*?\)\s*;', '', eng)
 
+              # گۆڕینی شێوەی نووسینە سوورە کۆنەکەی PLAYERS: [0] | BOTS: | TOTAL: بۆ کەپسولێکی شیک لە سەرەوەی ناوەڕاست
+              sleek_badge_snippet = """
+              {
+                  ImDrawList* bg_dl = ImGui::GetBackgroundDrawList();
+                  ImVec2 scr = ImGui::GetIO().DisplaySize;
+                  if (scr.x < 300.0f) scr = ImVec2(1136.0f, 640.0f);
+                  float bw = 220.0f, bh = 30.0f;
+                  float bx = (scr.x - bw) * 0.5f;
+                  float by = 44.0f;
+                  bg_dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(14, 15, 22, 215), 15.0f);
+                  bg_dl->AddRect(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(245, 206, 115, 195), 15.0f, 0, 1.3f);
+                  char badge_txt[64];
+                  snprintf(badge_txt, sizeof(badge_txt), "PLAYERS: %d   |   BOTS: %d", (int)playerCount, (int)botCount);
+                  ImVec2 ts = ImGui::CalcTextSize(badge_txt);
+                  bg_dl->AddText(ImVec2(bx + (bw - ts.x) * 0.5f, by + (bh - ts.y) * 0.5f), IM_COL32(255, 240, 190, 255), badge_txt);
+              }
+              """
+              # دۆزینەوەی ناوی گۆڕاوەکانی playerCount و botCount لە Engine.mm
+              m_pb = re.search(r'PLAYERS:\s*\[\s*%d\s*\][^;]*?,\s*([A-Za-z0-9_]+)\s*,\s*([A-Za-z0-9_]+)', eng)
+              if m_pb:
+                  p_var, b_var = m_pb.group(1), m_pb.group(2)
+                  sleek_badge_code = sleek_badge_snippet.replace("playerCount", p_var).replace("botCount", b_var)
+                  # لابردنی AddTextـی کۆنی PLAYERS و TOTAL
+                  eng = re.sub(r'[^\n;]*PLAYERS:\s*\[\s*%d\s*\][^;]*;', sleek_badge_code, eng)
+                  eng = re.sub(r'[^\n;]*TOTAL:\s*\[?\s*%d\s*\]?[^;]*;', '', eng)
+
               with open(engine_mm, "w", encoding="utf-8") as f:
                   f.write(eng)
+
+          # هەروەها پشکنینی هەموو فایلەکان بۆ لابردنی TOTAL: و گۆڕینی PLAYERS: [0] | BOTS:
+          for root, _, files in os.walk(src_dir):
+              if "/SDK" in root:
+                  continue
+              for fn in files:
+                  if fn.endswith((".mm", ".cpp")):
+                      fp = os.path.join(root, fn)
+                      with open(fp, "r", encoding="utf-8", errors="ignore") as f:
+                          ftxt = f.read()
+                      orig_ftxt = ftxt
+                      m_pb2 = re.search(r'PLAYERS:\s*\[\s*%d\s*\][^;]*?,\s*([A-Za-z0-9_]+)\s*,\s*([A-Za-z0-9_]+)', ftxt)
+                      if m_pb2:
+                          pv, bv = m_pb2.group(1), m_pb2.group(2)
+                          rep_b = f"""{{
+                              ImDrawList* bg_dl = ImGui::GetBackgroundDrawList();
+                              ImVec2 scr = ImGui::GetIO().DisplaySize;
+                              if (scr.x < 300.0f) scr = ImVec2(1136.0f, 640.0f);
+                              float bw = 230.0f, bh = 30.0f;
+                              float bx = (scr.x - bw) * 0.5f, by = 44.0f;
+                              bg_dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(14, 15, 22, 215), 15.0f);
+                              bg_dl->AddRect(ImVec2(bx, by), ImVec2(bx + bw, by + bh), IM_COL32(245, 206, 115, 195), 15.0f, 0, 1.3f);
+                              char badge_txt[64];
+                              snprintf(badge_txt, sizeof(badge_txt), "PLAYERS: %d   •   BOTS: %d", (int){pv}, (int){bv});
+                              ImVec2 ts = ImGui::CalcTextSize(badge_txt);
+                              bg_dl->AddText(ImVec2(bx + (bw - ts.x) * 0.5f, by + (bh - ts.y) * 0.5f), IM_COL32(255, 240, 190, 255), badge_txt);
+                          }}"""
+                          ftxt = re.sub(r'[^\n;]*PLAYERS:\s*\[\s*%d\s*\][^;]*;', rep_b, ftxt)
+                          ftxt = re.sub(r'[^\n;]*TOTAL:\s*\[?\s*%d\s*\]?[^;]*;', '', ftxt)
+                      if ftxt != orig_ftxt:
+                          with open(fp, "w", encoding="utf-8") as f:
+                              f.write(ftxt)
 
           # 5. دۆزینەوەی فایلە ڕاستەقینەکەی مینیو
           target_menu_file = None
@@ -409,17 +502,17 @@ jobs:
                   ImGui::Separator();
                   {sw("Enable Master ESP Engine", v_esp_enable)}
                   {sw("Enable Master Aim & Track", v_aim_enable)}
+                  {sw("Show Team ID & Player Name Overlay", "mh_f_team_overlay")}
                   {sw("Anti-Report & Memory Shield 4.7", "mh_f_shield")}
-                  {sw("Stream Mode (Hide Overlay)", "mh_f_stream")}
               """,
               1: f"""
                   ImGui::TextColored(ImVec4(0.96f, 0.82f, 0.46f, 1.0f), "PLAYER & VEHICLE VISUALS (ESP)");
                   ImGui::Separator();
+                  {sw("Player Name & Team ID Tag", v_esp_name)}
                   {sw("Player Snaplines", v_esp_line)}
                   {sw("Player 2D / Corner Box", v_esp_box)}
                   {sw("Player Skeleton Bones", v_esp_skel)}
                   {sw("Player Health Bar", v_esp_hp)}
-                  {sw("Player Name & Team ID", v_esp_name)}
                   {sw("Player Distance (Meters)", v_esp_dist)}
                   {sw("Player Active Weapon", v_esp_weapon)}
                   {sw("360 Off-Screen & Grenade Alert", v_esp_alert)}
@@ -548,7 +641,7 @@ jobs:
 
           custom_ui_header = f"""
           // ============================================================================
-          // MAMAHALA 2026 LIQUID GLASS HUD (3-FINGER TAP OPEN + TOP-RIGHT CLOSE BUTTON)
+          // MAMAHALA 2026 LIQUID GLASS HUD + NON-FREEZING TOUCH + TEAM/NAME ESP
           // ============================================================================
           #include <cmath>
           #import <UIKit/UIKit.h>
@@ -558,18 +651,58 @@ jobs:
           static int mamahala_ui_tab = 0;
           static bool mamahala_menu_visible = true;
           static bool mamahala_gesture_installed = false;
+          static bool mh_f_team_overlay = true;
 
-          @interface MamahalaThreeFingerHandler : NSObject
+          // ڕاستەوخۆ بەکارهێنانی تەچەکانی کاتێک مینیو کراوەیە بە بێ ڕەقبوونی شاشە
+          @interface MamahalaSafeTouchOverlay : UIView
+          @end
+
+          @implementation MamahalaSafeTouchOverlay
+          - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {{
+              // کاتێک مینیو داخراوە، تەچەکان بە تەواوی دەچن بۆ یارییەکە (شاشە هەرگیز ڕەق نابێت)
+              if (!mamahala_menu_visible) return nil;
+              return [super hitTest:point withEvent:event];
+          }}
+          - (void)updateImGuiTouch:(NSSet<UITouch *> *)touches down:(BOOL)isDown {{
+              UITouch *t = [touches anyObject];
+              if (!t) return;
+              CGPoint pt = [t locationInView:self];
+              ImGuiIO &io = ImGui::GetIO();
+              if (io.DisplaySize.x > 0 && self.bounds.size.width > 0) {{
+                  float sx = io.DisplaySize.x / self.bounds.size.width;
+                  float sy = io.DisplaySize.y / self.bounds.size.height;
+                  io.MousePos = ImVec2(pt.x * sx, pt.y * sy);
+              }} else {{
+                  CGFloat sc = [UIScreen mainScreen].scale;
+                  io.MousePos = ImVec2(pt.x * sc, pt.y * sc);
+              }}
+              io.MouseDown[0] = isDown ? true : false;
+          }}
+          - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {{
+              [self updateImGuiTouch:touches down:YES];
+          }}
+          - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {{
+              [self updateImGuiTouch:touches down:YES];
+          }}
+          - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {{
+              [self updateImGuiTouch:touches down:NO];
+          }}
+          - (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {{
+              [self updateImGuiTouch:touches down:NO];
+          }}
+          @end
+
+          @interface MamahalaThreeFingerOpener : NSObject
           + (instancetype)shared;
           - (void)onThreeFingerTap:(UITapGestureRecognizer *)sender;
           @end
 
-          @implementation MamahalaThreeFingerHandler
+          @implementation MamahalaThreeFingerOpener
           + (instancetype)shared {{
-              static MamahalaThreeFingerHandler *inst = nil;
+              static MamahalaThreeFingerOpener *inst = nil;
               static dispatch_once_t onceToken;
               dispatch_once(&onceToken, ^{{
-                  inst = [[MamahalaThreeFingerHandler alloc] init];
+                  inst = [[MamahalaThreeFingerOpener alloc] init];
               }});
               return inst;
           }}
@@ -580,8 +713,9 @@ jobs:
           }}
           @end
 
-          static inline void InstallMamahalaThreeFingerGesture() {{
-              if (mamahala_gesture_installed) return;
+          static MamahalaSafeTouchOverlay *g_mh_touch_overlay = nil;
+
+          static inline void InstallMamahalaSafeTouch() {{
               UIWindow *keyWin = nil;
               if (@available(iOS 13.0, *)) {{
                   for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {{
@@ -604,16 +738,123 @@ jobs:
               }}
               if (!keyWin) return;
 
-              UITapGestureRecognizer *tap3 = [[UITapGestureRecognizer alloc]
-                  initWithTarget:[MamahalaThreeFingerHandler shared]
-                          action:@selector(onThreeFingerTap:)];
-              tap3.numberOfTouchesRequired = 3;
-              tap3.numberOfTapsRequired = 1;
-              tap3.cancelsTouchesInView = NO;
-              tap3.delaysTouchesBegan = NO;
-              tap3.delaysTouchesEnded = NO;
-              [keyWin addGestureRecognizer:tap3];
-              mamahala_gesture_installed = true;
+              if (!mamahala_gesture_installed) {{
+                  UITapGestureRecognizer *tap3 = [[UITapGestureRecognizer alloc]
+                      initWithTarget:[MamahalaThreeFingerOpener shared]
+                              action:@selector(onThreeFingerTap:)];
+                  tap3.numberOfTouchesRequired = 3;
+                  tap3.numberOfTapsRequired = 1;
+                  tap3.cancelsTouchesInView = NO;
+                  tap3.delaysTouchesBegan = NO;
+                  tap3.delaysTouchesEnded = NO;
+                  [keyWin addGestureRecognizer:tap3];
+
+                  g_mh_touch_overlay = [[MamahalaSafeTouchOverlay alloc] initWithFrame:keyWin.bounds];
+                  g_mh_touch_overlay.backgroundColor = [UIColor clearColor];
+                  g_mh_touch_overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+                  [keyWin addSubview:g_mh_touch_overlay];
+                  mamahala_gesture_installed = true;
+              }}
+
+              if (g_mh_touch_overlay) {{
+                  g_mh_touch_overlay.userInteractionEnabled = mamahala_menu_visible ? YES : NO;
+                  if (mamahala_menu_visible && g_mh_touch_overlay.superview == keyWin) {{
+                      [keyWin bringSubviewToFront:g_mh_touch_overlay];
+                  }}
+              }}
+          }}
+
+          // وێنەکێشانی ناوی یاریزان، ژمارەی تیم (Team ID)، خوێن و مەودا لەسەر سەری یاریزانەکان
+          static inline void RenderMamahalaPlayerTeamOverlay() {{
+              if (!mh_f_team_overlay) return;
+              auto World = GetFullWorld();
+              if (!World) return;
+              APlayerController *PC = nullptr;
+              if (World->OwningGameInstance && World->OwningGameInstance->LocalPlayers.Num() > 0 && World->OwningGameInstance->LocalPlayers[0]) {{
+                  PC = World->OwningGameInstance->LocalPlayers[0]->PlayerController;
+              }}
+              if (!PC) return;
+
+              ASTExtraPlayerCharacter *LocalPlayer = (ASTExtraPlayerCharacter *)PC->AcknowledgedPawn;
+              int localTeam = LocalPlayer ? (int)LocalPlayer->{team_field} : -999;
+
+              TArray<AActor *> Pawns;
+              UGameplayStatics::GetAllActorsOfClass((UObject *)World, ASTExtraPlayerCharacter::StaticClass(), &Pawns);
+
+              ImDrawList *dl = ImGui::GetBackgroundDrawList();
+              ImVec2 disp = ImGui::GetIO().DisplaySize;
+              float scaleX = 1.0f, scaleY = 1.0f;
+              int vpW = 0, vpH = 0;
+              PC->GetViewportSize(&vpW, &vpH);
+              if (vpW > 0 && vpH > 0 && disp.x > 0 && disp.y > 0) {{
+                  scaleX = disp.x / (float)vpW;
+                  scaleY = disp.y / (float)vpH;
+              }}
+
+              for (int i = 0; i < Pawns.Num(); i++) {{
+                  ASTExtraPlayerCharacter *Enemy = (ASTExtraPlayerCharacter *)Pawns[i];
+                  if (!Enemy || Enemy == LocalPlayer) continue;
+                  if (Enemy->{hp_char_field} <= 0.0f) continue;
+
+                  int teamId = (int)Enemy->{team_field};
+                  if (teamId == localTeam && localTeam != -999) continue;
+
+                  FVector pos = Enemy->K2_GetActorLocation();
+                  FVector headPos = pos;
+                  headPos.Z += 98.0f;
+
+                  FVector2D screenHead;
+                  if (!PC->ProjectWorldLocationToScreen(headPos, &screenHead, false)) continue;
+
+                  float sx = screenHead.X * scaleX;
+                  float sy = screenHead.Y * scaleY;
+                  if (sx < -100.0f || sx > disp.x + 100.0f || sy < -100.0f || sy > disp.y + 100.0f) continue;
+
+                  float distM = 0.0f;
+                  if (LocalPlayer) {{
+                      FVector lp = LocalPlayer->K2_GetActorLocation();
+                      float dx = pos.X - lp.X, dy = pos.Y - lp.Y, dz = pos.Z - lp.Z;
+                      distM = sqrtf(dx*dx + dy*dy + dz*dz) / 100.0f;
+                  }}
+
+                  bool isBot = (bool)Enemy->{bot_field};
+                  std::string pName = isBot ? "BOT" : Enemy->{name_field}.ToString();
+                  if (pName.empty()) pName = isBot ? "BOT" : "PLAYER";
+
+                  char tagBuf[128];
+                  snprintf(tagBuf, sizeof(tagBuf), "[T:%d] %s  (%.0fm)", teamId, pName.c_str(), distM);
+
+                  ImVec2 ts = ImGui::CalcTextSize(tagBuf);
+                  float boxW = ts.x + 18.0f;
+                  float boxH = 24.0f;
+                  float bx = sx - boxW * 0.5f;
+                  float by = sy - 38.0f;
+
+                  // ڕەنگی تایبەت بە هەر تیمێک بۆ ناسینەوەی ئاسان
+                  ImU32 teamColors[6] = {{
+                      IM_COL32(238, 196, 102, 235),
+                      IM_COL32(82, 196, 255, 235),
+                      IM_COL32(255, 105, 135, 235),
+                      IM_COL32(130, 235, 145, 235),
+                      IM_COL32(205, 145, 255, 235),
+                      IM_COL32(255, 165, 85, 235)
+                  }};
+                  ImU32 badgeCol = isBot ? IM_COL32(110, 120, 135, 220) : teamColors[abs(teamId) % 6];
+
+                  dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + boxW, by + boxH), IM_COL32(12, 14, 20, 220), 6.0f);
+                  dl->AddRectFilled(ImVec2(bx, by), ImVec2(bx + 36.0f, by + boxH), badgeCol, 6.0f);
+                  dl->AddRect(ImVec2(bx, by), ImVec2(bx + boxW, by + boxH), badgeCol, 6.0f, 0, 1.1f);
+                  dl->AddText(ImVec2(bx + 8.0f, by + (boxH - ts.y) * 0.5f), IM_COL32(255, 255, 255, 255), tagBuf);
+
+                  // هێڵی خوێن لە ژێر ناوەکە
+                  float maxHp = Enemy->{hpmax_char_field} > 1.0f ? Enemy->{hpmax_char_field} : 100.0f;
+                  float hpFrac = Enemy->{hp_char_field} / maxHp;
+                  if (hpFrac < 0.0f) hpFrac = 0.0f;
+                  if (hpFrac > 1.0f) hpFrac = 1.0f;
+                  dl->AddRectFilled(ImVec2(bx, by + boxH + 2.0f), ImVec2(bx + boxW, by + boxH + 6.0f), IM_COL32(20, 20, 26, 210), 2.0f);
+                  ImU32 hpCol = hpFrac > 0.5f ? IM_COL32(90, 235, 130, 255) : (hpFrac > 0.25f ? IM_COL32(250, 205, 75, 255) : IM_COL32(245, 75, 85, 255));
+                  dl->AddRectFilled(ImVec2(bx, by + boxH + 2.0f), ImVec2(bx + boxW * hpFrac, by + boxH + 6.0f), hpCol, 2.0f);
+              }}
           }}
 
           // Guaranteed declared UI state variables
@@ -632,15 +873,15 @@ jobs:
               s.CellPadding        = ImVec2(10.0f, 8.0f);
               s.ItemSpacing        = ImVec2(10.0f, 10.0f);
               s.ItemInnerSpacing   = ImVec2(8.0f, 6.0f);
-              s.TouchExtraPadding  = ImVec2(4.0f, 4.0f);
+              s.TouchExtraPadding  = ImVec2(8.0f, 8.0f);
               s.IndentSpacing      = 12.0f;
-              s.ScrollbarSize      = 8.0f;
-              s.GrabMinSize        = 20.0f;
+              s.ScrollbarSize      = 12.0f;
+              s.GrabMinSize        = 24.0f;
 
-              s.WindowBorderSize   = 1.8f;
-              s.ChildBorderSize    = 1.1f;
-              s.PopupBorderSize    = 1.1f;
-              s.FrameBorderSize    = 1.1f;
+              s.WindowBorderSize   = 2.0f;
+              s.ChildBorderSize    = 1.2f;
+              s.PopupBorderSize    = 1.2f;
+              s.FrameBorderSize    = 1.2f;
 
               s.WindowRounding     = 22.0f;
               s.ChildRounding      = 16.0f;
@@ -653,7 +894,7 @@ jobs:
               c[ImGuiCol_WindowBg]             = ImVec4(0.042f, 0.044f, 0.056f, 0.96f);
               c[ImGuiCol_ChildBg]              = ImVec4(0.068f, 0.072f, 0.090f, 0.92f);
               c[ImGuiCol_PopupBg]              = ImVec4(0.052f, 0.055f, 0.070f, 0.98f);
-              c[ImGuiCol_Border]               = ImVec4(0.94f, 0.80f, 0.48f, 0.55f);
+              c[ImGuiCol_Border]               = ImVec4(0.94f, 0.80f, 0.48f, 0.65f);
               c[ImGuiCol_BorderShadow]         = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
 
               c[ImGuiCol_Text]                 = ImVec4(0.98f, 0.98f, 1.00f, 1.00f);
@@ -682,18 +923,18 @@ jobs:
           }}
 
           static inline void DrawMamahalaCrest(ImDrawList* dl, ImVec2 c, float r) {{
-              dl->AddCircleFilled(c, r + 4.0f, IM_COL32(245, 206, 115, 35), 48);
-              dl->AddCircleFilled(c, r, IM_COL32(20, 21, 28, 255), 48);
-              dl->AddCircle(c, r, IM_COL32(248, 208, 112, 255), 48, 2.8f);
-              dl->AddCircle(c, r - 5.0f, IM_COL32(255, 255, 255, 65), 48, 1.4f);
+              dl->AddCircleFilled(c, r + 6.0f, IM_COL32(245, 206, 115, 45), 64);
+              dl->AddCircleFilled(c, r, IM_COL32(18, 19, 26, 255), 64);
+              dl->AddCircle(c, r, IM_COL32(248, 208, 112, 255), 64, 3.6f);
+              dl->AddCircle(c, r - 6.5f, IM_COL32(255, 255, 255, 75), 64, 1.8f);
 
-              float s = r * 0.48f;
-              ImU32 gold = IM_COL32(252, 218, 128, 255);
-              dl->AddLine(ImVec2(c.x - s, c.y + s * 0.78f), ImVec2(c.x - s, c.y - s * 0.78f), gold, 3.5f);
-              dl->AddLine(ImVec2(c.x - s, c.y - s * 0.78f), ImVec2(c.x,     c.y + s * 0.18f), gold, 3.5f);
-              dl->AddLine(ImVec2(c.x,     c.y + s * 0.18f), ImVec2(c.x + s, c.y - s * 0.78f), gold, 3.5f);
-              dl->AddLine(ImVec2(c.x + s, c.y - s * 0.78f), ImVec2(c.x + s, c.y + s * 0.78f), gold, 3.5f);
-              dl->AddCircleFilled(ImVec2(c.x, c.y - s * 0.88f), 3.5f, IM_COL32(255, 246, 205, 255));
+              float s = r * 0.50f;
+              ImU32 gold = IM_COL32(255, 222, 132, 255);
+              dl->AddLine(ImVec2(c.x - s, c.y + s * 0.78f), ImVec2(c.x - s, c.y - s * 0.78f), gold, 4.5f);
+              dl->AddLine(ImVec2(c.x - s, c.y - s * 0.78f), ImVec2(c.x,     c.y + s * 0.18f), gold, 4.5f);
+              dl->AddLine(ImVec2(c.x,     c.y + s * 0.18f), ImVec2(c.x + s, c.y - s * 0.78f), gold, 4.5f);
+              dl->AddLine(ImVec2(c.x + s, c.y - s * 0.78f), ImVec2(c.x + s, c.y + s * 0.78f), gold, 4.5f);
+              dl->AddCircleFilled(ImVec2(c.x, c.y - s * 0.88f), 4.5f, IM_COL32(255, 248, 210, 255));
           }}
 
           static inline bool MamahalaModernSwitch(const char* label, bool* v) {{
@@ -705,7 +946,7 @@ jobs:
               const ImGuiID id = window->GetID(label);
               const ImVec2 label_size = ImGui::CalcTextSize(label, NULL, true);
 
-              float card_h = 48.0f;
+              float card_h = 50.0f;
               float avail_w = ImGui::GetContentRegionAvail().x;
               if (avail_w < 160.0f) avail_w = 160.0f;
 
@@ -733,16 +974,16 @@ jobs:
               ImU32 txtCol = *v ? IM_COL32(255, 248, 232, 255) : IM_COL32(215, 220, 232, 245);
               dl->AddText(ImVec2(pos.x + 16.0f, pos.y + (card_h - label_size.y) * 0.5f), txtCol, label);
 
-              float pw = 50.0f;
-              float ph = 26.0f;
+              float pw = 52.0f;
+              float ph = 28.0f;
               float px = bb.Max.x - pw - 14.0f;
               float py = pos.y + (card_h - ph) * 0.5f;
 
               ImU32 pillTrack = *v ? IM_COL32(238, 196, 102, 255) : IM_COL32(46, 50, 64, 255);
               dl->AddRectFilled(ImVec2(px, py), ImVec2(px + pw, py + ph), pillTrack, ph * 0.5f);
 
-              float kr = 9.5f;
-              float kx = *v ? (px + pw - kr - 3.5f) : (px + kr + 3.5f);
+              float kr = 10.0f;
+              float kx = *v ? (px + pw - kr - 4.0f) : (px + kr + 4.0f);
               float ky = py + ph * 0.5f;
               dl->AddCircleFilled(ImVec2(kx, ky), kr, *v ? IM_COL32(18, 16, 12, 255) : IM_COL32(225, 230, 240, 255));
 
@@ -753,68 +994,62 @@ jobs:
 
           new_window_block = f"""
           {preserved_decls_code}
-          InstallMamahalaThreeFingerGesture();
+          InstallMamahalaSafeTouch();
           ApplyMamahalaGlassTheme();
-
-          // سێ پەنجە تەنها مینیوەکە دەکاتەوە (بۆ داخستن تەنها دوگمەی CLOSE لەسەر مینیو بەکاردێت)
-          int mh_active_touches = 0;
-          for (int t_i = 0; t_i < 5; t_i++) {{
-              if (ImGui::GetIO().MouseDown[t_i]) mh_active_touches++;
-          }}
-          if (mh_active_touches >= 3) {{
-              mamahala_menu_visible = true;
-          }}
+          RenderMamahalaPlayerTeamOverlay();
 
           {sync_open_var_code}
 
           if (mamahala_menu_visible) {{
               ImVec2 disp = ImGui::GetIO().DisplaySize;
               if (disp.x < 300.0f) disp = ImVec2(1136.0f, 640.0f);
-              float winW = disp.x * 0.84f;
-              float winH = disp.y * 0.84f;
-              if (winW > 1100.0f) winW = 1100.0f;
-              if (winH > 680.0f)  winH = 680.0f;
+              float winW = disp.x * 0.86f;
+              float winH = disp.y * 0.86f;
+              if (winW > 1140.0f) winW = 1140.0f;
+              if (winH > 700.0f)  winH = 700.0f;
               float winX = (disp.x - winW) * 0.5f;
               float winY = (disp.y - winH) * 0.5f;
 
-              ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_FirstUseEver);
-              ImGui::SetNextWindowPos(ImVec2(winX, winY), ImGuiCond_FirstUseEver);
+              ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_Always);
+              ImGui::SetNextWindowPos(ImVec2(winX, winY), ImGuiCond_Always);
 
-              if (ImGui::Begin("##MAMAHALA_GLASS_HUD", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse)) {{
+              if (ImGui::Begin("##MAMAHALA_GLASS_HUD", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize)) {{
                   ImGui::SetWindowFontScale(1.30f);
                   ImDrawList* dl = ImGui::GetWindowDrawList();
                   ImVec2 wp = ImGui::GetWindowPos();
                   ImVec2 ws = ImGui::GetWindowSize();
 
-                  float headerH = 84.0f;
-                  float navH    = 52.0f;
+                  float headerH = 106.0f;
+                  float navH    = 54.0f;
                   float pad     = 14.0f;
 
-                  // 1. ROYAL HEADER BAR + BIG MAMAHALA CREST & LOGO
+                  // 1. EXTRA-LARGE ROYAL HEADER + BIG MAMAHALA CREST & LOGO
                   dl->AddRectFilledMultiColor(
                       wp,
                       ImVec2(wp.x + ws.x, wp.y + headerH),
                       IM_COL32(18, 19, 26, 255),
-                      IM_COL32(42, 34, 21, 255),
-                      IM_COL32(14, 15, 21, 250),
-                      IM_COL32(14, 15, 21, 250)
+                      IM_COL32(46, 36, 20, 255),
+                      IM_COL32(14, 15, 21, 252),
+                      IM_COL32(14, 15, 21, 252)
                   );
-                  dl->AddLine(ImVec2(wp.x + pad, wp.y + headerH), ImVec2(wp.x + ws.x - pad, wp.y + headerH), IM_COL32(248, 208, 112, 135), 1.8f);
+                  dl->AddLine(ImVec2(wp.x + pad, wp.y + headerH), ImVec2(wp.x + ws.x - pad, wp.y + headerH), IM_COL32(248, 208, 112, 160), 2.2f);
 
-                  DrawMamahalaCrest(dl, ImVec2(wp.x + 46.0f, wp.y + headerH * 0.5f), 28.0f);
+                  DrawMamahalaCrest(dl, ImVec2(wp.x + 58.0f, wp.y + headerH * 0.5f), 38.0f);
 
                   ImFont* fnt = ImGui::GetFont();
-                  dl->AddText(fnt, 32.0f, ImVec2(wp.x + 88.0f, wp.y + 14.0f), IM_COL32(255, 234, 175, 255), "M A M A H A L A");
-                  dl->AddText(fnt, 16.0f, ImVec2(wp.x + 90.0f, wp.y + 50.0f), IM_COL32(190, 198, 216, 245), "SIGNATURE EDITION  •  3-FINGER OPEN");
+                  dl->AddText(fnt, 48.0f, ImVec2(wp.x + 114.0f, wp.y + 15.0f), IM_COL32(255, 224, 130, 45), "M A M A H A L A");
+                  dl->AddText(fnt, 46.0f, ImVec2(wp.x + 116.0f, wp.y + 16.0f), IM_COL32(255, 236, 175, 255), "M A M A H A L A");
+                  dl->AddText(fnt, 17.0f, ImVec2(wp.x + 118.0f, wp.y + 68.0f), IM_COL32(215, 195, 145, 245), "SIGNATURE EDITION  •  PUBGM 4.7");
 
-                  // دوگمەی تایبەتی داخستنی مینیو لەسەر پەنجەرەکە (CLOSE X)
-                  ImGui::SetCursorPos(ImVec2(ws.x - 134.0f, 20.0f));
-                  ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.78f, 0.18f, 0.22f, 0.95f));
-                  ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.95f, 0.26f, 0.30f, 1.00f));
+                  // دوگمەی تایبەتی داخستنی مینیو لەسەر پەنجەرەکە (CLOSE [X])
+                  ImGui::SetCursorPos(ImVec2(ws.x - 144.0f, 28.0f));
+                  ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.80f, 0.18f, 0.22f, 0.96f));
+                  ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.96f, 0.26f, 0.30f, 1.00f));
                   ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.65f, 0.12f, 0.16f, 1.00f));
                   ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.00f, 1.00f, 1.00f, 1.00f));
-                  if (ImGui::Button("CLOSE [X]", ImVec2(118.0f, 44.0f))) {{
+                  if (ImGui::Button("CLOSE [X]", ImVec2(126.0f, 48.0f))) {{
                       mamahala_menu_visible = false;
+                      ImGui::GetIO().MouseDown[0] = false;
                   }}
                   ImGui::PopStyleColor(4);
 
