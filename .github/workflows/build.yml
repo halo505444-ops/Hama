@@ -92,7 +92,7 @@ jobs:
                   i += 1
               return "", -1, -1
 
-          # 1. چاککردنی Makefile
+          # 1. تحديث Makefile
           makefile_path = os.path.join(src_dir, "Makefile")
           with open(makefile_path, "r", encoding="utf-8", errors="ignore") as f:
               mk = f.read()
@@ -106,7 +106,7 @@ jobs:
           with open(makefile_path, "w", encoding="utf-8") as f:
               f.write(mk)
 
-          # 2. دروستکردنی MAMAHALA.plist
+          # 2. إنشاء MAMAHALA.plist
           old_plist = os.path.join(src_dir, "M7MD.plist")
           if os.path.exists(old_plist):
               os.remove(old_plist)
@@ -131,7 +131,7 @@ jobs:
           with open(os.path.join(src_dir, "MAMAHALA.plist"), "w", encoding="utf-8") as f:
               f.write(plist_content)
 
-          # 3. پشکنینی UVehicleCommonComponent لەناو SDK 4.7
+          # 3. التحقق من UVehicleCommonComponent في SDK 4.7
           ste_classes = os.path.join(src_dir, "SDK", "MUELLER-IOS_ShadowTrackerExtra_classes.hpp")
           veh_block = ""
           if os.path.exists(ste_classes):
@@ -166,7 +166,7 @@ jobs:
           fuel_expr = resolve_veh_member("Fuel", "100.0f")
           fuelmax_expr = resolve_veh_member("FuelMax", "100.0f")
 
-          # 4. ئەپدەیتکردنی Engine.mm بۆ ئۆفسێتەکانی 4.7.0 و لابردنی نووسینی سەر شاشە
+          # 4. تحديث Engine.mm بأوفستات 4.7.0 وإزالة العلامات المائية
           engine_mm = os.path.join(src_dir, "Menux", "Engine.mm")
           if os.path.exists(engine_mm):
               with open(engine_mm, "r", encoding="utf-8", errors="ignore") as f:
@@ -228,7 +228,7 @@ jobs:
               with open(engine_mm, "w", encoding="utf-8") as f:
                   f.write(eng)
 
-          # 5. دۆزینەوەی فایلە ڕاستەقینەکەی مینیو
+          # 5. العثور على ملف القائمة وإعادة بناء واجهته بالكامل
           target_menu_file = None
           for root, _, files in os.walk(src_dir):
               if "/SDK" in root:
@@ -304,16 +304,20 @@ jobs:
           m_open = re.search(r",\s*&\s*([A-Za-z0-9_]+)", begin_args)
           open_var = m_open.group(1) if m_open else None
 
-          if_begin_m = re.search(r"if\s*\(\s*ImGui::Begin\s*\([^)]*\)\s*\)\s*\{", mn[max(0, main_begin_match.start() - 10):main_begin_match.end() + 10])
-          if if_begin_m:
-              win_replace_start = max(0, main_begin_match.start() - 10) + if_begin_m.start()
+          # التحقق مما إذا كان ImGui::Begin داخل if (ImGui::Begin(...)) { ... } أو كجملة مستقلة
+          pre_ctx = mn[max(0, main_begin_match.start() - 15):main_begin_match.start()]
+          post_ctx = mn[main_begin_match.end():main_begin_match.end() + 15]
+          if re.search(r"\bif\s*\(\s*$", pre_ctx) and re.match(r"^\s*\)\s*\{", post_ctx):
+              win_replace_start = max(0, main_begin_match.start() - 15) + re.search(r"\bif\s*\(\s*$", pre_ctx).start()
               _, _, brace_end = extract_cpp_block(mn, win_replace_start)
               after_b = mn[brace_end:brace_end + 50]
               m_end = re.search(r"ImGui::End\s*\(\s*\)\s*;", after_b)
               win_replace_end = brace_end + (m_end.end() if m_end else 0)
           else:
               win_replace_start = main_begin_match.start()
-              pos = main_begin_match.end()
+              # تجاوز الفاصلة المنقوطة بعد ImGui::Begin(...)
+              semi_after_begin = mn.find(";", main_begin_match.end())
+              pos = semi_after_begin + 1 if semi_after_begin != -1 else main_begin_match.end()
               child_depth = 0
               win_replace_end = -1
               for tok in re.finditer(r"ImGui::(BeginChild|EndChild|End)\s*\(", mn[pos:]):
@@ -516,104 +520,103 @@ jobs:
           // ============================================================================
           """
 
+          # بدون أقواس خارجية زائدة حتى لا يتعارض مع any if بدون أقواس قبل ImGui::Begin
           new_window_block = f"""
-          {{
-              {preserved_decls_code}
-              ApplyMamahalaGlassTheme();
-              ImGui::SetNextWindowSize(ImVec2(615.0f, 395.0f), ImGuiCond_FirstUseEver);
-              ImGui::SetNextWindowPos(ImVec2(80.0f, 48.0f), ImGuiCond_FirstUseEver);
+          {preserved_decls_code}
+          ApplyMamahalaGlassTheme();
+          ImGui::SetNextWindowSize(ImVec2(615.0f, 395.0f), ImGuiCond_FirstUseEver);
+          ImGui::SetNextWindowPos(ImVec2(80.0f, 48.0f), ImGuiCond_FirstUseEver);
 
-              if (ImGui::Begin("##MAMAHALA_GLASS_HUD", {open_arg_str}, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize)) {{
-                  ImDrawList* dl = ImGui::GetWindowDrawList();
-                  ImVec2 wp = ImGui::GetWindowPos();
-                  ImVec2 ws = ImGui::GetWindowSize();
+          if (ImGui::Begin("##MAMAHALA_GLASS_HUD", {open_arg_str}, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize)) {{
+              ImDrawList* dl = ImGui::GetWindowDrawList();
+              ImVec2 wp = ImGui::GetWindowPos();
+              ImVec2 ws = ImGui::GetWindowSize();
 
-                  // 1. HEADER BAR + CUSTOM MAMAHALA CREST
-                  dl->AddRectFilledMultiColor(
-                      wp,
-                      ImVec2(wp.x + ws.x, wp.y + 56.0f),
-                      IM_COL32(18, 19, 26, 252),
-                      IM_COL32(30, 26, 20, 252),
-                      IM_COL32(14, 15, 21, 245),
-                      IM_COL32(14, 15, 21, 245)
-                  );
-                  dl->AddLine(ImVec2(wp.x + 16.0f, wp.y + 56.0f), ImVec2(wp.x + ws.x - 16.0f, wp.y + 56.0f), IM_COL32(245, 206, 115, 80), 1.0f);
+              // 1. HEADER BAR + CUSTOM MAMAHALA CREST
+              dl->AddRectFilledMultiColor(
+                  wp,
+                  ImVec2(wp.x + ws.x, wp.y + 56.0f),
+                  IM_COL32(18, 19, 26, 252),
+                  IM_COL32(30, 26, 20, 252),
+                  IM_COL32(14, 15, 21, 245),
+                  IM_COL32(14, 15, 21, 245)
+              );
+              dl->AddLine(ImVec2(wp.x + 16.0f, wp.y + 56.0f), ImVec2(wp.x + ws.x - 16.0f, wp.y + 56.0f), IM_COL32(245, 206, 115, 80), 1.0f);
 
-                  DrawMamahalaCrest(dl, ImVec2(wp.x + 30.0f, wp.y + 28.0f), 15.5f);
+              DrawMamahalaCrest(dl, ImVec2(wp.x + 30.0f, wp.y + 28.0f), 15.5f);
 
-                  ImFont* fnt = ImGui::GetFont();
-                  dl->AddText(fnt, 19.0f, ImVec2(wp.x + 54.0f, wp.y + 13.0f), IM_COL32(252, 232, 178, 255), "M A M A H A L A");
-                  dl->AddText(fnt, 12.0f, ImVec2(wp.x + 55.0f, wp.y + 34.0f), IM_COL32(168, 175, 190, 225), "SIGNATURE EDITION  •  PUBGM 4.7");
+              ImFont* fnt = ImGui::GetFont();
+              dl->AddText(fnt, 19.0f, ImVec2(wp.x + 54.0f, wp.y + 13.0f), IM_COL32(252, 232, 178, 255), "M A M A H A L A");
+              dl->AddText(fnt, 12.0f, ImVec2(wp.x + 55.0f, wp.y + 34.0f), IM_COL32(168, 175, 190, 225), "SIGNATURE EDITION  •  PUBGM 4.7");
 
-                  ImGui::SetCursorPos(ImVec2(ws.x - 42.0f, 14.0f));
-                  ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.16f, 0.16f, 0.21f, 0.90f));
-                  ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.84f, 0.24f, 0.28f, 0.95f));
-                  if (ImGui::Button("X", ImVec2(28.0f, 28.0f))) {{
-                      {close_btn_code}
-                  }}
-                  ImGui::PopStyleColor(2);
-
-                  // 2. TOP DYNAMIC CAPSULE NAVIGATION BAR
-                  ImGui::SetCursorPos(ImVec2(14.0f, 65.0f));
-                  ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.062f, 0.065f, 0.080f, 0.96f));
-                  ImGui::BeginChild("##TopCapsuleNav", ImVec2(ws.x - 28.0f, 42.0f), true, ImGuiWindowFlags_NoScrollbar);
-                  {{
-                      struct NavCap {{ int id; const char* name; }};
-                      NavCap items[{nav_len}] = {{ {nav_list_str} }};
-
-                      float totalW = ImGui::GetContentRegionAvail().x;
-                      float spacing = 6.0f;
-                      float btnW = (totalW - spacing * ({nav_len} - 1)) / (float){nav_len};
-                      if (btnW < 54.0f) btnW = 54.0f;
-
-                      ImGui::SetCursorPosY(5.0f);
-                      for (int i = 0; i < {nav_len}; i++) {{
-                          if (i > 0) ImGui::SameLine(0.0f, spacing);
-                          bool isSel = (mamahala_ui_tab == items[i].id);
-
-                          ImVec2 p = ImGui::GetCursorScreenPos();
-                          if (ImGui::InvisibleButton(items[i].name, ImVec2(btnW, 30.0f))) {{
-                              mamahala_ui_tab = items[i].id;
-                          }}
-                          bool hov = ImGui::IsItemHovered();
-
-                          ImDrawList* ndl = ImGui::GetWindowDrawList();
-                          if (isSel) {{
-                              ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + 30.0f), IM_COL32(238, 196, 102, 255), 10.0f);
-                          }} else if (hov) {{
-                              ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + 30.0f), IM_COL32(38, 40, 52, 200), 10.0f);
-                          }}
-
-                          ImVec2 ts = ImGui::CalcTextSize(items[i].name);
-                          ImU32 tc = isSel ? IM_COL32(18, 16, 12, 255) : IM_COL32(196, 202, 214, 240);
-                          ndl->AddText(ImVec2(p.x + (btnW - ts.x) * 0.5f, p.y + (30.0f - ts.y) * 0.5f), tc, items[i].name);
-                      }}
-                  }}
-                  ImGui::EndChild();
-                  ImGui::PopStyleColor();
-
-                  // 3. BENTO CONTENT WORKSPACE
-                  ImGui::SetCursorPos(ImVec2(14.0f, 115.0f));
-                  ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.058f, 0.060f, 0.075f, 0.90f));
-                  ImGui::BeginChild("##BentoDeck", ImVec2(ws.x - 28.0f, ws.y - 129.0f), true);
-                  {{
-                      ImGui::Spacing();
-                      ImGui::Indent(10.0f);
-                      ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x - 14.0f);
-
-                      switch (mamahala_ui_tab) {{
-                          {all_cases_str}
-                      }}
-
-                      ImGui::PopItemWidth();
-                      ImGui::Unindent(10.0f);
-                      ImGui::Spacing();
-                  }}
-                  ImGui::EndChild();
-                  ImGui::PopStyleColor();
+              ImGui::SetCursorPos(ImVec2(ws.x - 42.0f, 14.0f));
+              ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.16f, 0.16f, 0.21f, 0.90f));
+              ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.84f, 0.24f, 0.28f, 0.95f));
+              if (ImGui::Button("X", ImVec2(28.0f, 28.0f))) {{
+                  {close_btn_code}
               }}
-              ImGui::End();
+              ImGui::PopStyleColor(2);
+
+              // 2. TOP DYNAMIC CAPSULE NAVIGATION BAR
+              ImGui::SetCursorPos(ImVec2(14.0f, 65.0f));
+              ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.062f, 0.065f, 0.080f, 0.96f));
+              ImGui::BeginChild("##TopCapsuleNav", ImVec2(ws.x - 28.0f, 42.0f), true, ImGuiWindowFlags_NoScrollbar);
+              {{
+                  struct NavCap {{ int id; const char* name; }};
+                  NavCap items[{nav_len}] = {{ {nav_list_str} }};
+
+                  float totalW = ImGui::GetContentRegionAvail().x;
+                  float spacing = 6.0f;
+                  float btnW = (totalW - spacing * ({nav_len} - 1)) / (float){nav_len};
+                  if (btnW < 54.0f) btnW = 54.0f;
+
+                  ImGui::SetCursorPosY(5.0f);
+                  for (int i = 0; i < {nav_len}; i++) {{
+                      if (i > 0) ImGui::SameLine(0.0f, spacing);
+                      bool isSel = (mamahala_ui_tab == items[i].id);
+
+                      ImVec2 p = ImGui::GetCursorScreenPos();
+                      if (ImGui::InvisibleButton(items[i].name, ImVec2(btnW, 30.0f))) {{
+                          mamahala_ui_tab = items[i].id;
+                      }}
+                      bool hov = ImGui::IsItemHovered();
+
+                      ImDrawList* ndl = ImGui::GetWindowDrawList();
+                      if (isSel) {{
+                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + 30.0f), IM_COL32(238, 196, 102, 255), 10.0f);
+                      }} else if (hov) {{
+                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + 30.0f), IM_COL32(38, 40, 52, 200), 10.0f);
+                      }}
+
+                      ImVec2 ts = ImGui::CalcTextSize(items[i].name);
+                      ImU32 tc = isSel ? IM_COL32(18, 16, 12, 255) : IM_COL32(196, 202, 214, 240);
+                      ndl->AddText(ImVec2(p.x + (btnW - ts.x) * 0.5f, p.y + (30.0f - ts.y) * 0.5f), tc, items[i].name);
+                  }}
+              }}
+              ImGui::EndChild();
+              ImGui::PopStyleColor();
+
+              // 3. BENTO CONTENT WORKSPACE
+              ImGui::SetCursorPos(ImVec2(14.0f, 115.0f));
+              ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.058f, 0.060f, 0.075f, 0.90f));
+              ImGui::BeginChild("##BentoDeck", ImVec2(ws.x - 28.0f, ws.y - 129.0f), true);
+              {{
+                  ImGui::Spacing();
+                  ImGui::Indent(10.0f);
+                  ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x - 14.0f);
+
+                  switch (mamahala_ui_tab) {{
+                      {all_cases_str}
+                  }}
+
+                  ImGui::PopItemWidth();
+                  ImGui::Unindent(10.0f);
+                  ImGui::Spacing();
+              }}
+              ImGui::EndChild();
+              ImGui::PopStyleColor();
           }}
+          ImGui::End();
           """
 
           mn = mn[:win_replace_start] + new_window_block + mn[win_replace_end:]
@@ -626,7 +629,7 @@ jobs:
           with open(target_menu_file, "w", encoding="utf-8") as f:
               f.write(mn)
 
-          # 6. پاککردنەوەی ناوە کۆنەکان لە تەواوی فایلەکانی سۆرس
+          # 6. تنظيف الأسماء القديمة في جميع ملفات المشروع
           general_replacements = [
               ('MASAHALA', 'MAMAHALA'),
               ('Welcome To CHEAT', 'MAMAHALA ENGINE 4.7'),
