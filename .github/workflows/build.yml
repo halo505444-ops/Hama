@@ -323,15 +323,14 @@ jobs:
               print("ERROR: Could not find matching ImGui::End()!")
               sys.exit(1)
 
-          # پاراستنی هەموو ناساندنی گۆڕاوەکان کە لە ناو پەنجەرە کۆنەکەدا هەبوون پێش تابەکان (وەک ImVec4 color = ...)
+          # پاراستنی هەموو ناساندنی گۆڕاوەکان کە لە ناو پەنجەرە کۆنەکەدا هەبوون
           old_win_region = mn[win_replace_start:win_replace_end]
           preserved_decls = []
           for decl_m in re.finditer(r"^\s*(?:ImVec4|ImVec2|float|int|bool|std::string)\s+[A-Za-z0-9_]+\s*=[^;]+;", old_win_region, flags=re.M):
               line_str = decl_m.group(0).strip()
-              if "ImGui::" not in line_str:
+              if "ImGui::" not in line_str and not re.match(r"^ImVec4\s+color\b", line_str):
                   preserved_decls.append(line_str)
           preserved_decls_code = "\n".join(dict.fromkeys(preserved_decls))
-          print("Preserved local declarations:", preserved_decls_code)
 
           def clean_widget_code(code_str):
               code_str = code_str.replace('make_string("NEXT PUBGM 4.6.0")', 'std::string("MAMAHALA 4.7")')
@@ -378,6 +377,9 @@ jobs:
           // MAMAHALA 2026 LIQUID GLASS & BENTO CAPSULE UI
           // ============================================================================
           #include <cmath>
+
+          // ناساندنی گۆڕاوی color لە ئاستی گشتیدا بۆ ئەوەی لە هەموو دێڕەکانی فایلەکەدا بەردەست بێت
+          static ImVec4 color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
 
           static inline void ApplyMamahalaGlassTheme() {
               ImGuiStyle& s = ImGui::GetStyle();
@@ -506,7 +508,6 @@ jobs:
 
           new_window_block = f"""
           {preserved_decls_code}
-          static ImVec4 color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
           ApplyMamahalaGlassTheme();
           ImGui::SetNextWindowSize(ImVec2(615.0f, 395.0f), ImGuiCond_FirstUseEver);
           ImGui::SetNextWindowPos(ImVec2(80.0f, 48.0f), ImGuiCond_FirstUseEver);
