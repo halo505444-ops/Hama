@@ -1,4 +1,4 @@
-name: Build MAMAHALA 4.7 Bento Glass Edition
+name: Build MAMAHALA 4.7 Signature UI
 
 on:
   push:
@@ -42,15 +42,12 @@ jobs:
           cp -f "$SDK_HPP" "$SRC_DIR/SDK.hpp"
           find "$SDK_ROOT" -type f -name "MUELLER-IOS_*" -exec cp -f {} "$SRC_DIR/SDK/" \;
 
-      - name: Patch 4.7 Offsets, Anti-Ban Hardening & Bento Glass UI
+      - name: Patch 4.7 Offsets, Remove Watermark & Rebuild Entire Menu UI
         run: |
           python3 - << 'EOF'
-          import os, re, base64
+          import os, re, sys
 
           src_dir = os.environ["SRC_DIR"]
-
-          def b64(s):
-              return base64.b64encode(s.encode("utf-8")).decode("utf-8")
 
           def replace_cpp_function(code, signature_pattern, replacement_code):
               match = re.search(signature_pattern, code)
@@ -80,7 +77,7 @@ jobs:
           def extract_cpp_block(code, start_pos):
               brace_start = code.find("{", start_pos)
               if brace_start == -1:
-                  return "", -1
+                  return "", -1, -1
               depth = 0
               i = brace_start
               n = len(code)
@@ -90,9 +87,9 @@ jobs:
                   elif code[i] == '}':
                       depth -= 1
                       if depth == 0:
-                          return code[brace_start + 1:i], i + 1
+                          return code[brace_start + 1:i], brace_start, i + 1
                   i += 1
-              return "", -1
+              return "", -1, -1
 
           # 1. چاککردنی Makefile
           makefile_path = os.path.join(src_dir, "Makefile")
@@ -168,7 +165,7 @@ jobs:
           fuel_expr = resolve_veh_member("Fuel", "100.0f")
           fuelmax_expr = resolve_veh_member("FuelMax", "100.0f")
 
-          # 4. ئەپدەیتکردنی Engine.mm (ئۆفسێتەکانی 4.7 + لابردنی نووسینی سەر شاشە + باشترکردنی Anti-Ban)
+          # 4. ئەپدەیتکردنی Engine.mm
           engine_mm = os.path.join(src_dir, "Menux", "Engine.mm")
           if os.path.exists(engine_mm):
               with open(engine_mm, "r", encoding="utf-8", errors="ignore") as f:
@@ -177,18 +174,10 @@ jobs:
               new_obbbbl = """long obbbbl() {
               NSDictionary *infoDictionary = [[NSBundle mainBundle] infoDictionary];
               NSString *BundID = [infoDictionary objectForKey:@"CFBundleIdentifier"];
-              if([BundID containsString:@"rekoo"]){
-                  return getRealOffset(0x10AF7CE68); // TW 4.7.0
-              }
-              if([BundID containsString:@"com.tencent.ig"]){
-                  return getRealOffset(0x10AEEA7E8); // GL 4.7.0
-              }
-              if([BundID containsString:@"kr"]){
-                  return getRealOffset(0x10AAD3898); // KR 4.7.0
-              }
-              if([BundID containsString:@"vn.vng.pubgmobile"]){
-                  return getRealOffset(0x10AAAC2E8); // VNG 4.7.0
-              }
+              if([BundID containsString:@"rekoo"]) return getRealOffset(0x10AF7CE68);
+              if([BundID containsString:@"com.tencent.ig"]) return getRealOffset(0x10AEEA7E8);
+              if([BundID containsString:@"kr"]) return getRealOffset(0x10AAD3898);
+              if([BundID containsString:@"vn.vng.pubgmobile"]) return getRealOffset(0x10AAAC2E8);
               return getRealOffset(0x10AF7CE68);
           };"""
               eng = replace_cpp_function(eng, r"long\s+obbbbl\s*\(\s*\)\s*\{", new_obbbbl)
@@ -196,18 +185,10 @@ jobs:
               new_gnames = """TNameEntryArray *GetGNames() {
               NSDictionary *infoDictionary = [[NSBundle mainBundle] infoDictionary];
               NSString *BundID = [infoDictionary objectForKey:@"CFBundleIdentifier"];
-              if([BundID containsString:@"rekoo"]){
-                  return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x10553879C))(); // TW 4.7.0
-              }
-              if([BundID containsString:@"ig"]){
-                  return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x105487F70))(); // GL 4.7.0
-              }
-              if([BundID containsString:@"kr"]){
-                  return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x10522AC98))(); // KR 4.7.0
-              }
-              if([BundID containsString:@"vn"]){
-                  return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x105231F04))(); // VNG 4.7.0
-              }
+              if([BundID containsString:@"rekoo"]) return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x10553879C))();
+              if([BundID containsString:@"ig"]) return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x105487F70))();
+              if([BundID containsString:@"kr"]) return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x10522AC98))();
+              if([BundID containsString:@"vn"]) return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x105231F04))();
               return ((TNameEntryArray *(*)()) ((unsigned long)Get_module_base() + 0x10553879C))();
           }"""
               eng = replace_cpp_function(eng, r"TNameEntryArray\s*\*\s*GetGNames\s*\(\s*\)\s*\{", new_gnames)
@@ -239,79 +220,178 @@ jobs:
               eng = eng.replace("vhebase->FuelMax", fuelmax_expr)
               eng = eng.replace("vhebase->Fuel", fuel_expr)
 
-              # لابردنی هەموو نووسینەکانی سەر شاشە (Watermark Removal)
+              # لابردنی تەواوی نووسینەکانی سەر شاشە
               eng = eng.replace('make_string("TkVYVCBJT1M=")', 'std::string("")')
               eng = eng.replace('L"Official group：720082449"', 'L""')
-              eng = eng.replace('L"MAMAHALA AI 4.7.0"', 'L""')
-              eng = eng.replace('L"MAMAHALA ROYAL 4.7.0"', 'L""')
-              eng = re.sub(r'DrawText\s*\([^;]*?(?:Official group|TkVYVCBJT1M|MAMAHALA|NEXT IOS|DOLPHIN)[^;]*?\)\s*;', '// watermark removed', eng)
-
-              # ناچالاککردنی NSLog بۆ ئەوەی هیچ شوێنەوارێک لە کۆنسۆڵی iOS بەجێنەمێنێت (Anti-Detection)
               eng = re.sub(r'\bNSLog\s*\([^;]*?\)\s*;', '', eng)
 
               with open(engine_mm, "w", encoding="utf-8") as f:
                   f.write(eng)
 
-          # 5. گۆڕینی تەواوی دیزاینی Menu.mm بۆ Bento Liquid-Glass 2026 (بە دۆزینەوەی خۆکارانەی گۆڕاوەکان)
-          menu_mm = os.path.join(src_dir, "Menux", "Menu.mm")
-          if os.path.exists(menu_mm):
-              with open(menu_mm, "r", encoding="utf-8", errors="ignore") as f:
-                  mn = f.read()
+          # 5. دۆزینەوەی فایلە ڕاستەقینەکەی مینیو لەناو تەواوی سۆرسەکەدا
+          target_menu_file = None
+          for root, _, files in os.walk(src_dir):
+              if "/SDK" in root:
+                  continue
+              for fn in files:
+                  if fn.endswith((".mm", ".cpp")):
+                      fp = os.path.join(root, fn)
+                      with open(fp, "r", encoding="utf-8", errors="ignore") as f:
+                          txt = f.read()
+                      if '"ESP"' in txt and '"Loot"' in txt and '"Aim"' in txt and "ImGui::Begin" in txt:
+                          target_menu_file = fp
+                          break
+              if target_menu_file:
+                  break
 
-              # دۆزینەوەی ناوی ڕاستەقینەی گۆڕاوی کردنەوەی مینیو (بۆ نموونە IsOpen یان MenuOpen یان ShowMenu)
-              open_var = "IsOpen"
-              m_begin = re.search(r"ImGui::Begin\s*\([^,]+,\s*&\s*([A-Za-z0-9_]+)", mn)
-              if m_begin:
-                  open_var = m_begin.group(1)
-              print("Detected open_var:", open_var)
+          if not target_menu_file:
+              print("ERROR: Could not locate menu file containing ESP/Loot/Aim!")
+              sys.exit(1)
 
-              # دۆزینەوەی ناوی ڕاستەقینەی گۆڕاوی تابەکان (بۆ نموونە MenuTab یان tab یان selectedTab)
-              tab_var = "MenuTab"
-              m_switch = re.search(r"switch\s*\(\s*([A-Za-z0-9_]+)\s*\)\s*\{[^}]*?case\s+[01]\s*:", mn, flags=re.S)
-              if m_switch:
-                  tab_var = m_switch.group(1)
-              print("Detected tab_var:", tab_var)
+          print("Found exact menu file:", target_menu_file)
+          with open(target_menu_file, "r", encoding="utf-8", errors="ignore") as f:
+              mn = f.read()
 
-              # دەرھێنانی بلوکی کۆدەکانی ناو switch(tab_var) بەبێ ئەوەی یەک تایبەتمەندی ون ببێت
-              tab_cases = []
-              if m_switch:
-                  switch_body, _ = extract_cpp_block(mn, m_switch.end() - 1)
-                  case_matches = list(re.finditer(r"case\s+(\d+)\s*:", switch_body))
-                  for idx, cm in enumerate(case_matches):
-                      c_num = int(cm.group(1))
-                      c_start = cm.end()
-                      c_end = case_matches[idx + 1].start() if idx + 1 < len(case_matches) else len(switch_body)
-                      c_code = switch_body[c_start:c_end].strip()
-                      # لابردنی break; کۆتایی و کەوانەی دەرەکی ئەگەر هەبێت
-                      c_code = re.sub(r"\bbreak\s*;\s*$", "", c_code).strip()
-                      if c_code.startswith("{") and c_code.endswith("}"):
-                          c_code = c_code[1:-1].strip()
-                      if c_code:
-                          tab_cases.append((c_num, c_code))
+          # دۆزینەوەی ناوی گۆڕاوی تابی چالاک (بۆ نموونە tab = 1; یان MenuTab = 1;)
+          tab_var = None
+          m_tvar = re.search(r'ImGui::Button\s*\(\s*"Main"[^)]*\)\s*\)\s*\{?\s*([A-Za-z0-9_]+)\s*=\s*(\d+)\s*;', mn, flags=re.S)
+          if m_tvar:
+              tab_var = m_tvar.group(1)
+              first_tab_idx = int(m_tvar.group(2))
+          else:
+              m_tvar2 = re.search(r'(?:switch\s*\(|if\s*\()\s*([A-Za-z0-9_]+)\s*(?:\)|==\s*[01])', mn)
+              tab_var = m_tvar2.group(1) if m_tvar2 else "tab"
+              first_tab_idx = 0
 
-              print("Extracted tab cases:", [c[0] for c in tab_cases])
+          print("Detected tab_var:", tab_var, "starting at:", first_tab_idx)
 
-              # پاککردنەوەی ناوە کۆنەکان لەناو کۆدی تابەکاندا بۆ MAMAHALA
-              def clean_tab_code(code_str):
-                  code_str = code_str.replace('make_string("NEXT PUBGM 4.6.0")', f'std::string("{b64("MAMAHALA PRO 4.7")}")')
-                  code_str = code_str.replace('make_string("N E X T")', f'std::string("{b64("MAMAHALA")}")')
-                  code_str = code_str.replace('make_string("NEXT")', 'std::string("MAMAHALA")')
-                  code_str = code_str.replace('make_string("@mci_h")', f'std::string("{b64("MAMAHALA")}")')
-                  code_str = code_str.replace('MASAHALA', 'MAMAHALA')
-                  code_str = code_str.replace('Welcome To CHEAT', 'MAMAHALA ENGINE READY')
-                  code_str = code_str.replace('Welcome To MAMAHALA ROYAL', 'MAMAHALA ENGINE READY')
-                  code_str = code_str.replace('"v4.2"', '"4.7"')
-                  # گۆڕینی ImGui::Checkbox بۆ BentoPillToggle بۆ ئەوەی هەموو چێکبۆکسەکان ببنە سویچی مۆدێرن
-                  code_str = re.sub(r"\bImGui::Checkbox\s*\(", "BentoPillToggle(", code_str)
-                  return code_str
+          # دەرھێنانی بلوکی کۆدی هەموو تابەکان جا بە if (tab == X) بێت یان case X:
+          tab_blocks = {}
+          for idx in range(0, 10):
+              # گەڕان بەدوای if (tab_var == idx) { ... }
+              m_if = re.search(rf"if\s*\(\s*{re.escape(tab_var)}\s*==\s*{idx}\s*\)\s*\{{", mn)
+              if m_if:
+                  body, _, _ = extract_cpp_block(mn, m_if.end() - 1)
+                  if body.strip():
+                      tab_blocks[idx] = body.strip()
+                      continue
+              # یان گەڕان بەدوای case idx:
+              m_cs = re.search(rf"case\s+{idx}\s*:", mn)
+              if m_cs:
+                  # ئەگەر دوای case کەوانەی { هەبێت
+                  after_cs = mn[m_cs.end():m_cs.end() + 20].lstrip()
+                  if after_cs.startswith("{"):
+                      body, _, _ = extract_cpp_block(mn, m_cs.end())
+                      if body.strip():
+                          tab_blocks[idx] = body.strip()
+                  else:
+                      m_next = re.search(r"(?:case\s+\d+\s*:|default\s*:|\})", mn[m_cs.end():])
+                      if m_next:
+                          raw_b = mn[m_cs.end():m_cs.end() + m_next.start()]
+                          raw_b = re.sub(r"\bbreak\s*;\s*$", "", raw_b.strip()).strip()
+                          if raw_b:
+                              tab_blocks[idx] = raw_b
 
-              bento_ui_engine = """
+          print("Extracted tab indices:", sorted(tab_blocks.keys()))
+          if len(tab_blocks) < 4:
+              print("ERROR: Failed to extract enough tab blocks from menu!")
+              sys.exit(1)
+
+          # دۆزینەوەی پەنجەرەی سەرەکی مینیو (ئەو ImGui::Beginـەی کە سایدباڕ و تابەکانی تێدایە)
+          # گەڕان بەدوای یەکەم ImGui::Begin پێش دوگمەی "Main"
+          main_btn_pos = mn.find('"Main"')
+          begins_before = list(re.finditer(r"ImGui::Begin\s*\(([^;]+?)\)", mn[:main_btn_pos]))
+          if not begins_before:
+              print("ERROR: Could not find ImGui::Begin before Main button!")
+              sys.exit(1)
+
+          main_begin_match = begins_before[-1]
+          begin_args = main_begin_match.group(1)
+          # دۆزینەوەی ناوی گۆڕاوی bool* لەناو ImGui::Begin(title, &openVar, ...)
+          m_open = re.search(r",\s*&\s*([A-Za-z0-9_]+)", begin_args)
+          open_var = m_open.group(1) if m_open else None
+          print("Detected open_var:", open_var)
+
+          # دۆزینەوەی سەرەتا و کۆتایی تەواوی پەنجەرەی مینیوەکە
+          # گەڕان بەدوای if (ImGui::Begin(...)) { ... } یان ImGui::Begin(...); ... ImGui::End();
+          if_begin_m = re.search(r"if\s*\(\s*ImGui::Begin\s*\([^)]*\)\s*\)\s*\{", mn[max(0, main_begin_match.start() - 10):main_begin_match.end() + 10])
+          if if_begin_m:
+              win_replace_start = max(0, main_begin_match.start() - 10) + if_begin_m.start()
+              _, _, brace_end = extract_cpp_block(mn, win_replace_start)
+              after_b = mn[brace_end:brace_end + 50]
+              m_end = re.search(r"ImGui::End\s*\(\s*\)\s*;", after_b)
+              win_replace_end = brace_end + (m_end.end() if m_end else 0)
+          else:
+              # شێوازی ImGui::Begin(...); ... ImGui::End(); بەبێ if
+              win_replace_start = main_begin_match.start()
+              # گەڕان بەدوای ImGui::End()ـی کۆتایی پەنجەرەکە (دوای هەموو Child و EndChildـەکان)
+              pos = main_begin_match.end()
+              child_depth = 0
+              win_replace_end = -1
+              for tok in re.finditer(r"ImGui::(BeginChild|EndChild|End)\s*\(", mn[pos:]):
+                  name = tok.group(1)
+                  if name == "BeginChild":
+                      child_depth += 1
+                  elif name == "EndChild":
+                      child_depth = max(0, child_depth - 1)
+                  elif name == "End" and child_depth == 0:
+                      semi = mn.find(";", pos + tok.end())
+                      win_replace_end = semi + 1 if semi != -1 else pos + tok.end()
+                      break
+
+          if win_replace_end == -1:
+              print("ERROR: Could not find matching ImGui::End() for main menu window!")
+              sys.exit(1)
+
+          def clean_widget_code(code_str):
+              code_str = code_str.replace('make_string("NEXT PUBGM 4.6.0")', 'std::string("MAMAHALA 4.7")')
+              code_str = code_str.replace('make_string("N E X T")', 'std::string("MAMAHALA")')
+              code_str = code_str.replace('make_string("NEXT")', 'std::string("MAMAHALA")')
+              code_str = code_str.replace('make_string("@mci_h")', 'std::string("MAMAHALA")')
+              code_str = code_str.replace('MASAHALA', 'MAMAHALA')
+              code_str = code_str.replace('Welcome To CHEAT', 'MAMAHALA NEURAL ENGINE 4.7')
+              code_str = code_str.replace('Welcome To MAMAHALA ROYAL', 'MAMAHALA NEURAL ENGINE 4.7')
+              code_str = code_str.replace('MAMAHALA SIGNATURE 4.7', 'MAMAHALA NEURAL ENGINE 4.7')
+              code_str = code_str.replace('"v4.2"', '"4.7"')
+              # گۆڕینی چێکبۆکسەکان بۆ سویچی مۆدێرن
+              code_str = re.sub(r"\bImGui::Checkbox\s*\(", "MamahalaModernSwitch(", code_str)
+              return code_str
+
+          # ئامادەکردنی کۆدی سویچەکان بۆ هەموو تابەکان
+          sorted_keys = sorted(tab_blocks.keys())
+          cases_cpp = []
+          for k in sorted_keys:
+              c_body = clean_widget_code(tab_blocks[k])
+              cases_cpp.append(f"""
+                  case {k}: {{
+                      {c_body}
+                      break;
+                  }}""")
+          default_body = clean_widget_code(tab_blocks[sorted_keys[0]])
+          all_cases_str = "\n".join(cases_cpp) + f"""
+                  default: {{
+                      {default_body}
+                      break;
+                  }}"""
+
+          nav_names_map = ["CORE", "ESP", "LOOT", "AIM", "SKIN", "MEM", "MOVE", "SET"]
+          nav_entries = []
+          for idx, k in enumerate(sorted_keys):
+              lbl = nav_names_map[idx] if idx < len(nav_names_map) else f"T{k}"
+              nav_entries.append(f'{{ {k}, "{lbl}" }}')
+          nav_list_str = ", ".join(nav_entries)
+          nav_len = len(sorted_keys)
+
+          open_arg_str = f"&{open_var}" if open_var else "nullptr"
+          close_btn_code = f"{open_var} = false;" if open_var else ""
+
+          custom_ui_header = """
           // ============================================================================
-          // MAMAHALA 2026 LIQUID-GLASS & BENTO GRID UI ENGINE
+          // MAMAHALA 2026 LIQUID GLASS & BENTO CAPSULE UI
           // ============================================================================
           #include <cmath>
 
-          static inline void ApplyMamahalaBentoStyle() {
+          static inline void ApplyMamahalaGlassTheme() {
               ImGuiStyle& s = ImGui::GetStyle();
               s.WindowPadding      = ImVec2(0.0f, 0.0f);
               s.FramePadding       = ImVec2(12.0f, 8.0f);
@@ -319,16 +399,16 @@ jobs:
               s.ItemSpacing        = ImVec2(10.0f, 10.0f);
               s.ItemInnerSpacing   = ImVec2(8.0f, 6.0f);
               s.TouchExtraPadding  = ImVec2(2.0f, 2.0f);
-              s.IndentSpacing      = 14.0f;
+              s.IndentSpacing      = 12.0f;
               s.ScrollbarSize      = 4.0f;
               s.GrabMinSize        = 16.0f;
 
-              s.WindowBorderSize   = 1.2f;
+              s.WindowBorderSize   = 1.3f;
               s.ChildBorderSize    = 1.0f;
               s.PopupBorderSize    = 1.0f;
               s.FrameBorderSize    = 1.0f;
 
-              s.WindowRounding     = 22.0f;
+              s.WindowRounding     = 24.0f;
               s.ChildRounding      = 16.0f;
               s.FrameRounding      = 11.0f;
               s.PopupRounding      = 14.0f;
@@ -336,67 +416,52 @@ jobs:
               s.GrabRounding       = 11.0f;
 
               ImVec4* c = s.Colors;
-              // پاشبنەمای شوشەیی تۆخی مۆدێرن (Smoked Obsidian Glass)
-              c[ImGuiCol_WindowBg]             = ImVec4(0.045f, 0.047f, 0.058f, 0.94f);
-              c[ImGuiCol_ChildBg]              = ImVec4(0.072f, 0.075f, 0.092f, 0.88f);
-              c[ImGuiCol_PopupBg]              = ImVec4(0.055f, 0.058f, 0.072f, 0.98f);
-
-              // لێواری پلاتینیوم و شامپانی زێڕین (Luxury Champagne & Platinum)
-              c[ImGuiCol_Border]               = ImVec4(0.88f, 0.76f, 0.52f, 0.28f);
+              c[ImGuiCol_WindowBg]             = ImVec4(0.042f, 0.044f, 0.056f, 0.95f);
+              c[ImGuiCol_ChildBg]              = ImVec4(0.068f, 0.072f, 0.090f, 0.90f);
+              c[ImGuiCol_PopupBg]              = ImVec4(0.052f, 0.055f, 0.070f, 0.98f);
+              c[ImGuiCol_Border]               = ImVec4(0.92f, 0.78f, 0.48f, 0.34f);
               c[ImGuiCol_BorderShadow]         = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
 
-              c[ImGuiCol_Text]                 = ImVec4(0.97f, 0.97f, 0.98f, 1.00f);
-              c[ImGuiCol_TextDisabled]         = ImVec4(0.52f, 0.54f, 0.60f, 1.00f);
+              c[ImGuiCol_Text]                 = ImVec4(0.97f, 0.97f, 0.99f, 1.00f);
+              c[ImGuiCol_TextDisabled]         = ImVec4(0.50f, 0.53f, 0.60f, 1.00f);
 
-              c[ImGuiCol_FrameBg]              = ImVec4(0.105f, 0.110f, 0.135f, 0.95f);
-              c[ImGuiCol_FrameBgHovered]       = ImVec4(0.150f, 0.155f, 0.190f, 1.00f);
-              c[ImGuiCol_FrameBgActive]        = ImVec4(0.24f, 0.20f, 0.13f, 1.00f);
+              c[ImGuiCol_FrameBg]              = ImVec4(0.10f, 0.105f, 0.13f, 0.95f);
+              c[ImGuiCol_FrameBgHovered]       = ImVec4(0.14f, 0.15f, 0.19f, 1.00f);
+              c[ImGuiCol_FrameBgActive]        = ImVec4(0.24f, 0.20f, 0.12f, 1.00f);
 
-              c[ImGuiCol_CheckMark]            = ImVec4(0.96f, 0.82f, 0.48f, 1.00f);
-              c[ImGuiCol_SliderGrab]           = ImVec4(0.95f, 0.80f, 0.44f, 1.00f);
-              c[ImGuiCol_SliderGrabActive]     = ImVec4(1.00f, 0.88f, 0.58f, 1.00f);
+              c[ImGuiCol_CheckMark]            = ImVec4(0.96f, 0.82f, 0.46f, 1.00f);
+              c[ImGuiCol_SliderGrab]           = ImVec4(0.96f, 0.80f, 0.42f, 1.00f);
+              c[ImGuiCol_SliderGrabActive]     = ImVec4(1.00f, 0.88f, 0.56f, 1.00f);
 
-              // دوگمەی مۆدێرن (لەبری دوگمە شینە کۆنەکە)
-              c[ImGuiCol_Button]               = ImVec4(0.13f, 0.135f, 0.165f, 0.95f);
-              c[ImGuiCol_ButtonHovered]        = ImVec4(0.85f, 0.70f, 0.36f, 0.85f);
-              c[ImGuiCol_ButtonActive]         = ImVec4(0.96f, 0.81f, 0.45f, 1.00f);
+              c[ImGuiCol_Button]               = ImVec4(0.13f, 0.14f, 0.175f, 0.95f);
+              c[ImGuiCol_ButtonHovered]        = ImVec4(0.86f, 0.70f, 0.34f, 0.88f);
+              c[ImGuiCol_ButtonActive]         = ImVec4(0.96f, 0.81f, 0.44f, 1.00f);
 
-              c[ImGuiCol_Header]               = ImVec4(0.85f, 0.70f, 0.36f, 0.22f);
-              c[ImGuiCol_HeaderHovered]        = ImVec4(0.85f, 0.70f, 0.36f, 0.38f);
-              c[ImGuiCol_HeaderActive]         = ImVec4(0.95f, 0.80f, 0.44f, 0.55f);
+              c[ImGuiCol_Header]               = ImVec4(0.86f, 0.70f, 0.34f, 0.24f);
+              c[ImGuiCol_HeaderHovered]        = ImVec4(0.86f, 0.70f, 0.34f, 0.40f);
+              c[ImGuiCol_HeaderActive]         = ImVec4(0.96f, 0.81f, 0.44f, 0.58f);
 
               c[ImGuiCol_Separator]            = ImVec4(1.00f, 1.00f, 1.00f, 0.08f);
               c[ImGuiCol_ScrollbarBg]          = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
-              c[ImGuiCol_ScrollbarGrab]        = ImVec4(0.88f, 0.75f, 0.48f, 0.40f);
-              c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.95f, 0.81f, 0.48f, 0.80f);
+              c[ImGuiCol_ScrollbarGrab]        = ImVec4(0.90f, 0.76f, 0.46f, 0.45f);
+              c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.96f, 0.82f, 0.48f, 0.85f);
           }
 
-          // وێنەکێشانی لۆگۆی هونەریی MAMAHALA بە ستایلی فاخیر
-          static inline void DrawMamahalaLuxuryEmblem(ImDrawList* dl, ImVec2 center, float radius) {
-              // بازنەی دەرەکی بە گرادیێنتی زێڕین و پلاتینیوم
-              dl->AddCircleFilled(center, radius, IM_COL32(22, 23, 30, 255), 32);
-              dl->AddCircle(center, radius, IM_COL32(242, 204, 118, 220), 32, 1.6f);
-              dl->AddCircle(center, radius - 3.2f, IM_COL32(255, 255, 255, 35), 32, 1.0f);
+          static inline void DrawMamahalaCrest(ImDrawList* dl, ImVec2 c, float r) {
+              dl->AddCircleFilled(c, r, IM_COL32(20, 21, 28, 255), 32);
+              dl->AddCircle(c, r, IM_COL32(245, 206, 115, 235), 32, 1.7f);
+              dl->AddCircle(c, r - 3.2f, IM_COL32(255, 255, 255, 40), 32, 1.0f);
 
-              // پیتی تاجدار M لە ناوەڕاستی لۆگۆکە بە هێڵی ئەندازەیی ورد
-              float r = radius * 0.46f;
-              ImVec2 p1(center.x - r, center.y + r * 0.75f);
-              ImVec2 p2(center.x - r, center.y - r * 0.75f);
-              ImVec2 p3(center.x,     center.y + r * 0.15f);
-              ImVec2 p4(center.x + r, center.y - r * 0.75f);
-              ImVec2 p5(center.x + r, center.y + r * 0.75f);
-
-              ImU32 goldStroke = IM_COL32(248, 212, 124, 255);
-              dl->AddLine(p1, p2, goldStroke, 2.2f);
-              dl->AddLine(p2, p3, goldStroke, 2.2f);
-              dl->AddLine(p3, p4, goldStroke, 2.2f);
-              dl->AddLine(p4, p5, goldStroke, 2.2f);
-              // خاڵی ئەڵماسی سەر پیتی M
-              dl->AddCircleFilled(ImVec2(center.x, center.y - r * 0.85f), 2.0f, IM_COL32(255, 240, 190, 255));
+              float s = r * 0.46f;
+              ImU32 gold = IM_COL32(250, 215, 125, 255);
+              dl->AddLine(ImVec2(c.x - s, c.y + s * 0.75f), ImVec2(c.x - s, c.y - s * 0.75f), gold, 2.2f);
+              dl->AddLine(ImVec2(c.x - s, c.y - s * 0.75f), ImVec2(c.x,     c.y + s * 0.15f), gold, 2.2f);
+              dl->AddLine(ImVec2(c.x,     c.y + s * 0.15f), ImVec2(c.x + s, c.y - s * 0.75f), gold, 2.2f);
+              dl->AddLine(ImVec2(c.x + s, c.y - s * 0.75f), ImVec2(c.x + s, c.y + s * 0.75f), gold, 2.2f);
+              dl->AddCircleFilled(ImVec2(c.x, c.y - s * 0.86f), 2.1f, IM_COL32(255, 244, 200, 255));
           }
 
-          // ویجێتی Bento Card Switch لەبری چێکبۆکسە کۆنەکان
-          static inline bool BentoPillToggle(const char* label, bool* v) {
+          static inline bool MamahalaModernSwitch(const char* label, bool* v) {
               ImGuiWindow* window = ImGui::GetCurrentWindow();
               if (window->SkipItems) return false;
 
@@ -423,211 +488,157 @@ jobs:
 
               ImDrawList* dl = window->DrawList;
               ImU32 bgCol = *v
-                  ? (hovered ? IM_COL32(46, 41, 30, 235) : IM_COL32(36, 33, 25, 220))
-                  : (hovered ? IM_COL32(26, 28, 36, 225) : IM_COL32(20, 21, 28, 200));
-              ImU32 brdCol = *v ? IM_COL32(242, 204, 118, 175) : IM_COL32(255, 255, 255, 22);
+                  ? (hovered ? IM_COL32(48, 42, 30, 240) : IM_COL32(38, 34, 25, 225))
+                  : (hovered ? IM_COL32(26, 28, 37, 225) : IM_COL32(19, 21, 28, 205));
+              ImU32 brdCol = *v ? IM_COL32(245, 206, 115, 185) : IM_COL32(255, 255, 255, 24);
 
               dl->AddRectFilled(bb.Min, bb.Max, bgCol, 12.0f);
               dl->AddRect(bb.Min, bb.Max, brdCol, 12.0f, 0, 1.0f);
 
-              // دەق
-              ImU32 txtCol = *v ? IM_COL32(255, 248, 230, 255) : IM_COL32(195, 200, 212, 235);
+              ImU32 txtCol = *v ? IM_COL32(255, 248, 232, 255) : IM_COL32(196, 202, 214, 240);
               dl->AddText(ImVec2(pos.x + 14.0f, pos.y + (card_h - label_size.y) * 0.5f), txtCol, label);
 
-              // iOS Style Toggle Pill
               float pw = 40.0f;
               float ph = 21.0f;
               float px = bb.Max.x - pw - 12.0f;
               float py = pos.y + (card_h - ph) * 0.5f;
 
-              ImU32 pillTrack = *v ? IM_COL32(236, 194, 102, 255) : IM_COL32(42, 45, 56, 255);
+              ImU32 pillTrack = *v ? IM_COL32(238, 196, 102, 255) : IM_COL32(42, 46, 58, 255);
               dl->AddRectFilled(ImVec2(px, py), ImVec2(px + pw, py + ph), pillTrack, ph * 0.5f);
 
               float kr = 7.8f;
               float kx = *v ? (px + pw - kr - 3.0f) : (px + kr + 3.0f);
               float ky = py + ph * 0.5f;
-              dl->AddCircleFilled(ImVec2(kx, ky), kr, *v ? IM_COL32(20, 18, 14, 255) : IM_COL32(210, 215, 225, 255));
+              dl->AddCircleFilled(ImVec2(kx, ky), kr, *v ? IM_COL32(18, 16, 12, 255) : IM_COL32(215, 220, 230, 255));
 
               return pressed;
           }
           // ============================================================================
           """
 
-              inc_matches = list(re.finditer(r"^\s*#(?:include|import)\s+[<\"].*?[>\"]\s*$", mn, flags=re.M))
-              if inc_matches:
-                  last_inc_end = inc_matches[-1].end()
-                  mn = mn[:last_inc_end] + "\n" + bento_ui_engine + "\n" + mn[last_inc_end:]
-              else:
-                  mn = bento_ui_engine + "\n" + mn
+          new_window_block = f"""
+          ApplyMamahalaGlassTheme();
+          ImGui::SetNextWindowSize(ImVec2(615.0f, 395.0f), ImGuiCond_FirstUseEver);
+          ImGui::SetNextWindowPos(ImVec2(80.0f, 48.0f), ImGuiCond_FirstUseEver);
 
-              # دروستکردنی کۆدی switch بۆ هەموو تابە دۆزراوەکان
-              if tab_cases:
-                  case_blocks_cpp = []
-                  for c_num, c_code in tab_cases:
-                      cleaned = clean_tab_code(c_code)
-                      case_blocks_cpp.append(f"""
-                          case {c_num}: {{
-                              {cleaned}
-                              break;
-                          }}""")
-                  default_cleaned = clean_tab_code(tab_cases[0][1])
-                  cases_joined = "\n".join(case_blocks_cpp) + f"""
-                          default: {{
-                              {default_cleaned}
-                              break;
-                          }}"""
+          if (ImGui::Begin("##MAMAHALA_GLASS_HUD", {open_arg_str}, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize)) {{
+              ImDrawList* dl = ImGui::GetWindowDrawList();
+              ImVec2 wp = ImGui::GetWindowPos();
+              ImVec2 ws = ImGui::GetWindowSize();
 
-                  tab_labels_map = {
-                      0: "CORE",
-                      1: "HOME",
-                      2: "ESP",
-                      3: "LOOT",
-                      4: "AIMBOT",
-                      5: "SKINS",
-                      6: "MEMORY",
-                      7: "MOVE",
-                      8: "CONFIG"
-                  }
-                  nav_items_cpp = []
-                  for idx, (c_num, _) in enumerate(tab_cases):
-                      lbl = tab_labels_map.get(c_num, f"TAB {c_num}")
-                      nav_items_cpp.append(f'{{ {c_num}, "{lbl}" }}')
-                  nav_array_str = ", ".join(nav_items_cpp)
-                  nav_count = len(tab_cases)
+              // 1. HEADER BAR + CUSTOM MAMAHALA CREST
+              dl->AddRectFilledMultiColor(
+                  wp,
+                  ImVec2(wp.x + ws.x, wp.y + 56.0f),
+                  IM_COL32(18, 19, 26, 252),
+                  IM_COL32(30, 26, 20, 252),
+                  IM_COL32(14, 15, 21, 245),
+                  IM_COL32(14, 15, 21, 245)
+              );
+              dl->AddLine(ImVec2(wp.x + 16.0f, wp.y + 56.0f), ImVec2(wp.x + ws.x - 16.0f, wp.y + 56.0f), IM_COL32(245, 206, 115, 80), 1.0f);
 
-                  new_bento_menu = f"""
-              ApplyMamahalaBentoStyle();
-              ImGui::SetNextWindowSize(ImVec2(610.0f, 395.0f), ImGuiCond_FirstUseEver);
-              ImGui::SetNextWindowPos(ImVec2(85.0f, 50.0f), ImGuiCond_FirstUseEver);
+              DrawMamahalaCrest(dl, ImVec2(wp.x + 30.0f, wp.y + 28.0f), 15.5f);
 
-              if (ImGui::Begin("##MAMAHALA_BENTO_2026", &{open_var}, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize)) {{
-                  ImDrawList* dl = ImGui::GetWindowDrawList();
-                  ImVec2 wp = ImGui::GetWindowPos();
-                  ImVec2 ws = ImGui::GetWindowSize();
+              ImFont* fnt = ImGui::GetFont();
+              dl->AddText(fnt, 19.0f, ImVec2(wp.x + 54.0f, wp.y + 13.0f), IM_COL32(252, 232, 178, 255), "M A M A H A L A");
+              dl->AddText(fnt, 12.0f, ImVec2(wp.x + 55.0f, wp.y + 34.0f), IM_COL32(168, 175, 190, 225), "SIGNATURE EDITION  •  PUBGM 4.7");
 
-                  // === 1. LUXURY GLASS TOP BAR + CUSTOM MAMAHALA EMBLEM ===
-                  dl->AddRectFilledMultiColor(
-                      wp,
-                      ImVec2(wp.x + ws.x, wp.y + 56.0f),
-                      IM_COL32(18, 19, 25, 252),
-                      IM_COL32(28, 25, 20, 252),
-                      IM_COL32(14, 15, 20, 245),
-                      IM_COL32(14, 15, 20, 245)
-                  );
-                  dl->AddLine(ImVec2(wp.x + 16.0f, wp.y + 56.0f), ImVec2(wp.x + ws.x - 16.0f, wp.y + 56.0f), IM_COL32(242, 204, 118, 75), 1.0f);
-
-                  // لۆگۆی کاستۆمی MAMAHALA
-                  DrawMamahalaLuxuryEmblem(dl, ImVec2(wp.x + 30.0f, wp.y + 28.0f), 15.5f);
-
-                  // نووسینی دیزاینکراوی MAMAHALA بە سایزی گەورە و بریسکەدار
-                  ImFont* fnt = ImGui::GetFont();
-                  dl->AddText(fnt, 19.0f, ImVec2(wp.x + 54.0f, wp.y + 13.0f), IM_COL32(252, 232, 178, 255), "M A M A H A L A");
-                  dl->AddText(fnt, 12.0f, ImVec2(wp.x + 55.0f, wp.y + 34.0f), IM_COL32(165, 172, 188, 220), "SIGNATURE EDITION  •  4.7.0");
-
-                  // دوگمەی داخستنی مۆدێرن
-                  ImGui::SetCursorPos(ImVec2(ws.x - 42.0f, 14.0f));
-                  ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.16f, 0.16f, 0.21f, 0.90f));
-                  ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.82f, 0.24f, 0.28f, 0.95f));
-                  if (ImGui::Button("✕", ImVec2(28.0f, 28.0f))) {{
-                      {open_var} = false;
-                  }}
-                  ImGui::PopStyleColor(2);
-
-                  // === 2. DYNAMIC ISLAND HORIZONTAL NAVIGATION PILL ===
-                  ImGui::SetCursorPos(ImVec2(14.0f, 65.0f));
-                  ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.062f, 0.065f, 0.080f, 0.96f));
-                  ImGui::BeginChild("##DynamicNavPill", ImVec2(ws.x - 28.0f, 42.0f), true, ImGuiWindowFlags_NoScrollbar);
-                  {{
-                      struct NavItem {{ int id; const char* name; }};
-                      NavItem items[{nav_count}] = {{ {nav_array_str} }};
-
-                      float totalW = ImGui::GetContentRegionAvail().x;
-                      float spacing = 6.0f;
-                      float btnW = (totalW - spacing * ({nav_count} - 1)) / (float){nav_count};
-                      if (btnW < 56.0f) btnW = 56.0f;
-
-                      ImGui::SetCursorPosY(5.0f);
-                      for (int i = 0; i < {nav_count}; i++) {{
-                          if (i > 0) ImGui::SameLine(0.0f, spacing);
-                          bool isSel = ({tab_var} == items[i].id);
-
-                          ImVec2 p = ImGui::GetCursorScreenPos();
-                          if (ImGui::InvisibleButton(items[i].name, ImVec2(btnW, 30.0f))) {{
-                              {tab_var} = items[i].id;
-                          }}
-                          bool hov = ImGui::IsItemHovered();
-
-                          ImDrawList* ndl = ImGui::GetWindowDrawList();
-                          if (isSel) {{
-                              ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + 30.0f), IM_COL32(236, 194, 102, 255), 10.0f);
-                          }} else if (hov) {{
-                              ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + 30.0f), IM_COL32(38, 40, 52, 200), 10.0f);
-                          }}
-
-                          ImVec2 ts = ImGui::CalcTextSize(items[i].name);
-                          ImU32 tc = isSel ? IM_COL32(18, 16, 12, 255) : IM_COL32(195, 200, 212, 235);
-                          ndl->AddText(ImVec2(p.x + (btnW - ts.x) * 0.5f, p.y + (30.0f - ts.y) * 0.5f), tc, items[i].name);
-                      }}
-                  }}
-                  ImGui::EndChild();
-                  ImGui::PopStyleColor();
-
-                  // === 3. BENTO CONTENT WORKSPACE ===
-                  ImGui::SetCursorPos(ImVec2(14.0f, 115.0f));
-                  ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.058f, 0.060f, 0.075f, 0.90f));
-                  ImGui::BeginChild("##BentoWorkspace", ImVec2(ws.x - 28.0f, ws.y - 129.0f), true);
-                  {{
-                      ImGui::Spacing();
-                      ImGui::Indent(10.0f);
-                      ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x - 14.0f);
-
-                      switch ({tab_var}) {{
-                          {cases_joined}
-                      }}
-
-                      ImGui::PopItemWidth();
-                      ImGui::Unindent(10.0f);
-                      ImGui::Spacing();
-                  }}
-                  ImGui::EndChild();
-                  ImGui::PopStyleColor();
+              ImGui::SetCursorPos(ImVec2(ws.x - 42.0f, 14.0f));
+              ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.16f, 0.16f, 0.21f, 0.90f));
+              ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.84f, 0.24f, 0.28f, 0.95f));
+              if (ImGui::Button("X", ImVec2(28.0f, 28.0f))) {{
+                  {close_btn_code}
               }}
-              ImGui::End();
-              """
+              ImGui::PopStyleColor(2);
 
-                  # جێگرتنەوەی پەنجەرەی سەرەکی مینیو لە Menu.mm
-                  # گەڕان بەدوای ImGui::Begin سەرەکی کە open_var بەکاردەهێنێت
-                  m_win = re.search(rf"if\s*\(\s*ImGui::Begin\s*\([^,]+,\s*&\s*{re.escape(open_var)}[^)]*\)\s*\)\s*\{{", mn)
-                  if m_win:
-                      # دۆزینەوەی ئەگەر لەناو if (open_var) { ... } بێت
-                      prefix_check = mn[max(0, m_win.start() - 80):m_win.start()]
-                      m_outer_if = re.search(rf"if\s*\(\s*{re.escape(open_var)}\s*\)\s*\{{", prefix_check)
-                      if m_outer_if:
-                          outer_start = max(0, m_win.start() - 80) + m_outer_if.start()
-                          _, outer_end = extract_cpp_block(mn, outer_start)
-                          if outer_end != -1:
-                              mn = mn[:outer_start] + f"if ({open_var}) {{\n" + new_bento_menu + "\n}" + mn[outer_end:]
-                              print("Replaced outer if(open_var) menu window with Bento 2026 UI!")
-                      else:
-                          _, win_end = extract_cpp_block(mn, m_win.end() - 1)
-                          # لابردنی ImGui::End(); دوای بلوکەکە
-                          after_win = mn[win_end:win_end + 40]
-                          m_end = re.search(r"ImGui::End\s*\(\s*\)\s*;", after_win)
-                          final_end = win_end + (m_end.end() if m_end else 0)
-                          mn = mn[:m_win.start()] + new_bento_menu + mn[final_end:]
-                          print("Replaced ImGui::Begin menu window with Bento 2026 UI!")
+              // 2. TOP DYNAMIC CAPSULE NAVIGATION BAR (REPLACES OLD LEFT SIDEBAR)
+              ImGui::SetCursorPos(ImVec2(14.0f, 65.0f));
+              ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.062f, 0.065f, 0.080f, 0.96f));
+              ImGui::BeginChild("##TopCapsuleNav", ImVec2(ws.x - 28.0f, 42.0f), true, ImGuiWindowFlags_NoScrollbar);
+              {{
+                  struct NavCap {{ int id; const char* name; }};
+                  NavCap items[{nav_len}] = {{ {nav_list_str} }};
 
-              # گۆڕینی دوگمەی گێڕە کۆنەکەی سەر شاشە بۆ دوگمەی بازنەیی لۆگۆی MAMAHALA
-              mn = mn.replace('ImGui::Button("⚙"', 'ImGui::Button("M"')
-              mn = mn.replace('ImGui::Button("MENU"', 'ImGui::Button("M"')
+                  float totalW = ImGui::GetContentRegionAvail().x;
+                  float spacing = 6.0f;
+                  float btnW = (totalW - spacing * ({nav_len} - 1)) / (float){nav_len};
+                  if (btnW < 54.0f) btnW = 54.0f;
 
-              with open(menu_mm, "w", encoding="utf-8") as f:
-                  f.write(mn)
+                  ImGui::SetCursorPosY(5.0f);
+                  for (int i = 0; i < {nav_len}; i++) {{
+                      if (i > 0) ImGui::SameLine(0.0f, spacing);
+                      bool isSel = ({tab_var} == items[i].id);
 
-          # 6. پاککردنەوەی هەموو ناوە کۆنەکان لە تەواوی فایلەکانی سۆرس
+                      ImVec2 p = ImGui::GetCursorScreenPos();
+                      if (ImGui::InvisibleButton(items[i].name, ImVec2(btnW, 30.0f))) {{
+                          {tab_var} = items[i].id;
+                      }}
+                      bool hov = ImGui::IsItemHovered();
+
+                      ImDrawList* ndl = ImGui::GetWindowDrawList();
+                      if (isSel) {{
+                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + 30.0f), IM_COL32(238, 196, 102, 255), 10.0f);
+                      }} else if (hov) {{
+                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + 30.0f), IM_COL32(38, 40, 52, 200), 10.0f);
+                      }}
+
+                      ImVec2 ts = ImGui::CalcTextSize(items[i].name);
+                      ImU32 tc = isSel ? IM_COL32(18, 16, 12, 255) : IM_COL32(196, 202, 214, 240);
+                      ndl->AddText(ImVec2(p.x + (btnW - ts.x) * 0.5f, p.y + (30.0f - ts.y) * 0.5f), tc, items[i].name);
+                  }}
+              }}
+              ImGui::EndChild();
+              ImGui::PopStyleColor();
+
+              // 3. BENTO CONTENT WORKSPACE
+              ImGui::SetCursorPos(ImVec2(14.0f, 115.0f));
+              ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.058f, 0.060f, 0.075f, 0.90f));
+              ImGui::BeginChild("##BentoDeck", ImVec2(ws.x - 28.0f, ws.y - 129.0f), true);
+              {{
+                  ImGui::Spacing();
+                  ImGui::Indent(10.0f);
+                  ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x - 14.0f);
+
+                  switch ({tab_var}) {{
+                      {all_cases_str}
+                  }}
+
+                  ImGui::PopItemWidth();
+                  ImGui::Unindent(10.0f);
+                  ImGui::Spacing();
+              }}
+              ImGui::EndChild();
+              ImGui::PopStyleColor();
+          }}
+          ImGui::End();
+          """
+
+          # جێگرتنەوەی پەنجەرە کۆنەکە بە پەنجەرە نوێیەکە
+          mn = mn[:win_replace_start] + new_window_block + mn[win_replace_end:]
+
+          # زیادکردنی کۆدی ستایل و ویجێتەکان لە سەرەتای فایلەکەدا
+          inc_matches = list(re.finditer(r"^\s*#(?:include|import)\s+[<\"].*?[>\"]\s*$", mn, flags=re.M))
+          if inc_matches:
+              last_inc_end = inc_matches[-1].end()
+              mn = mn[:last_inc_end] + "\n" + custom_ui_header + "\n" + mn[last_inc_end:]
+          else:
+              mn = custom_ui_header + "\n" + mn
+
+          with open(target_menu_file, "w", encoding="utf-8") as f:
+              f.write(mn)
+
+          # پشکنینی دڵنیابوونەوە لەوەی کە دیزاینە نوێیەکە بە تەواوی جێگیر بووە
+          with open(target_menu_file, "r", encoding="utf-8") as f:
+              verify_txt = f.read()
+          if "MAMAHALA_GLASS_HUD" not in verify_txt:
+              print("ERROR: Verification failed, MAMAHALA_GLASS_HUD not written!")
+              sys.exit(1)
+          print("SUCCESS: MAMAHALA 2026 Bento Glass UI verified and applied!")
+
+          # 6. پاککردنەوەی هەموو پاشماوەی ناوە کۆنەکان لە تەواوی سۆرسەکە
           general_replacements = [
               ('MASAHALA', 'MAMAHALA'),
-              ('Welcome To CHEAT', 'MAMAHALA SIGNATURE 4.7'),
+              ('Welcome To CHEAT', 'MAMAHALA ENGINE 4.7'),
               ('PUBG MOBILE SECURITY BYPASS SYSTEM v1.1.0', 'MAMAHALA KERNEL SHIELD 4.7'),
               ('dolphins.ini', 'mamahala.ini'),
               ('DOLPHIN', 'MAMAHALA'),
@@ -635,12 +646,6 @@ jobs:
               ('@mci_h', 'MAMAHALA'),
               ('NEXT IOS', 'MAMAHALA'),
               ('NEXT PUBGM', 'MAMAHALA'),
-              ('0x10AB86B98', '0x10AAD3898'),
-              ('0x10ab65e18', '0x10AF7CE68'),
-              ('0x10A692D18', '0x10AAAC2E8'),
-              ('0x105301C24', '0x10522AC98'),
-              ('0x1052DB4F4', '0x10553879C'),
-              ('0x104FD0B5C', '0x105231F04'),
           ]
 
           for root, _, files in os.walk(src_dir):
@@ -673,8 +678,8 @@ jobs:
           cp -f "$SRC_DIR/MAMAHALA.plist" release_output/
           ls -la release_output/
 
-      - name: Upload MAMAHALA 4.7 Bento Edition
+      - name: Upload MAMAHALA 4.7 Signature Build
         uses: actions/upload-artifact@v4
         with:
-          name: MAMAHALA-4.7-Bento-iOS
+          name: MAMAHALA-4.7-Signature-iOS
           path: release_output/
