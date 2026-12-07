@@ -42,7 +42,7 @@ jobs:
           cp -f "$SDK_HPP" "$SRC_DIR/SDK.hpp"
           find "$SDK_ROOT" -type f -name "MUELLER-IOS_*" -exec cp -f {} "$SRC_DIR/SDK/" \;
 
-      - name: Patch 4.7 Offsets, Remove Watermark & Rebuild Entire Menu UI
+      - name: Patch 4.7 Offsets, Remove Watermark & Rebuild Fullscreen Responsive UI
         run: |
           python3 - << 'EOF'
           import os, re, sys
@@ -92,7 +92,7 @@ jobs:
                   i += 1
               return "", -1, -1
 
-          # 1. تحديث Makefile
+          # 1. چاککردنی Makefile
           makefile_path = os.path.join(src_dir, "Makefile")
           with open(makefile_path, "r", encoding="utf-8", errors="ignore") as f:
               mk = f.read()
@@ -106,7 +106,7 @@ jobs:
           with open(makefile_path, "w", encoding="utf-8") as f:
               f.write(mk)
 
-          # 2. إنشاء MAMAHALA.plist
+          # 2. دروستکردنی MAMAHALA.plist
           old_plist = os.path.join(src_dir, "M7MD.plist")
           if os.path.exists(old_plist):
               os.remove(old_plist)
@@ -131,7 +131,7 @@ jobs:
           with open(os.path.join(src_dir, "MAMAHALA.plist"), "w", encoding="utf-8") as f:
               f.write(plist_content)
 
-          # 3. التحقق من UVehicleCommonComponent في SDK 4.7
+          # 3. پشکنینی UVehicleCommonComponent لەناو SDK 4.7
           ste_classes = os.path.join(src_dir, "SDK", "MUELLER-IOS_ShadowTrackerExtra_classes.hpp")
           veh_block = ""
           if os.path.exists(ste_classes):
@@ -166,7 +166,7 @@ jobs:
           fuel_expr = resolve_veh_member("Fuel", "100.0f")
           fuelmax_expr = resolve_veh_member("FuelMax", "100.0f")
 
-          # 4. تحديث Engine.mm بأوفستات 4.7.0 وإزالة العلامات المائية
+          # 4. ئەپدەیتکردنی Engine.mm بۆ ئۆفسێتەکانی 4.7.0
           engine_mm = os.path.join(src_dir, "Menux", "Engine.mm")
           if os.path.exists(engine_mm):
               with open(engine_mm, "r", encoding="utf-8", errors="ignore") as f:
@@ -228,7 +228,7 @@ jobs:
               with open(engine_mm, "w", encoding="utf-8") as f:
                   f.write(eng)
 
-          # 5. العثور على ملف القائمة وإعادة بناء واجهته بالكامل
+          # 5. دۆزینەوەی فایلە ڕاستەقینەکەی مینیو
           target_menu_file = None
           for root, _, files in os.walk(src_dir):
               if "/SDK" in root:
@@ -251,23 +251,38 @@ jobs:
           with open(target_menu_file, "r", encoding="utf-8", errors="ignore") as f:
               mn = f.read()
 
+          # دۆزینەوەی ناوی گۆڕاوی تاب و ژمارەی ڕاستەقینەی هەر تابێک لە دوگمە ڕەسەنەکانەوە
           ignored_vars = {"glow_increasing", "IsOpen", "isOpen", "open", "show", "enabled"}
+          btn_label_order = [
+              ('"Main"', "MAIN"),
+              ('"ESP"', "ESP"),
+              ('"Loot"', "LOOT"),
+              ('"Aim"', "AIM"),
+              ('"Skin"', "SKIN"),
+              ('"Memory"', "MEM"),
+              ('"Movement"', "MOVE"),
+              ('"Settings"', "SET"),
+          ]
+
           tab_var = None
-          for btn_lbl in ['"ESP"', '"Loot"', '"Aim"', '"Main"']:
-              m_tvar = re.search(rf'ImGui::Button\s*\(\s*{btn_lbl}[^)]*\)\s*\)\s*\{{?\s*([A-Za-z0-9_]+)\s*=\s*\d+\s*;', mn, flags=re.S)
-              if m_tvar and m_tvar.group(1) not in ignored_vars:
-                  tab_var = m_tvar.group(1)
-                  break
+          discovered_tabs = []  # [(idx, display_name)]
+          for raw_lbl, disp_lbl in btn_label_order:
+              m_btn = re.search(rf'ImGui::Button\s*\(\s*{re.escape(raw_lbl)}[^)]*\)\s*\)\s*\{{?\s*([A-Za-z0-9_]+)\s*=\s*(\d+)\s*;', mn, flags=re.S)
+              if m_btn and m_btn.group(1) not in ignored_vars:
+                  if not tab_var:
+                      tab_var = m_btn.group(1)
+                  t_idx = int(m_btn.group(2))
+                  if not any(x[0] == t_idx for x in discovered_tabs):
+                      discovered_tabs.append((t_idx, disp_lbl))
 
           if not tab_var:
               candidates = [v for v in re.findall(r'\b([A-Za-z0-9_]+)\s*==\s*[1-5]\b', mn) if v not in ignored_vars]
-              if candidates:
-                  tab_var = Counter(candidates).most_common(1)[0][0]
-              else:
-                  tab_var = "tab"
+              tab_var = Counter(candidates).most_common(1)[0][0] if candidates else "tab"
 
+          # دەرهێنانی ناوەڕۆکی راستەقینەی هەر تابێک
           tab_blocks = {}
-          for idx in range(0, 10):
+          search_indices = [x[0] for x in discovered_tabs] if discovered_tabs else list(range(0, 10))
+          for idx in search_indices:
               m_if = re.search(rf"if\s*\(\s*{re.escape(tab_var)}\s*==\s*{idx}\s*\)\s*\{{", mn)
               if m_if:
                   body, _, _ = extract_cpp_block(mn, m_if.end() - 1)
@@ -289,6 +304,18 @@ jobs:
                           if raw_b:
                               tab_blocks[idx] = raw_b
 
+          # ئەگەر هێشتا کەم بوو، بە گشتی لە 0 تا 9 بگەڕێ
+          if len(tab_blocks) < 4:
+              for idx in range(0, 10):
+                  if idx in tab_blocks:
+                      continue
+                  m_if = re.search(rf"if\s*\(\s*{re.escape(tab_var)}\s*==\s*{idx}\s*\)\s*\{{", mn)
+                  if m_if:
+                      body, _, _ = extract_cpp_block(mn, m_if.end() - 1)
+                      if body.strip() and ("Checkbox" in body or "Slider" in body or "Button" in body or "Text" in body):
+                          tab_blocks[idx] = body.strip()
+
+          print("Final extracted valid tabs:", sorted(tab_blocks.keys()))
           if len(tab_blocks) < 4:
               print("ERROR: Failed to extract tab blocks!")
               sys.exit(1)
@@ -304,7 +331,6 @@ jobs:
           m_open = re.search(r",\s*&\s*([A-Za-z0-9_]+)", begin_args)
           open_var = m_open.group(1) if m_open else None
 
-          # فحص السياق قبل ImGui::Begin (بما في ذلك الأسطر السابقة) لاكتشاف أي if ( مفتوح
           pre_window = mn[max(0, main_begin_match.start() - 60):main_begin_match.start()]
           m_leading_if = re.search(r"\bif\s*\(\s*$", pre_window)
           if m_leading_if:
@@ -356,40 +382,48 @@ jobs:
               code_str = code_str.replace('Welcome To MAMAHALA ROYAL', 'MAMAHALA NEURAL ENGINE 4.7')
               code_str = code_str.replace('MAMAHALA SIGNATURE 4.7', 'MAMAHALA NEURAL ENGINE 4.7')
               code_str = code_str.replace('"v4.2"', '"4.7"')
+              # لابردنی هەر BeginChild/EndChild یان SetWindowFontScaleـێکی کۆن لەناو تابەکاندا بۆ ئەوەی ناوەڕۆکەکە نەشاردرێتەوە
+              code_str = re.sub(r'ImGui::BeginChild\s*\([^;]*?\)\s*;', '', code_str)
+              code_str = re.sub(r'ImGui::EndChild\s*\(\s*\)\s*;', '', code_str)
+              code_str = re.sub(r'ImGui::SetWindowFontScale\s*\([^;]*?\)\s*;', '', code_str)
               code_str = re.sub(r"\bImGui::Checkbox\s*\(", "MamahalaModernSwitch(", code_str)
               return code_str
 
-          sorted_keys = sorted(tab_blocks.keys())
+          valid_keys = [x[0] for x in discovered_tabs if x[0] in tab_blocks]
+          if not valid_keys:
+              valid_keys = sorted(tab_blocks.keys())
+
           cases_cpp = []
-          for k in sorted_keys:
+          for k in valid_keys:
               c_body = clean_widget_code(tab_blocks[k])
               cases_cpp.append(f"""
                   case {k}: {{
                       {c_body}
                       break;
                   }}""")
-          default_body = clean_widget_code(tab_blocks[sorted_keys[0]])
+          default_body = clean_widget_code(tab_blocks[valid_keys[0]])
           all_cases_str = "\n".join(cases_cpp) + f"""
                   default: {{
                       {default_body}
                       break;
                   }}"""
 
-          nav_names_map = ["CORE", "ESP", "LOOT", "AIM", "SKIN", "MEM", "MOVE", "SET"]
+          lbl_lookup = {x[0]: x[1] for x in discovered_tabs}
+          fallback_names = ["MAIN", "ESP", "LOOT", "AIM", "SKIN", "MEM", "MOVE", "SET"]
           nav_entries = []
-          for idx, k in enumerate(sorted_keys):
-              lbl = nav_names_map[idx] if idx < len(nav_names_map) else f"T{k}"
+          for idx, k in enumerate(valid_keys):
+              lbl = lbl_lookup.get(k, fallback_names[idx] if idx < len(fallback_names) else f"TAB {k}")
               nav_entries.append(f'{{ {k}, "{lbl}" }}')
           nav_list_str = ", ".join(nav_entries)
-          nav_len = len(sorted_keys)
-          first_tab_val = sorted_keys[0]
+          nav_len = len(valid_keys)
+          first_tab_val = valid_keys[0]
 
           open_arg_str = f"&{open_var}" if open_var else "nullptr"
           close_btn_code = f"{open_var} = false;" if open_var else ""
 
           custom_ui_header = f"""
           // ============================================================================
-          // MAMAHALA 2026 LIQUID GLASS & BENTO CAPSULE UI
+          // MAMAHALA 2026 FULLSCREEN RESPONSIVE LIQUID GLASS UI
           // ============================================================================
           #include <cmath>
 
@@ -400,71 +434,71 @@ jobs:
           static inline void ApplyMamahalaGlassTheme() {{
               ImGuiStyle& s = ImGui::GetStyle();
               s.WindowPadding      = ImVec2(0.0f, 0.0f);
-              s.FramePadding       = ImVec2(12.0f, 8.0f);
-              s.CellPadding        = ImVec2(10.0f, 8.0f);
-              s.ItemSpacing        = ImVec2(10.0f, 10.0f);
-              s.ItemInnerSpacing   = ImVec2(8.0f, 6.0f);
-              s.TouchExtraPadding  = ImVec2(2.0f, 2.0f);
-              s.IndentSpacing      = 12.0f;
-              s.ScrollbarSize      = 4.0f;
-              s.GrabMinSize        = 16.0f;
+              s.FramePadding       = ImVec2(16.0f, 12.0f);
+              s.CellPadding        = ImVec2(12.0f, 10.0f);
+              s.ItemSpacing        = ImVec2(12.0f, 12.0f);
+              s.ItemInnerSpacing   = ImVec2(10.0f, 8.0f);
+              s.TouchExtraPadding  = ImVec2(4.0f, 4.0f);
+              s.IndentSpacing      = 14.0f;
+              s.ScrollbarSize      = 8.0f;
+              s.GrabMinSize        = 22.0f;
 
-              s.WindowBorderSize   = 1.3f;
-              s.ChildBorderSize    = 1.0f;
-              s.PopupBorderSize    = 1.0f;
-              s.FrameBorderSize    = 1.0f;
+              s.WindowBorderSize   = 1.6f;
+              s.ChildBorderSize    = 1.1f;
+              s.PopupBorderSize    = 1.1f;
+              s.FrameBorderSize    = 1.1f;
 
-              s.WindowRounding     = 24.0f;
-              s.ChildRounding      = 16.0f;
-              s.FrameRounding      = 11.0f;
-              s.PopupRounding      = 14.0f;
-              s.ScrollbarRounding  = 8.0f;
-              s.GrabRounding       = 11.0f;
+              s.WindowRounding     = 26.0f;
+              s.ChildRounding      = 18.0f;
+              s.FrameRounding      = 13.0f;
+              s.PopupRounding      = 16.0f;
+              s.ScrollbarRounding  = 10.0f;
+              s.GrabRounding       = 13.0f;
 
               ImVec4* c = s.Colors;
-              c[ImGuiCol_WindowBg]             = ImVec4(0.042f, 0.044f, 0.056f, 0.95f);
-              c[ImGuiCol_ChildBg]              = ImVec4(0.068f, 0.072f, 0.090f, 0.90f);
+              c[ImGuiCol_WindowBg]             = ImVec4(0.042f, 0.044f, 0.056f, 0.96f);
+              c[ImGuiCol_ChildBg]              = ImVec4(0.068f, 0.072f, 0.090f, 0.92f);
               c[ImGuiCol_PopupBg]              = ImVec4(0.052f, 0.055f, 0.070f, 0.98f);
-              c[ImGuiCol_Border]               = ImVec4(0.92f, 0.78f, 0.48f, 0.34f);
+              c[ImGuiCol_Border]               = ImVec4(0.94f, 0.80f, 0.48f, 0.42f);
               c[ImGuiCol_BorderShadow]         = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
 
-              c[ImGuiCol_Text]                 = ImVec4(0.97f, 0.97f, 0.99f, 1.00f);
-              c[ImGuiCol_TextDisabled]         = ImVec4(0.50f, 0.53f, 0.60f, 1.00f);
+              c[ImGuiCol_Text]                 = ImVec4(0.98f, 0.98f, 1.00f, 1.00f);
+              c[ImGuiCol_TextDisabled]         = ImVec4(0.55f, 0.58f, 0.65f, 1.00f);
 
-              c[ImGuiCol_FrameBg]              = ImVec4(0.10f, 0.105f, 0.13f, 0.95f);
-              c[ImGuiCol_FrameBgHovered]       = ImVec4(0.14f, 0.15f, 0.19f, 1.00f);
-              c[ImGuiCol_FrameBgActive]        = ImVec4(0.24f, 0.20f, 0.12f, 1.00f);
+              c[ImGuiCol_FrameBg]              = ImVec4(0.11f, 0.115f, 0.145f, 0.96f);
+              c[ImGuiCol_FrameBgHovered]       = ImVec4(0.16f, 0.17f, 0.21f, 1.00f);
+              c[ImGuiCol_FrameBgActive]        = ImVec4(0.26f, 0.22f, 0.13f, 1.00f);
 
               c[ImGuiCol_CheckMark]            = ImVec4(0.96f, 0.82f, 0.46f, 1.00f);
               c[ImGuiCol_SliderGrab]           = ImVec4(0.96f, 0.80f, 0.42f, 1.00f);
               c[ImGuiCol_SliderGrabActive]     = ImVec4(1.00f, 0.88f, 0.56f, 1.00f);
 
-              c[ImGuiCol_Button]               = ImVec4(0.13f, 0.14f, 0.175f, 0.95f);
-              c[ImGuiCol_ButtonHovered]        = ImVec4(0.86f, 0.70f, 0.34f, 0.88f);
-              c[ImGuiCol_ButtonActive]         = ImVec4(0.96f, 0.81f, 0.44f, 1.00f);
+              c[ImGuiCol_Button]               = ImVec4(0.14f, 0.15f, 0.19f, 0.96f);
+              c[ImGuiCol_ButtonHovered]        = ImVec4(0.88f, 0.72f, 0.36f, 0.90f);
+              c[ImGuiCol_ButtonActive]         = ImVec4(0.98f, 0.82f, 0.44f, 1.00f);
 
-              c[ImGuiCol_Header]               = ImVec4(0.86f, 0.70f, 0.34f, 0.24f);
-              c[ImGuiCol_HeaderHovered]        = ImVec4(0.86f, 0.70f, 0.34f, 0.40f);
-              c[ImGuiCol_HeaderActive]         = ImVec4(0.96f, 0.81f, 0.44f, 0.58f);
+              c[ImGuiCol_Header]               = ImVec4(0.86f, 0.70f, 0.34f, 0.26f);
+              c[ImGuiCol_HeaderHovered]        = ImVec4(0.86f, 0.70f, 0.34f, 0.42f);
+              c[ImGuiCol_HeaderActive]         = ImVec4(0.96f, 0.81f, 0.44f, 0.60f);
 
-              c[ImGuiCol_Separator]            = ImVec4(1.00f, 1.00f, 1.00f, 0.08f);
+              c[ImGuiCol_Separator]            = ImVec4(1.00f, 1.00f, 1.00f, 0.10f);
               c[ImGuiCol_ScrollbarBg]          = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
-              c[ImGuiCol_ScrollbarGrab]        = ImVec4(0.90f, 0.76f, 0.46f, 0.45f);
-              c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.96f, 0.82f, 0.48f, 0.85f);
+              c[ImGuiCol_ScrollbarGrab]        = ImVec4(0.92f, 0.78f, 0.46f, 0.55f);
+              c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.98f, 0.84f, 0.48f, 0.90f);
           }}
 
           static inline void DrawMamahalaCrest(ImDrawList* dl, ImVec2 c, float r) {{
-              dl->AddCircleFilled(c, r, IM_COL32(20, 21, 28, 255), 32);
-              dl->AddCircle(c, r, IM_COL32(245, 206, 115, 235), 32, 1.7f);
-              dl->AddCircle(c, r - 3.2f, IM_COL32(255, 255, 255, 40), 32, 1.0f);
+              dl->AddCircleFilled(c, r, IM_COL32(20, 21, 28, 255), 36);
+              dl->AddCircle(c, r, IM_COL32(245, 206, 115, 240), 36, 2.2f);
+              dl->AddCircle(c, r - 4.0f, IM_COL32(255, 255, 255, 45), 36, 1.2f);
 
               float s = r * 0.46f;
               ImU32 gold = IM_COL32(250, 215, 125, 255);
-              dl->AddLine(ImVec2(c.x - s, c.y + s * 0.75f), ImVec2(c.x - s, c.y - s * 0.75f), gold, 2.2f);
-              dl->AddLine(ImVec2(c.x - s, c.y - s * 0.75f), ImVec2(c.x,     c.y + s * 0.15f), gold, 2.2f);
-              dl->AddLine(ImVec2(c.x,     c.y + s * 0.15f), ImVec2(c.x + s, c.y - s * 0.75f), gold, 2.2f);
-              dl->AddLine(ImVec2(c.x + s, c.y - s * 0.75f), ImVec2(c.x + s, c.y + s * 0.75f), gold, 2.2f);
-              dl->AddCircleFilled(ImVec2(c.x, c.y - s * 0.86f), 2.1f, IM_COL32(255, 244, 200, 255));
+              dl->AddLine(ImVec2(c.x - s, c.y + s * 0.75f), ImVec2(c.x - s, c.y - s * 0.75f), gold, 2.8f);
+              dl->AddLine(ImVec2(c.x - s, c.y - s * 0.75f), ImVec2(c.x,     c.y + s * 0.15f), gold, 2.8f);
+              dl->AddLine(ImVec2(c.x,     c.y + s * 0.15f), ImVec2(c.x + s, c.y - s * 0.75f), gold, 2.8f);
+              dl->AddLine(ImVec2(c.x + s, c.y - s * 0.75f), ImVec2(c.x + s, c.y + s * 0.75f), gold, 2.8f);
+              dl->AddCircleFilled(ImVec2(c.x, c.y - s * 0.86f), 2.8f, IM_COL32(255, 244, 200, 255));
           }}
 
           static inline bool MamahalaModernSwitch(const char* label, bool* v) {{
@@ -476,9 +510,9 @@ jobs:
               const ImGuiID id = window->GetID(label);
               const ImVec2 label_size = ImGui::CalcTextSize(label, NULL, true);
 
-              float card_h = 38.0f;
+              float card_h = 52.0f;
               float avail_w = ImGui::GetContentRegionAvail().x;
-              if (avail_w < 130.0f) avail_w = 130.0f;
+              if (avail_w < 180.0f) avail_w = 180.0f;
 
               ImVec2 pos = window->DC.CursorPos;
               ImRect bb(pos, ImVec2(pos.x + avail_w, pos.y + card_h));
@@ -494,28 +528,28 @@ jobs:
 
               ImDrawList* dl = window->DrawList;
               ImU32 bgCol = *v
-                  ? (hovered ? IM_COL32(48, 42, 30, 240) : IM_COL32(38, 34, 25, 225))
-                  : (hovered ? IM_COL32(26, 28, 37, 225) : IM_COL32(19, 21, 28, 205));
-              ImU32 brdCol = *v ? IM_COL32(245, 206, 115, 185) : IM_COL32(255, 255, 255, 24);
+                  ? (hovered ? IM_COL32(52, 45, 32, 245) : IM_COL32(42, 37, 27, 232))
+                  : (hovered ? IM_COL32(28, 30, 40, 232) : IM_COL32(20, 22, 30, 215));
+              ImU32 brdCol = *v ? IM_COL32(245, 206, 115, 200) : IM_COL32(255, 255, 255, 30);
 
-              dl->AddRectFilled(bb.Min, bb.Max, bgCol, 12.0f);
-              dl->AddRect(bb.Min, bb.Max, brdCol, 12.0f, 0, 1.0f);
+              dl->AddRectFilled(bb.Min, bb.Max, bgCol, 14.0f);
+              dl->AddRect(bb.Min, bb.Max, brdCol, 14.0f, 0, 1.2f);
 
-              ImU32 txtCol = *v ? IM_COL32(255, 248, 232, 255) : IM_COL32(196, 202, 214, 240);
-              dl->AddText(ImVec2(pos.x + 14.0f, pos.y + (card_h - label_size.y) * 0.5f), txtCol, label);
+              ImU32 txtCol = *v ? IM_COL32(255, 248, 232, 255) : IM_COL32(215, 220, 232, 245);
+              dl->AddText(ImVec2(pos.x + 18.0f, pos.y + (card_h - label_size.y) * 0.5f), txtCol, label);
 
-              float pw = 40.0f;
-              float ph = 21.0f;
-              float px = bb.Max.x - pw - 12.0f;
+              float pw = 54.0f;
+              float ph = 28.0f;
+              float px = bb.Max.x - pw - 16.0f;
               float py = pos.y + (card_h - ph) * 0.5f;
 
-              ImU32 pillTrack = *v ? IM_COL32(238, 196, 102, 255) : IM_COL32(42, 46, 58, 255);
+              ImU32 pillTrack = *v ? IM_COL32(238, 196, 102, 255) : IM_COL32(46, 50, 64, 255);
               dl->AddRectFilled(ImVec2(px, py), ImVec2(px + pw, py + ph), pillTrack, ph * 0.5f);
 
-              float kr = 7.8f;
-              float kx = *v ? (px + pw - kr - 3.0f) : (px + kr + 3.0f);
+              float kr = 10.5f;
+              float kx = *v ? (px + pw - kr - 4.0f) : (px + kr + 4.0f);
               float ky = py + ph * 0.5f;
-              dl->AddCircleFilled(ImVec2(kx, ky), kr, *v ? IM_COL32(18, 16, 12, 255) : IM_COL32(215, 220, 230, 255));
+              dl->AddCircleFilled(ImVec2(kx, ky), kr, *v ? IM_COL32(18, 16, 12, 255) : IM_COL32(225, 230, 240, 255));
 
               return pressed;
           }}
@@ -525,93 +559,111 @@ jobs:
           new_window_block = f"""
           {preserved_decls_code}
           ApplyMamahalaGlassTheme();
-          ImGui::SetNextWindowSize(ImVec2(615.0f, 395.0f), ImGuiCond_FirstUseEver);
-          ImGui::SetNextWindowPos(ImVec2(80.0f, 48.0f), ImGuiCond_FirstUseEver);
 
-          if (ImGui::Begin("##MAMAHALA_GLASS_HUD", {open_arg_str}, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize)) {{
+          ImVec2 disp = ImGui::GetIO().DisplaySize;
+          if (disp.x < 300.0f) disp = ImVec2(1280.0f, 720.0f);
+          float winW = disp.x * 0.84f;
+          float winH = disp.y * 0.86f;
+          if (winW > 1180.0f) winW = 1180.0f;
+          if (winH > 760.0f)  winH = 760.0f;
+          float winX = (disp.x - winW) * 0.5f;
+          float winY = (disp.y - winH) * 0.5f;
+
+          ImGui::SetNextWindowSize(ImVec2(winW, winH), ImGuiCond_FirstUseEver);
+          ImGui::SetNextWindowPos(ImVec2(winX, winY), ImGuiCond_FirstUseEver);
+
+          if (ImGui::Begin("##MAMAHALA_GLASS_HUD", {open_arg_str}, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse)) {{
+              ImGui::SetWindowFontScale(1.42f);
               ImDrawList* dl = ImGui::GetWindowDrawList();
               ImVec2 wp = ImGui::GetWindowPos();
               ImVec2 ws = ImGui::GetWindowSize();
 
+              float headerH = 74.0f;
+              float navH    = 58.0f;
+              float pad     = 18.0f;
+
               // 1. HEADER BAR + CUSTOM MAMAHALA CREST
               dl->AddRectFilledMultiColor(
                   wp,
-                  ImVec2(wp.x + ws.x, wp.y + 56.0f),
-                  IM_COL32(18, 19, 26, 252),
-                  IM_COL32(30, 26, 20, 252),
-                  IM_COL32(14, 15, 21, 245),
-                  IM_COL32(14, 15, 21, 245)
+                  ImVec2(wp.x + ws.x, wp.y + headerH),
+                  IM_COL32(18, 19, 26, 255),
+                  IM_COL32(34, 29, 21, 255),
+                  IM_COL32(14, 15, 21, 248),
+                  IM_COL32(14, 15, 21, 248)
               );
-              dl->AddLine(ImVec2(wp.x + 16.0f, wp.y + 56.0f), ImVec2(wp.x + ws.x - 16.0f, wp.y + 56.0f), IM_COL32(245, 206, 115, 80), 1.0f);
+              dl->AddLine(ImVec2(wp.x + pad, wp.y + headerH), ImVec2(wp.x + ws.x - pad, wp.y + headerH), IM_COL32(245, 206, 115, 95), 1.4f);
 
-              DrawMamahalaCrest(dl, ImVec2(wp.x + 30.0f, wp.y + 28.0f), 15.5f);
+              DrawMamahalaCrest(dl, ImVec2(wp.x + 40.0f, wp.y + headerH * 0.5f), 21.0f);
 
               ImFont* fnt = ImGui::GetFont();
-              dl->AddText(fnt, 19.0f, ImVec2(wp.x + 54.0f, wp.y + 13.0f), IM_COL32(252, 232, 178, 255), "M A M A H A L A");
-              dl->AddText(fnt, 12.0f, ImVec2(wp.x + 55.0f, wp.y + 34.0f), IM_COL32(168, 175, 190, 225), "SIGNATURE EDITION  •  PUBGM 4.7");
+              dl->AddText(fnt, 26.0f, ImVec2(wp.x + 74.0f, wp.y + 15.0f), IM_COL32(252, 232, 178, 255), "M A M A H A L A");
+              dl->AddText(fnt, 16.0f, ImVec2(wp.x + 75.0f, wp.y + 44.0f), IM_COL32(175, 182, 198, 235), "SIGNATURE EDITION  •  PUBGM 4.7");
 
-              ImGui::SetCursorPos(ImVec2(ws.x - 42.0f, 14.0f));
-              ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.16f, 0.16f, 0.21f, 0.90f));
-              ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.84f, 0.24f, 0.28f, 0.95f));
-              if (ImGui::Button("X", ImVec2(28.0f, 28.0f))) {{
+              ImGui::SetCursorPos(ImVec2(ws.x - 56.0f, 17.0f));
+              ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.18f, 0.18f, 0.24f, 0.95f));
+              ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.86f, 0.24f, 0.28f, 0.98f));
+              if (ImGui::Button("X", ImVec2(38.0f, 38.0f))) {{
                   {close_btn_code}
               }}
               ImGui::PopStyleColor(2);
 
-              // 2. TOP DYNAMIC CAPSULE NAVIGATION BAR
-              ImGui::SetCursorPos(ImVec2(14.0f, 65.0f));
-              ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.062f, 0.065f, 0.080f, 0.96f));
-              ImGui::BeginChild("##TopCapsuleNav", ImVec2(ws.x - 28.0f, 42.0f), true, ImGuiWindowFlags_NoScrollbar);
+              // 2. TOP DYNAMIC CAPSULE NAVIGATION BAR (FULL WIDTH, WELL SPACED)
+              ImGui::SetCursorPos(ImVec2(pad, headerH + 10.0f));
+              ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.062f, 0.065f, 0.080f, 0.98f));
+              ImGui::BeginChild("##TopCapsuleNav", ImVec2(ws.x - pad * 2.0f, navH), true, ImGuiWindowFlags_NoScrollbar);
               {{
                   struct NavCap {{ int id; const char* name; }};
                   NavCap items[{nav_len}] = {{ {nav_list_str} }};
 
-                  float totalW = ImGui::GetContentRegionAvail().x;
-                  float spacing = 6.0f;
+                  float totalW = ImGui::GetContentRegionAvail().x - 16.0f;
+                  float spacing = 8.0f;
                   float btnW = (totalW - spacing * ({nav_len} - 1)) / (float){nav_len};
-                  if (btnW < 54.0f) btnW = 54.0f;
+                  if (btnW < 78.0f) btnW = 78.0f;
 
-                  ImGui::SetCursorPosY(5.0f);
+                  ImGui::SetCursorPos(ImVec2(8.0f, 8.0f));
                   for (int i = 0; i < {nav_len}; i++) {{
                       if (i > 0) ImGui::SameLine(0.0f, spacing);
                       bool isSel = (mamahala_ui_tab == items[i].id);
 
                       ImVec2 p = ImGui::GetCursorScreenPos();
-                      if (ImGui::InvisibleButton(items[i].name, ImVec2(btnW, 30.0f))) {{
+                      if (ImGui::InvisibleButton(items[i].name, ImVec2(btnW, navH - 16.0f))) {{
                           mamahala_ui_tab = items[i].id;
                       }}
                       bool hov = ImGui::IsItemHovered();
 
                       ImDrawList* ndl = ImGui::GetWindowDrawList();
                       if (isSel) {{
-                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + 30.0f), IM_COL32(238, 196, 102, 255), 10.0f);
+                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + navH - 16.0f), IM_COL32(238, 196, 102, 255), 12.0f);
                       }} else if (hov) {{
-                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + 30.0f), IM_COL32(38, 40, 52, 200), 10.0f);
+                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + navH - 16.0f), IM_COL32(38, 40, 52, 215), 12.0f);
+                      }} else {{
+                          ndl->AddRectFilled(p, ImVec2(p.x + btnW, p.y + navH - 16.0f), IM_COL32(24, 26, 35, 175), 12.0f);
                       }}
 
                       ImVec2 ts = ImGui::CalcTextSize(items[i].name);
-                      ImU32 tc = isSel ? IM_COL32(18, 16, 12, 255) : IM_COL32(196, 202, 214, 240);
-                      ndl->AddText(ImVec2(p.x + (btnW - ts.x) * 0.5f, p.y + (30.0f - ts.y) * 0.5f), tc, items[i].name);
+                      ImU32 tc = isSel ? IM_COL32(18, 16, 12, 255) : IM_COL32(212, 218, 230, 245);
+                      ndl->AddText(ImVec2(p.x + (btnW - ts.x) * 0.5f, p.y + ((navH - 16.0f) - ts.y) * 0.5f), tc, items[i].name);
                   }}
               }}
               ImGui::EndChild();
               ImGui::PopStyleColor();
 
-              // 3. BENTO CONTENT WORKSPACE
-              ImGui::SetCursorPos(ImVec2(14.0f, 115.0f));
-              ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.058f, 0.060f, 0.075f, 0.90f));
-              ImGui::BeginChild("##BentoDeck", ImVec2(ws.x - 28.0f, ws.y - 129.0f), true);
+              // 3. BENTO CONTENT WORKSPACE (LARGE & CLEAR)
+              float bodyTop = headerH + navH + 20.0f;
+              ImGui::SetCursorPos(ImVec2(pad, bodyTop));
+              ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.058f, 0.060f, 0.075f, 0.94f));
+              ImGui::BeginChild("##BentoDeck", ImVec2(ws.x - pad * 2.0f, ws.y - bodyTop - pad), true);
               {{
                   ImGui::Spacing();
-                  ImGui::Indent(10.0f);
-                  ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x - 14.0f);
+                  ImGui::Indent(14.0f);
+                  ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x - 20.0f);
 
                   switch (mamahala_ui_tab) {{
                       {all_cases_str}
                   }}
 
                   ImGui::PopItemWidth();
-                  ImGui::Unindent(10.0f);
+                  ImGui::Unindent(14.0f);
                   ImGui::Spacing();
               }}
               ImGui::EndChild();
@@ -630,7 +682,7 @@ jobs:
           with open(target_menu_file, "w", encoding="utf-8") as f:
               f.write(mn)
 
-          # 6. تنظيف الأسماء القديمة في جميع ملفات المشروع
+          # 6. پاککردنەوەی ناوە کۆنەکان لە تەواوی فایلەکانی سۆرس
           general_replacements = [
               ('MASAHALA', 'MAMAHALA'),
               ('Welcome To CHEAT', 'MAMAHALA ENGINE 4.7'),
