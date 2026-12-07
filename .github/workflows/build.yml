@@ -42,7 +42,7 @@ jobs:
           cp -f "$SDK_HPP" "$SRC_DIR/SDK.hpp"
           find "$SDK_ROOT" -type f -name "MUELLER-IOS_*" -exec cp -f {} "$SRC_DIR/SDK/" \;
 
-      - name: Patch 4.7 Offsets, Fix Menu.mm Compilation & Inject Team/Name ESP in Engine.mm
+      - name: Patch 4.7 Offsets, Fix ProjectWorldLocationToScreen & Inject Team/Name ESP
         run: |
           python3 - << 'EOF'
           import os, re, sys
@@ -200,7 +200,7 @@ jobs:
                   hpmax_char_field = cand
                   break
 
-          # 4. ئەپدەیتکردنی Engine.mm (لێرەدا هەموو SDK پێناسەکراوە)
+          # 4. ئەپدەیتکردنی Engine.mm
           engine_mm = os.path.join(src_dir, "Menux", "Engine.mm")
           if os.path.exists(engine_mm):
               with open(engine_mm, "r", encoding="utf-8", errors="ignore") as f:
@@ -259,7 +259,7 @@ jobs:
               eng = eng.replace('L"Official group：720082449"', 'L""')
               eng = re.sub(r'\bNSLog\s*\([^;]*?\)\s*;', '', eng)
 
-              # زیادکردنی فەنکشنی پیشاندانی ناوی یاریزان و ژمارەی تیم و خوێن لەناو Engine.mm
+              # فەنکشنی پیشاندانی ناوی یاریزان، ژمارەی تیم، خوێن و مەودا بە ڕیزبەندی دروستی ProjectWorldLocationToScreen(headPos, false, &screenHead)
               team_overlay_fn = f"""
           static inline void DrawMamahalaTeamAndNames() {{
               auto World = GetFullWorld();
@@ -299,7 +299,7 @@ jobs:
                   headPos.Z += 98.0f;
 
                   FVector2D screenHead;
-                  if (!PC->ProjectWorldLocationToScreen(headPos, &screenHead, false)) continue;
+                  if (!PC->ProjectWorldLocationToScreen(headPos, false, &screenHead)) continue;
 
                   float sx = screenHead.X * scaleX;
                   float sy = screenHead.Y * scaleY;
@@ -351,14 +351,12 @@ jobs:
           }}
           """
 
-              # دانانی فەنکشنەکە پێش فەنکشنی سەرەکی وێنەکێشانی ESP لە Engine.mm
               m_esp_fn = re.search(r"(?:void|static\s+void)\s+[A-Za-z0-9_]*ESP[A-Za-z0-9_]*\s*\([^)]*\)\s*\{", eng)
               if not m_esp_fn:
                   m_esp_fn = re.search(r"long\s+obbbbl\s*\(", eng)
               if m_esp_fn:
                   eng = eng[:m_esp_fn.start()] + team_overlay_fn + "\n" + eng[m_esp_fn.start():]
 
-              # گۆڕینی PLAYERS: [0] | BOTS: و بانگکردنی DrawMamahalaTeamAndNames()
               m_pb = re.search(r'PLAYERS:\s*\[\s*%d\s*\][^;]*?,\s*([A-Za-z0-9_]+)\s*,\s*([A-Za-z0-9_]+)', eng)
               if m_pb:
                   p_var, b_var = m_pb.group(1), m_pb.group(2)
@@ -382,7 +380,6 @@ jobs:
               with open(engine_mm, "w", encoding="utf-8") as f:
                   f.write(eng)
 
-          # پشکنینی فایلەکانی تریش (جگە لە Menu.mm) بۆ گۆڕینی PLAYERS و TOTAL
           for root, _, files in os.walk(src_dir):
               if "/SDK" in root:
                   continue
@@ -414,7 +411,7 @@ jobs:
                           with open(fp, "w", encoding="utf-8") as f:
                               f.write(ftxt)
 
-          # 5. دۆزینەوەی فایلە ڕاستەقینەکەی مینیو (Menu.mm - تەنها UI تێدایە بەبێ SDK)
+          # 5. دۆزینەوەی فایلە ڕاستەقینەکەی مینیو (Menu.mm)
           target_menu_file = None
           for root, _, files in os.walk(src_dir):
               if "/SDK" in root:
@@ -732,7 +729,6 @@ jobs:
 
           sync_open_var_code = f"{open_var} = mamahala_menu_visible;" if open_var else ""
 
-          # تەنها کۆدی UI و تەچ لەناو Menu.mm دادەنرێت (بەبێ FVector و ASTExtraPlayerCharacter)
           custom_ui_header = f"""
           // ============================================================================
           // MAMAHALA 2026 LIQUID GLASS HUD + NON-FREEZING TOUCH
@@ -855,7 +851,6 @@ jobs:
               }}
           }}
 
-          // Guaranteed declared UI state variables
           static bool mh_f_esp = true, mh_f_aim = false, mh_f_shield = true, mh_f_stream = false;
           static bool mh_f_line = true, mh_f_box = true, mh_f_skel = true, mh_f_hp = true, mh_f_name = true, mh_f_dist = true, mh_f_weap = true, mh_f_alert = true, mh_f_veh = true;
           static bool mh_f_loot = true, mh_f_crate = true, mh_f_ar = true, mh_f_scope = true, mh_f_armor = true, mh_f_meds = false, mh_f_flare = true;
@@ -1020,7 +1015,6 @@ jobs:
                   float navH    = 54.0f;
                   float pad     = 14.0f;
 
-                  // 1. EXTRA-LARGE ROYAL HEADER + BIG MAMAHALA CREST & LOGO
                   dl->AddRectFilledMultiColor(
                       wp,
                       ImVec2(wp.x + ws.x, wp.y + headerH),
@@ -1038,7 +1032,6 @@ jobs:
                   dl->AddText(fnt, 46.0f, ImVec2(wp.x + 116.0f, wp.y + 16.0f), IM_COL32(255, 236, 175, 255), "M A M A H A L A");
                   dl->AddText(fnt, 17.0f, ImVec2(wp.x + 118.0f, wp.y + 68.0f), IM_COL32(215, 195, 145, 245), "SIGNATURE EDITION  •  PUBGM 4.7");
 
-                  // دوگمەی تایبەتی داخستنی مینیو لەسەر پەنجەرەکە (CLOSE [X])
                   ImGui::SetCursorPos(ImVec2(ws.x - 144.0f, 28.0f));
                   ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.80f, 0.18f, 0.22f, 0.96f));
                   ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.96f, 0.26f, 0.30f, 1.00f));
@@ -1050,7 +1043,6 @@ jobs:
                   }}
                   ImGui::PopStyleColor(4);
 
-                  // 2. TOP DYNAMIC CAPSULE NAVIGATION BAR
                   ImGui::SetCursorPos(ImVec2(pad, headerH + 8.0f));
                   ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.062f, 0.065f, 0.080f, 0.98f));
                   ImGui::BeginChild("##TopCapsuleNav", ImVec2(ws.x - pad * 2.0f, navH), true, ImGuiWindowFlags_NoScrollbar);
@@ -1094,7 +1086,6 @@ jobs:
                   ImGui::EndChild();
                   ImGui::PopStyleColor();
 
-                  // 3. BENTO CONTENT WORKSPACE
                   float bodyTop = headerH + navH + 16.0f;
                   ImGui::SetCursorPos(ImVec2(pad, bodyTop));
                   ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.058f, 0.060f, 0.075f, 0.94f));
