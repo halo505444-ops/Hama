@@ -83,7 +83,6 @@
             border-radius: 14px; font-weight: bold; font-size: 18px; cursor: pointer;
         }
 
-        /* شاشەی پەیوەندی تەلەفۆنی ڕاستەوخۆ */
         #call-overlay {
             position: fixed; inset: 0; background: radial-gradient(circle at center, #1b1f30 0%, #07080b 100%);
             display: none; flex-direction: column; justify-content: space-between; align-items: center;
@@ -94,7 +93,7 @@
             background: radial-gradient(circle, #f5b041, #b7791f);
             box-shadow: 0 0 50px var(--gold-glow);
             display: flex; align-items: center; justify-content: center; font-size: 40px;
-            animation: pulse 2s infinite;
+            animation: pulse 2s infinite; cursor: pointer;
         }
         .orb.listening { background: radial-gradient(circle, #2ecc71, #1e8449); box-shadow: 0 0 60px rgba(46,204,113,0.6); }
         .orb.speaking { background: radial-gradient(circle, #3498db, #1f618d); box-shadow: 0 0 60px rgba(52,152,219,0.6); }
@@ -105,7 +104,6 @@
             box-shadow: 0 5px 20px rgba(231, 76, 60, 0.5);
         }
 
-        /* پەنجەرەی دانانی API Key */
         #modal {
             position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none;
             align-items: center; justify-content: center; padding: 20px; z-index: 200;
@@ -139,7 +137,7 @@
 </header>
 
 <div id="chat-box">
-    <div class="msg ai">سڵاو! بەخێربێیت بۆ **HALWEST. AI**. من یاریدەدەری تایبەتی تۆم بۆ ئۆتۆمبێل، هەواڵ، کەشوهەوا، و کۆدنووسین. دەتوانیت بە چات بنووسیت یان دوگمەی **📞 پەیوەندی** دابگریت بۆ قسەکردنی ڕاستەوخۆ!</div>
+    <div class="msg ai">سڵاو! بەخێربێیت بۆ <b>HALWEST. AI</b>. من یاریدەدەری تایبەتی تۆم بۆ ئۆتۆمبێل، هەواڵ، کەشوهەوا، و کۆدنووسین. دەتوانیت بە چات بنووسیت یان دوگمەی <b>📞 پەیوەندی</b> دابگریت بۆ قسەکردنی ڕاستەوخۆ!</div>
 </div>
 
 <div class="input-area">
@@ -147,7 +145,6 @@
     <button class="send-btn" onclick="sendMessage()">➤</button>
 </div>
 
-<!-- شاشەی پەیوەندی تەلەفۆن -->
 <div id="call-overlay">
     <div>
         <h2 style="color: var(--gold);">HALWEST. AI Live</h2>
@@ -158,12 +155,11 @@
     <button class="end-call" onclick="endLiveCall()">کۆتاییهێنان بە پەیوەندی ✖</button>
 </div>
 
-<!-- دانانی کلیلی API -->
 <div id="modal">
     <div class="modal-box">
         <h3 style="color: var(--gold);">ڕێکخستنی HALWEST. AI</h3>
-        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">کلیلی خۆڕایی Google AI Studio لێرە دابنێ:</p>
-        <input type="password" id="api-key-input" placeholder="AIzaSy...">
+        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">کلیلی خۆڕایی Google AI Studio لێرە دابنێ (کە بە AIza دەست پێدەکات):</p>
+        <input type="text" id="api-key-input" placeholder="AIzaSy...">
         <button class="send-btn" style="width: 100%; font-size: 15px;" onclick="saveKey()">پاشەکەوتکردن</button>
     </div>
 </div>
@@ -202,28 +198,33 @@
         box.scrollTop = box.scrollHeight;
     }
 
-    async function askGemini(promptText, isVoice = false) {
+    async function askGemini(promptText) {
         if (!apiKey) { openSettings(); return "تکایە سەرەتا کلیلی API دابنێ."; }
         
-        chatHistory.push({ role: "user", parts: [{ text: promptText }] });
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+        const tempHistory = [...chatHistory, { role: "user", parts: [{ text: promptText }] }];
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
         
         try {
             const res = await fetch(url, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-                    contents: chatHistory,
-                    tools: [{ google_search: {} }]
+                    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                    contents: tempHistory
                 })
             });
             const data = await res.json();
-            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "ببوورە، کێشەیەک ڕوویدا لە پەیوەندیکردن.";
+            
+            if (data.error) {
+                return `هەڵەی API: ${data.error.message}`;
+            }
+
+            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "ببوورە، هیچ وەڵامێک نەهاتەوە.";
+            chatHistory.push({ role: "user", parts: [{ text: promptText }] });
             chatHistory.push({ role: "model", parts: [{ text: reply }] });
             return reply;
         } catch (e) {
-            return "هەڵەیەک لە هێڵی ئینتەرنێت یان کلیلەکەدا هەیە.";
+            return "هەڵەیەک لە هێڵی ئینتەرنێت هەیە: " + e.message;
         }
     }
 
@@ -239,12 +240,11 @@
         loading.innerText = "HALWEST. AI بیر دەکاتەوە...";
         document.getElementById("chat-box").appendChild(loading);
 
-        const reply = await askGemini(text, false);
+        const reply = await askGemini(text);
         loading.remove();
         addMessage(reply, "ai");
     }
 
-    // سیستەمی پەیوەندی دەنگی ڕاستەوخۆ
     function startLiveCall() {
         if (!apiKey) { openSettings(); return; }
         isCallActive = true;
@@ -284,7 +284,7 @@
             orb.className = "orb";
             status.innerText = "وەڵام ئامادە دەکات...";
 
-            const reply = await askGemini(spokenText, true);
+            const reply = await askGemini(spokenText);
             const cleanReply = reply.replace(/[*#`]/g, "");
             document.getElementById("live-transcript").innerText = "HALWEST. AI: " + cleanReply;
             speakReply(cleanReply);
@@ -304,7 +304,7 @@
         const status = document.getElementById("call-status");
         
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "ar-SA"; // نزیکترین دەنگی خوێندنەوەی ئەلفوبێی عەرەبی/کوردی لە ئایفۆن
+        utterance.lang = "ar-SA";
         utterance.rate = 1.05;
 
         utterance.onstart = () => {
@@ -313,7 +313,7 @@
         };
         utterance.onend = () => {
             orb.className = "orb";
-            if (isCallActive) listenUser(); // دوای تەواوبوونی وەڵام، خۆکارانە گوێ دەگرێتەوە!
+            if (isCallActive) listenUser();
         };
         window.speechSynthesis.speak(utterance);
     }
