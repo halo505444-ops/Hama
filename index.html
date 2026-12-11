@@ -89,12 +89,12 @@
             padding: 45px 20px; z-index: 100; text-align: center;
         }
         .orb {
-            width: 165px; height: 165px; border-radius: 50%;
+            width: 170px; height: 170px; border-radius: 50%;
             background: radial-gradient(circle, #f5b041, #b7791f);
             box-shadow: 0 0 50px var(--gold-glow);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            font-size: 45px; animation: pulse 2s infinite; cursor: pointer; user-select: none;
-            -webkit-tap-highlight-color: transparent;
+            font-size: 46px; transition: transform 0.1s ease, background 0.3s ease;
+            user-select: none; -webkit-tap-highlight-color: transparent;
         }
         .orb span { font-size: 13px; color: #000; font-weight: bold; margin-top: 6px; }
         .orb.listening { background: radial-gradient(circle, #2ecc71, #1e8449); box-shadow: 0 0 65px rgba(46,204,113,0.7); }
@@ -120,7 +120,6 @@
             width: 100%; padding: 12px; margin: 12px 0; border-radius: 10px;
             background: #0b0c10; border: 1px solid #333; color: white; direction: ltr;
         }
-        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
@@ -131,7 +130,7 @@
         <div class="logo">H</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین (v8)</span>
+            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین (v9)</span>
         </div>
     </div>
     <div class="actions">
@@ -141,7 +140,7 @@
 </header>
 
 <div id="chat-box">
-    <div class="msg ai">سڵاو! بەخێربێیت بۆ <b>HALWEST. AI</b>. ئێستا دەنگی کوردی سۆرانی ڕاستەقینە چالاک کراوە؛ دوگمەی <b>📞 پەیوەندی</b> دابگرە و بە کوردی قسە بکە!</div>
+    <div class="msg ai">سڵاو! بەخێربێیت بۆ <b>HALWEST. AI</b>. ئێستا گفتوگۆی ڕاستەوخۆی بێدەست چالاکە؛ دوگمەی <b>📞 پەیوەندی</b> دابگرە و بەبێ هیچ دوگمەیەک قسە بکە، هەر کاتێکیش بتەوێت دەتوانیت قسەی پێ ببڕیت!</div>
 </div>
 
 <div class="input-area">
@@ -152,11 +151,11 @@
 <div id="call-overlay">
     <div>
         <h2 style="color: var(--gold);">HALWEST. AI Live</h2>
-        <p id="call-status" style="color: var(--muted); margin-top: 8px;">ئامادەیە بۆ قسەکردن...</p>
+        <p id="call-status" style="color: var(--muted); margin-top: 8px;">پەیوەندی دەبەسترێت...</p>
     </div>
-    <div class="orb" id="voice-orb" onclick="toggleRecording()">
+    <div class="orb" id="voice-orb">
         🎙️
-        <span id="orb-label">پەنجە بنێ بۆ قسە</span>
+        <span id="orb-label">گوێگرتن</span>
     </div>
     <div style="width: 100%; max-width: 92%;">
         <p id="live-reply" style="color: #ffffff; font-size: 17px; line-height: 1.6; max-height: 180px; overflow-y: auto;"></p>
@@ -179,18 +178,22 @@
     ١. هەموو جۆرە ئۆتۆمبێلێک، نرخەکان، کێشە میکانیکی و کارەباییەکان.
     ٢. کۆدنووسین و پڕۆگرامسازی بە هەموو زمانەکان بە شێوەیەکی زۆر پڕۆفیشناڵ.
     ٣. هەواڵ و کەشوهەوای کوردستان و جیهان و هەموو پرسیارێکی گشتی.
-    هەمیشە تەنها بە زمانی کوردی سۆرانی زۆر پاراو و جوان وەڵام بدەرەوە. کاتێک بە دەنگ قسەت لەگەڵ دەکرێت، وەڵامەکانت کورت و پوخت و سروشتی بن (١ بۆ ٣ ڕستە).`;
+    هەمیشە تەنها بە زمانی کوردی سۆرانی زۆر پاراو و جوان وەڵام بدەرەوە. کاتێک بە دەنگ قسەت لەگەڵ دەکرێت، وەڵامەکانت زۆر کورت و پوخت و سروشتی بن (١ بۆ ٢ ڕستە) تا خێرا وەڵام بدەیتەوە.`;
 
     let apiKey = localStorage.getItem("halwest_api_key") || "";
     let chatHistory = [];
     let isCallActive = false;
-    let isRecording = false;
+    let isSpeaking = false;
+    let isProcessing = false;
+    let isCapturingSpeech = false;
+
+    let activeStream = null;
+    let monitorCtx = null;
+    let monitorInterval = null;
     let mediaRecorder = null;
     let audioChunks = [];
-    let activeStream = null;
-    let silenceInterval = null;
     let currentAudioPlayer = null;
-    let playbackCtx = null;
+    let requestCounter = 0;
 
     const TEXT_MODELS = [
         "gemini-3-flash-preview",
@@ -267,7 +270,6 @@
         return "⚠️ هەڵەی سێرڤەر " + lastError;
     }
 
-    // دروستکردنی دەنگی مرۆیی کوردی سۆرانی ڕاستەقینە لە ڕێگەی Gemini TTS
     async function generateKurdishVoiceAudio(kurdishText) {
         for (const ttsModel of TTS_MODELS) {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent`;
@@ -281,7 +283,7 @@
                     body: JSON.stringify({
                         contents: [{
                             parts: [{
-                                text: `ئەم دەقە کوردییە سۆرانییە بە لەهجەیەکی کوردی زۆر پاراو و سروشتی و بێ تێکەڵکردنی لەهجەی عەرەبی بخوێنەرەوە:\n${kurdishText}`
+                                text: `ئەم دەقە کوردییە سۆرانییە بە لەهجەیەکی کوردی زۆر پاراو و سروشتی و خێرا بخوێنەرەوە:\n${kurdishText}`
                             }]
                         }],
                         generationConfig: {
@@ -307,7 +309,6 @@
         return null;
     }
 
-    // گۆڕینی دەنگی خاوی PCM (24kHz) بۆ فایلی WAV تا لە Safari پەخش بێت
     function pcmBase64ToWavUrl(base64Pcm, sampleRate = 24000) {
         const binary = atob(base64Pcm);
         const len = binary.length;
@@ -326,8 +327,8 @@
         writeStr(8, "WAVE");
         writeStr(12, "fmt ");
         view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true); // PCM
-        view.setUint16(22, 1, true); // Mono
+        view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true);
         view.setUint32(24, sampleRate, true);
         view.setUint32(28, sampleRate * 2, true);
         view.setUint16(32, 2, true);
@@ -357,134 +358,91 @@
         addMessage(reply, "ai");
     }
 
+    // بڕینی دەنگی AI دەستبەجێ کاتێک بەکارهێنەر قسەی پێ دەبڕێت (Barge-in)
+    function interruptAI() {
+        requestCounter++; // هەڵوەشاندنەوەی هەر وەڵامێک کە لە ڕێگادایە
+        isSpeaking = false;
+        isProcessing = false;
+        if (currentAudioPlayer) {
+            currentAudioPlayer.pause();
+            currentAudioPlayer.src = "";
+            currentAudioPlayer = null;
+        }
+    }
+
     async function startLiveCall() {
         if (!apiKey) { openSettings(); return; }
         isCallActive = true;
         document.getElementById("live-reply").innerText = "";
         document.getElementById("call-overlay").style.display = "flex";
         
-        // کردنەوەی AudioContext لەسەر ئایفۆن لە کاتی داگرتنی دوگمەکە
-        if (!playbackCtx) {
-            playbackCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (playbackCtx.state === "suspended") {
-            await playbackCtx.resume();
-        }
-
-        await startAudioRecording();
-    }
-
-    function endLiveCall() {
-        isCallActive = false;
-        isRecording = false;
-        clearInterval(silenceInterval);
-        if (currentAudioPlayer) {
-            currentAudioPlayer.pause();
-            currentAudioPlayer = null;
-        }
-        window.speechSynthesis.cancel();
-        if (mediaRecorder && mediaRecorder.state !== "inactive") {
-            mediaRecorder.stop();
-        }
-        if (activeStream) {
-            activeStream.getTracks().forEach(t => t.stop());
-            activeStream = null;
-        }
-        document.getElementById("call-overlay").style.display = "none";
-    }
-
-    function toggleRecording() {
-        if (isRecording) {
-            stopAndSendAudio();
-        } else {
-            if (currentAudioPlayer) {
-                currentAudioPlayer.pause();
-                currentAudioPlayer = null;
-            }
-            window.speechSynthesis.cancel();
-            startAudioRecording();
-        }
-    }
-
-    async function startAudioRecording() {
-        if (!isCallActive) return;
         const orb = document.getElementById("voice-orb");
         const label = document.getElementById("orb-label");
         const status = document.getElementById("call-status");
 
         try {
-            if (!activeStream) {
-                activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            }
-
-            audioChunks = [];
-            const mimeType = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
-            mediaRecorder = new MediaRecorder(activeStream, { mimeType });
-
-            mediaRecorder.ondataavailable = (e) => {
-                if (e.data.size > 0) audioChunks.push(e.data);
-            };
-
-            mediaRecorder.onstop = async () => {
-                clearInterval(silenceInterval);
-                if (!isCallActive || audioChunks.length === 0) return;
-
-                const audioBlob = new Blob(audioChunks, { type: mimeType });
-                if (audioBlob.size < 1500) {
-                    orb.className = "orb";
-                    label.innerText = "پەنجە بنێ بۆ قسە";
-                    status.innerText = "دەنگ نەبیسترا، دووبارە قسە بکە";
-                    return;
+            // چالاککردنی مایکرۆفۆن بە سیستەمی لابردنی دەنگدانەوە (echoCancellation) تا دەنگی خۆی نەبیستێتەوە
+            activeStream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true
                 }
+            });
 
-                orb.className = "orb";
-                label.innerText = "چاوەڕێ بە...";
-                status.innerText = "⏳ HALWEST. AI گوێ لە دەنگەکەت دەگرێت...";
+            monitorCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (monitorCtx.state === "suspended") await monitorCtx.resume();
 
-                const reader = new FileReader();
-                reader.readAsDataURL(audioBlob);
-                reader.onloadend = async () => {
-                    const base64Audio = reader.result.split(",")[1];
-                    const reply = await callGeminiText([
-                        { inline_data: { mime_type: mimeType, data: base64Audio } },
-                        { text: "گوێ لەم دەنگە کوردییە بگرە و بە کوردییەکی سۆرانی ڕوون و کورت وەڵامی بدەرەوە." }
-                    ], null);
-
-                    const cleanReply = reply.replace(/[*#`]/g, "");
-                    document.getElementById("live-reply").innerText = cleanReply;
-                    await speakNativeKurdish(cleanReply);
-                };
-            };
-
-            mediaRecorder.start();
-            isRecording = true;
-            orb.className = "orb listening";
-            label.innerText = "پەنجە بنێ بۆ ناردن";
-            status.innerText = "🟢 گوێم لێتە، بە کوردی قسە بکە...";
-
-            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            const source = audioCtx.createMediaStreamSource(activeStream);
-            const analyser = audioCtx.createAnalyser();
+            const source = monitorCtx.createMediaStreamSource(activeStream);
+            const analyser = monitorCtx.createAnalyser();
             analyser.fftSize = 512;
             source.connect(analyser);
             const dataArray = new Uint8Array(analyser.frequencyBinCount);
-            
-            let spokeOnce = false;
-            let silentTicks = 0;
 
-            clearInterval(silenceInterval);
-            silenceInterval = setInterval(() => {
-                if (!isRecording) { clearInterval(silenceInterval); audioCtx.close(); return; }
+            orb.className = "orb listening";
+            label.innerText = "گوێم لێتە";
+            status.innerText = "🟢 بە ئاسوودەیی قسە بکە (بێ دوگمە)...";
+
+            let silentFrames = 0;
+            let speechFrames = 0;
+
+            monitorInterval = setInterval(() => {
+                if (!isCallActive) return;
+
                 analyser.getByteFrequencyData(dataArray);
                 const volume = dataArray.reduce((a, b) => a + b) / dataArray.length;
-                if (volume > 18) {
-                    spokeOnce = true;
-                    silentTicks = 0;
-                } else if (spokeOnce) {
-                    silentTicks++;
-                    if (silentTicks >= 16) {
-                        audioCtx.close();
-                        stopAndSendAudio();
+
+                // جوڵاندنی بازنەکە بەپێی دەنگی تۆ
+                const scale = 1 + Math.min(volume / 180, 0.22);
+                orb.style.transform = `scale(${scale})`;
+
+                // دیاریکردنی ئاستی دەنگ (کاتێک AI قسە دەکات ئاستەکە کەمێک بەرزتر دادەنێین تا تەنها دەنگی تۆ قسەی پێ ببڕێت)
+                const threshold = isSpeaking ? 36 : 20;
+
+                if (volume > threshold) {
+                    speechFrames++;
+                    silentFrames = 0;
+
+                    // ئەگەر تۆ دەستت بە قسەکردن کرد لە کاتێکدا AI قسە دەکات -> دەستبەجێ قسەی پێ ببڕە!
+                    if (speechFrames >= 3 && (isSpeaking || isProcessing)) {
+                        interruptAI();
+                        orb.className = "orb listening";
+                        label.innerText = "گوێم لێتە";
+                        status.innerText = "🟢 قسەکەت وەردەگرم...";
+                    }
+
+                    // دەستپێکردنی تۆمارکردنی قسەکەت بە شێوەی خۆکار
+                    if (!isCapturingSpeech && speechFrames >= 2) {
+                        beginAutoCapture();
+                    }
+                } else {
+                    speechFrames = 0;
+                    if (isCapturingSpeech) {
+                        silentFrames++;
+                        // تەنها دوای ٠.٨ چرکە بێدەنگی (8 فڕەیم × 100ms) دەستبەجێ دەنێردرێت
+                        if (silentFrames >= 8) {
+                            finishAutoCapture();
+                        }
                     }
                 }
             }, 100);
@@ -494,61 +452,118 @@
         }
     }
 
-    function stopAndSendAudio() {
-        if (!isRecording) return;
-        isRecording = false;
-        clearInterval(silenceInterval);
+    function beginAutoCapture() {
+        if (!activeStream || isCapturingSpeech) return;
+        isCapturingSpeech = true;
+        audioChunks = [];
+
+        const orb = document.getElementById("voice-orb");
+        const label = document.getElementById("orb-label");
+        const status = document.getElementById("call-status");
+
+        orb.className = "orb listening";
+        label.innerText = "تۆمار دەکرێت...";
+        status.innerText = "🟢 گوێم لە قسەکانتە...";
+
+        const mimeType = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
+        mediaRecorder = new MediaRecorder(activeStream, { mimeType });
+
+        mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+            isCapturingSpeech = false;
+            if (!isCallActive || audioChunks.length === 0) return;
+
+            const audioBlob = new Blob(audioChunks, { type: mimeType });
+            if (audioBlob.size < 1200) return; // دەنگی زۆر کورت (وەک کۆکە یان خشە) پشتگوێ دەخرێت
+
+            const currentReq = ++requestCounter;
+            isProcessing = true;
+
+            orb.className = "orb";
+            label.innerText = "چاوەڕێ بە...";
+            status.innerText = "⚡ وەڵام ئامادە دەکات...";
+
+            const reader = new FileReader();
+            reader.readAsDataURL(audioBlob);
+            reader.onloadend = async () => {
+                if (currentReq !== requestCounter || !isCallActive) return;
+
+                const base64Audio = reader.result.split(",")[1];
+                const reply = await callGeminiText([
+                    { inline_data: { mime_type: mimeType, data: base64Audio } },
+                    { text: "گوێ لەم دەنگە کوردییە بگرە و بە کوردییەکی سۆرانی زۆر کورت و خێرا وەڵامی بدەرەوە." }
+                ], null);
+
+                if (currentReq !== requestCounter || !isCallActive) return;
+
+                const cleanReply = reply.replace(/[*#`]/g, "");
+                document.getElementById("live-reply").innerText = cleanReply;
+
+                const audioData = await generateKurdishVoiceAudio(cleanReply);
+                if (currentReq !== requestCounter || !isCallActive) return;
+
+                isProcessing = false;
+
+                if (audioData && audioData.data) {
+                    const wavUrl = audioData.mimeType && audioData.mimeType.includes("wav")
+                        ? `data:${audioData.mimeType};base64,${audioData.data}`
+                        : pcmBase64ToWavUrl(audioData.data, 24000);
+
+                    currentAudioPlayer = new Audio(wavUrl);
+                    currentAudioPlayer.onplay = () => {
+                        if (currentReq !== requestCounter) { currentAudioPlayer.pause(); return; }
+                        isSpeaking = true;
+                        orb.className = "orb speaking";
+                        label.innerText = "قسە دەکات...";
+                        status.innerText = "🔵 قسە بکە هەر کاتێک بتەوێت قسەی پێ ببڕیت";
+                    };
+                    currentAudioPlayer.onended = () => {
+                        isSpeaking = false;
+                        if (isCallActive && !isCapturingSpeech) {
+                            orb.className = "orb listening";
+                            label.innerText = "گوێم لێتە";
+                            status.innerText = "🟢 بە ئاسوودەیی قسە بکە...";
+                        }
+                    };
+                    await currentAudioPlayer.play().catch(() => { isSpeaking = false; });
+                } else {
+                    orb.className = "orb listening";
+                    label.innerText = "گوێم لێتە";
+                    status.innerText = "🟢 بەردەوام بە لە قسەکردن...";
+                }
+            };
+        };
+
+        mediaRecorder.start();
+    }
+
+    function finishAutoCapture() {
+        if (!isCapturingSpeech) return;
+        isCapturingSpeech = false;
         if (mediaRecorder && mediaRecorder.state !== "inactive") {
             mediaRecorder.stop();
         }
     }
 
-    async function speakNativeKurdish(text) {
-        if (!isCallActive) return;
-        const orb = document.getElementById("voice-orb");
-        const label = document.getElementById("orb-label");
-        const status = document.getElementById("call-status");
-
-        // داخستنی مایکرۆفۆن تا سپیکەری ئایفۆن بەرز و ڕوون بێت
+    function endLiveCall() {
+        isCallActive = false;
+        interruptAI();
+        clearInterval(monitorInterval);
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+            try { mediaRecorder.stop(); } catch(e) {}
+        }
+        if (monitorCtx) {
+            try { monitorCtx.close(); } catch(e) {}
+            monitorCtx = null;
+        }
         if (activeStream) {
             activeStream.getTracks().forEach(t => t.stop());
             activeStream = null;
         }
-
-        status.innerText = "🎙️ دەنگی کوردی سۆرانی ئامادە دەکات...";
-        const audioData = await generateKurdishVoiceAudio(text);
-
-        if (audioData && audioData.data && isCallActive) {
-            try {
-                const wavUrl = audioData.mimeType && audioData.mimeType.includes("wav")
-                    ? `data:${audioData.mimeType};base64,${audioData.data}`
-                    : pcmBase64ToWavUrl(audioData.data, 24000);
-
-                currentAudioPlayer = new Audio(wavUrl);
-                currentAudioPlayer.onplay = () => {
-                    orb.className = "orb speaking";
-                    label.innerText = "قسە دەکات...";
-                    status.innerText = "🔵 HALWEST. AI بە کوردی قسە دەکات...";
-                };
-                currentAudioPlayer.onended = () => {
-                    orb.className = "orb";
-                    label.innerText = "پەنجە بنێ بۆ قسە";
-                    if (isCallActive) startAudioRecording();
-                };
-                currentAudioPlayer.onerror = () => {
-                    orb.className = "orb";
-                    label.innerText = "پەنجە بنێ بۆ قسە";
-                    if (isCallActive) startAudioRecording();
-                };
-                await currentAudioPlayer.play();
-                return;
-            } catch (e) {}
-        }
-
-        // ئەگەر سێرڤەری دەنگی کوردی سنووردار بوو، ئاگادارکردنەوە پیشان دەدات
-        orb.className = "orb";
-        label.innerText = "پەنجە بنێ بۆ قسە";
-        status.innerText = "وەڵامەکە نووسرا؛ پەنجە بنێ بۆ پرسیاری تر";
+        document.getElementById("call-overlay").style.display = "none";
     }
 </script>
 </body>
