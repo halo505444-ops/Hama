@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HALWEST. AI</title>
+    <title>HALWEST. AI Pro</title>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
         :root {
@@ -19,39 +19,43 @@
         
         header {
             background: var(--card);
-            padding: 14px 18px;
+            padding: 12px 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid rgba(245, 176, 65, 0.2);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            border-bottom: 1px solid rgba(245, 176, 65, 0.25);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.45);
         }
-        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand { display: flex; align-items: center; gap: 9px; }
         .logo {
-            width: 38px; height: 38px; border-radius: 12px;
+            width: 36px; height: 36px; border-radius: 11px;
             background: linear-gradient(135deg, #f5b041, #d68910);
             color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center;
-            font-size: 18px; box-shadow: 0 0 15px var(--gold-glow);
+            font-size: 17px; box-shadow: 0 0 15px var(--gold-glow);
         }
-        .brand h1 { font-size: 18px; letter-spacing: 0.5px; color: var(--gold); }
-        .brand span { font-size: 11px; color: var(--muted); display: block; }
+        .brand h1 { font-size: 16px; letter-spacing: 0.4px; color: var(--gold); }
+        .brand span { font-size: 10px; color: var(--muted); display: block; }
         
-        .actions { display: flex; gap: 8px; }
+        .actions { display: flex; gap: 6px; }
         .btn-icon {
-            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
-            color: var(--text); padding: 8px 12px; border-radius: 12px; cursor: pointer; font-size: 14px;
+            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+            color: var(--text); padding: 7px 10px; border-radius: 11px; cursor: pointer; font-size: 13px;
         }
         .btn-call {
             background: linear-gradient(135deg, #27ae60, #1e8449); border: none;
-            color: white; font-weight: bold; display: flex; align-items: center; gap: 6px;
-            box-shadow: 0 0 15px rgba(39, 174, 96, 0.4);
+            color: white; font-weight: bold; display: flex; align-items: center; gap: 5px;
+            box-shadow: 0 0 12px rgba(39, 174, 96, 0.4);
+        }
+        .btn-img {
+            background: linear-gradient(135deg, #8e44ad, #6c3483); border: none;
+            color: white; font-weight: bold;
         }
 
         #chat-box {
-            flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px;
+            flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px;
         }
         .msg {
-            max-width: 86%; padding: 12px 16px; border-radius: 18px; line-height: 1.6; font-size: 15px;
+            max-width: 88%; padding: 12px 15px; border-radius: 18px; line-height: 1.65; font-size: 15px;
             word-wrap: break-word; animation: fadeIn 0.25s ease;
         }
         .user {
@@ -62,25 +66,51 @@
             align-self: flex-end; background: var(--card); border: 1px solid rgba(255,255,255,0.08);
             border-bottom-left-radius: 4px;
         }
+        .code-wrap { position: relative; margin: 10px 0; }
+        .copy-code-btn {
+            position: absolute; top: 6px; right: 6px; background: #2c3040; color: #f5b041;
+            border: 1px solid rgba(245,176,65,0.4); border-radius: 6px; padding: 3px 8px;
+            font-size: 11px; cursor: pointer; z-index: 5;
+        }
         .ai pre {
-            background: #050608; padding: 12px; border-radius: 10px; overflow-x: auto;
-            direction: ltr; text-align: left; margin: 8px 0; border: 1px solid #2c3040;
+            background: #050608; padding: 28px 12px 12px 12px; border-radius: 10px; overflow-x: auto;
+            direction: ltr; text-align: left; border: 1px solid #2c3040;
         }
         .ai code { font-family: monospace; font-size: 13px; color: #5dade2; }
+        .msg img.chat-img {
+            max-width: 100%; border-radius: 12px; margin-top: 8px; display: block;
+            border: 1px solid rgba(245, 176, 65, 0.35);
+        }
+        .dl-btn {
+            display: inline-block; margin-top: 8px; background: var(--gold); color: #000;
+            padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; text-decoration: none;
+        }
+
+        #attachment-bar {
+            display: none; background: #1e2130; padding: 8px 14px; border-top: 1px solid rgba(245,176,65,0.3);
+            justify-content: space-between; align-items: center; font-size: 13px; color: var(--gold);
+        }
+        #attachment-bar button {
+            background: #e74c3c; color: white; border: none; border-radius: 6px; padding: 2px 8px; cursor: pointer;
+        }
 
         .input-area {
-            background: var(--card); padding: 12px; display: flex; gap: 8px; align-items: center;
+            background: var(--card); padding: 10px; display: flex; gap: 7px; align-items: center;
             border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .attach-btn {
+            background: rgba(255,255,255,0.08); color: var(--gold); border: 1px solid rgba(245,176,65,0.3);
+            width: 44px; height: 46px; border-radius: 13px; font-size: 19px; cursor: pointer;
         }
         textarea {
             flex: 1; background: #0b0c10; border: 1px solid rgba(255,255,255,0.15);
-            color: var(--text); padding: 12px; border-radius: 14px; resize: none; height: 46px;
+            color: var(--text); padding: 11px; border-radius: 13px; resize: none; height: 46px;
             font-size: 15px; outline: none;
         }
         textarea:focus { border-color: var(--gold); }
         .send-btn {
             background: var(--gold); color: #000; border: none; width: 46px; height: 46px;
-            border-radius: 14px; font-weight: bold; font-size: 18px; cursor: pointer;
+            border-radius: 13px; font-weight: bold; font-size: 18px; cursor: pointer;
         }
 
         #call-overlay {
@@ -108,7 +138,7 @@
             box-shadow: 0 5px 20px rgba(231, 76, 60, 0.5);
         }
 
-        #modal {
+        .modal {
             position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none;
             align-items: center; justify-content: center; padding: 20px; z-index: 200;
         }
@@ -116,9 +146,9 @@
             background: var(--card); padding: 22px; border-radius: 18px; width: 100%; max-width: 400px;
             border: 1px solid var(--gold);
         }
-        .modal-box input {
+        .modal-box input, .modal-box textarea {
             width: 100%; padding: 12px; margin: 12px 0; border-radius: 10px;
-            background: #0b0c10; border: 1px solid #333; color: white; direction: ltr;
+            background: #0b0c10; border: 1px solid #333; color: white;
         }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     </style>
@@ -130,24 +160,46 @@
         <div class="logo">H</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین (v11 Live)</span>
+            <span>کۆدنووسین • وێنە • فایل • Live (v12 Pro)</span>
         </div>
     </div>
     <div class="actions">
+        <button class="btn-icon btn-img" onclick="openImageModal()">🎨 وێنە</button>
         <button class="btn-icon btn-call" onclick="startLiveCall()">📞 پەیوەندی</button>
         <button class="btn-icon" onclick="openSettings()">⚙️</button>
     </div>
 </header>
 
 <div id="chat-box">
-    <div class="msg ai">سڵاو! بەخێربێیت بۆ <b>HALWEST. AI</b>. هێڵی پەیوەندی زیندوو (Real-Time WebSocket) چالاکە؛ دوگمەی <b>📞 پەیوەندی</b> دابگرە بۆ گفتوگۆی ڕاستەوخۆ و بێ دواکەوتن!</div>
+    <div class="msg ai">سڵاو! بەخێربێیت بۆ <b>HALWEST. AI Pro</b>. ئێستا دەتوانیت:<br>• بە دوگمەی <b>📎</b> وێنە یان فایلی کۆد و PDF بنێریت تا شیکاری بکەم.<br>• بە دوگمەی <b>🎨 وێنە</b> هەر وێنەیەک بتەوێت دروستی بکەم.<br>• بە دوگمەی <b>📞 پەیوەندی</b> راستەوخۆ بە دەنگ گفتوگۆ بکەیت!</div>
+</div>
+
+<div id="attachment-bar">
+    <span id="attachment-name">فایلێک هەڵبژێردرا</span>
+    <button onclick="clearAttachment()">لابردن ✖</button>
 </div>
 
 <div class="input-area">
-    <textarea id="user-input" placeholder="پرسیارەکەت یان کۆدەکەت بنووسە..."></textarea>
+    <input type="file" id="file-input" style="display:none" accept="image/*,.pdf,.txt,.js,.py,.html,.css,.json,.cpp,.c,.swift,.mm,.xm,.sql,.md,.csv" onchange="handleFileSelect(event)">
+    <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="ناردنی فایل یان وێنە">📎</button>
+    <textarea id="user-input" placeholder="پرسیار، کۆد، یان فەرمانی وێنە بنووسە..."></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
 </div>
 
+<!-- پەنجەرەی دروستکردنی وێنە -->
+<div id="img-modal" class="modal">
+    <div class="modal-box">
+        <h3 style="color: var(--gold);">🎨 دروستکردنی وێنە بە زیرەکی دەستکرد</h3>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">وەسفی ئەو وێنەیە بنووسە کە دەتەوێت دروستی بکەیت (بە کوردی یان ئینگلیزی):</p>
+        <textarea id="img-prompt-input" style="height: 85px;" placeholder="نموونە: ئۆتۆمبێلێکی وەرزشی ڕەش و ئاڵتوونی لە شەودا لە شاری سلێمانی..."></textarea>
+        <div style="display:flex; gap:8px;">
+            <button class="send-btn" style="flex:1; font-size: 15px;" onclick="submitImagePrompt()">دروستکردن ✨</button>
+            <button class="btn-icon" style="padding: 0 16px;" onclick="document.getElementById('img-modal').style.display='none'">داخستن</button>
+        </div>
+    </div>
+</div>
+
+<!-- پەنجەرەی پەیوەندی زیندوو -->
 <div id="call-overlay">
     <div>
         <h2 style="color: var(--gold);">HALWEST. AI Live</h2>
@@ -163,24 +215,29 @@
     <button class="end-call" onclick="endLiveCall()">کۆتاییهێنان بە پەیوەندی ✖</button>
 </div>
 
-<div id="modal">
+<!-- پەنجەرەی ڕێکخستن -->
+<div id="modal" class="modal">
     <div class="modal-box">
         <h3 style="color: var(--gold);">ڕێکخستنی HALWEST. AI</h3>
         <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">کلیلی Google AI Studio لێرە دابنێ:</p>
-        <input type="text" id="api-key-input" placeholder="کلیلەکە لێرە دابنێ...">
+        <input type="text" id="api-key-input" style="direction:ltr;" placeholder="کلیلەکە لێرە دابنێ...">
         <button class="send-btn" style="width: 100%; font-size: 15px;" onclick="saveKey()">پاشەکەوتکردن</button>
     </div>
 </div>
 
 <script>
     const SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI. 
-    پسپۆڕیت لە ئۆتۆمبێل، هەواڵ، کەشوهەوا، و کۆدنووسین.
-    هەمیشە تەنها بە زمانی کوردی سۆرانی زۆر پاراو و سروشتی و خێرا قسە بکە و وەڵام بدەرەوە. وەڵامەکانت کورت و پوخت بن وەک گفتوگۆی ڕاستەوخۆی تەلەفۆن.`;
+    تۆ پسپۆڕێکی ئاست بەرزیت لە:
+    ١. کۆدنووسین و پڕۆگرامسازی بە هەموو زمانەکان (Python, C++, Swift, Objective-C, HTML/JS, SQL) بە شێوەیەکی زۆر پڕۆفیشناڵ و بێ هەڵە.
+    ٢. شیکردنەوەی وێنە، فایل، PDF، و کۆد بە وردی.
+    ٣. ئۆتۆمبێل، هەواڵ، کەشوهەوا، و هەموو پرسیارێکی گشتی.
+    هەمیشە بە زمانی کوردی سۆرانی زۆر پاراو و جوان وەڵام بدەرەوە. کاتێک بە پەیوەندی دەنگی قسەت لەگەڵ دەکرێت، وەڵامەکانت کورت و پوخت بن.`;
 
     let apiKey = localStorage.getItem("halwest_api_key") || "";
     let chatHistory = [];
-    let isCallActive = false;
+    let currentAttachment = null; // { name, mimeType, base64, textContent, previewUrl }
 
+    let isCallActive = false;
     let liveSocket = null;
     let audioCtx = null;
     let micStream = null;
@@ -188,7 +245,13 @@
     let nextPlayTime = 0;
     let activeSources = [];
 
-    const TEXT_MODELS = ["gemini-2.5-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash-lite"];
+    const PRO_MODELS = [
+        "gemini-2.5-flash",
+        "gemini-3-flash-preview",
+        "gemini-2.5-flash-lite",
+        "gemini-3.5-flash-lite"
+    ];
+
     const LIVE_MODELS = [
         "models/gemini-2.5-flash-native-audio-preview-12-2025",
         "models/gemini-2.5-flash-native-audio-preview-09-2025",
@@ -206,46 +269,231 @@
         localStorage.setItem("halwest_api_key", apiKey);
         document.getElementById("modal").style.display = "none";
     }
+    function openImageModal() {
+        if (!apiKey) { openSettings(); return; }
+        document.getElementById("img-modal").style.display = "flex";
+    }
 
-    function addMessage(text, sender) {
+    // هەڵبژاردن و خوێندنەوەی فایل یان وێنە
+    function handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const bar = document.getElementById("attachment-bar");
+        const nameSpan = document.getElementById("attachment-name");
+        nameSpan.innerText = "📎 " + file.name;
+        bar.style.display = "flex";
+
+        const isImage = file.type.startsWith("image/");
+        const isPdf = file.type === "application/pdf";
+
+        if (isImage || isPdf) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const base64 = reader.result.split(",")[1];
+                currentAttachment = {
+                    name: file.name,
+                    mimeType: file.type,
+                    base64: base64,
+                    previewUrl: isImage ? reader.result : null
+                };
+            };
+            reader.readAsDataURL(file);
+        } else {
+            // فایلە کۆد و دەقییەکان
+            const reader = new FileReader();
+            reader.onload = () => {
+                currentAttachment = {
+                    name: file.name,
+                    mimeType: "text/plain",
+                    textContent: reader.result
+                };
+            };
+            reader.readAsText(file);
+        }
+    }
+
+    function clearAttachment() {
+        currentAttachment = null;
+        document.getElementById("file-input").value = "";
+        document.getElementById("attachment-bar").style.display = "none";
+    }
+
+    function enhanceCodeBlocks(container) {
+        container.querySelectorAll("pre").forEach(pre => {
+            if (pre.parentElement.classList.contains("code-wrap")) return;
+            const wrap = document.createElement("div");
+            wrap.className = "code-wrap";
+            pre.parentNode.insertBefore(wrap, pre);
+            wrap.appendChild(pre);
+
+            const btn = document.createElement("button");
+            btn.className = "copy-code-btn";
+            btn.innerText = "Copy";
+            btn.onclick = () => {
+                navigator.clipboard.writeText(pre.innerText);
+                btn.innerText = "کۆپی کرا ✓";
+                setTimeout(() => btn.innerText = "Copy", 1800);
+            };
+            wrap.appendChild(btn);
+        });
+    }
+
+    function addMessage(text, sender, imageUrl = null) {
         const box = document.getElementById("chat-box");
         const div = document.createElement("div");
         div.className = "msg " + sender;
-        div.innerHTML = sender === "ai" ? (typeof marked !== "undefined" ? marked.parse(text) : text) : text;
+        div.innerHTML = sender === "ai" ? (typeof marked !== "undefined" ? marked.parse(text) : text) : text.replace(/\n/g, "<br>");
+        
+        if (imageUrl) {
+            const img = document.createElement("img");
+            img.src = imageUrl;
+            img.className = "chat-img";
+            div.appendChild(img);
+
+            if (sender === "ai") {
+                const dl = document.createElement("a");
+                dl.href = imageUrl;
+                dl.download = "HALWEST_AI_" + Date.now() + ".png";
+                dl.className = "dl-btn";
+                dl.innerText = "⬇️ داگرتنی وێنە";
+                div.appendChild(dl);
+            }
+        }
+
         box.appendChild(div);
+        if (sender === "ai") enhanceCodeBlocks(div);
         box.scrollTop = box.scrollHeight;
+    }
+
+    // دروستکردنی وێنە بە زیرەکی دەستکرد
+    async function generateAIImage(promptText) {
+        addMessage("🎨 دروستکردنی وێنە: " + promptText, "user");
+        const loading = document.createElement("div");
+        loading.className = "msg ai";
+        loading.innerText = "🎨 HALWEST. AI خەریکی دروستکردنی وێنەکەیە...";
+        document.getElementById("chat-box").appendChild(loading);
+
+        // ١. تاقیکردنەوە بە مۆدێلەکانی Gemini Image Generation
+        const imgModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"];
+        for (const model of imgModels) {
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: "Generate a high quality, detailed image: " + promptText }] }],
+                        generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
+                    })
+                });
+                const data = await res.json();
+                const parts = data.candidates?.[0]?.content?.parts || [];
+                const imgPart = parts.find(p => p.inlineData?.data);
+                if (res.ok && imgPart) {
+                    loading.remove();
+                    const imgUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
+                    addMessage("فەرموو، ئەمەش وێنەکەت:", "ai", imgUrl);
+                    return;
+                }
+            } catch (e) {}
+        }
+
+        // ٢. تاقیکردنەوە بە Imagen 3
+        try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+                body: JSON.stringify({
+                    instances: [{ prompt: promptText }],
+                    parameters: { sampleCount: 1 }
+                })
+            });
+            const data = await res.json();
+            const b64 = data.predictions?.[0]?.bytesBase64Encoded;
+            if (res.ok && b64) {
+                loading.remove();
+                addMessage("فەرموو، ئەمەش وێنەکەت:", "ai", `data:image/png;base64,${b64}`);
+                return;
+            }
+        } catch (e) {}
+
+        loading.remove();
+        addMessage("⚠️ ببوورە، مۆدێلی دروستکردنی وێنە لەسەر پلانە خۆڕاییەکەت بەردەست نەبوو یان سنووردار کراوە.", "ai");
+    }
+
+    function submitImagePrompt() {
+        const prompt = document.getElementById("img-prompt-input").value.trim();
+        if (!prompt) return;
+        document.getElementById("img-prompt-input").value = "";
+        document.getElementById("img-modal").style.display = "none";
+        generateAIImage(prompt);
     }
 
     async function sendMessage() {
         const input = document.getElementById("user-input");
         const text = input.value.trim();
-        if (!text) return;
+        if (!text && !currentAttachment) return;
+
+        // ئەگەر بەکارهێنەر لە چات نووسی "وێنەی ... دروست بکە" و فایلی لەگەڵ نەبوو
+        if (!currentAttachment && (text.startsWith("وێنەی ") || text.startsWith("رەسمی ") || text.startsWith("ڕەسمی ")) && text.includes("دروست")) {
+            input.value = "";
+            await generateAIImage(text);
+            return;
+        }
+
         input.value = "";
-        addMessage(text, "user");
+        const userParts = [];
+        let displayLabel = text;
+
+        if (currentAttachment) {
+            if (currentAttachment.base64) {
+                userParts.push({
+                    inline_data: {
+                        mime_type: currentAttachment.mimeType,
+                        data: currentAttachment.base64
+                    }
+                });
+                displayLabel = (text ? text + "\n" : "") + `📎 [${currentAttachment.name}]`;
+            } else if (currentAttachment.textContent) {
+                const fileBlock = `\n\n--- ناوەڕۆکی فایلی ${currentAttachment.name} ---\n${currentAttachment.textContent}\n--- کۆتایی فایل ---`;
+                userParts.push({ text: (text || "ئەم فایلەم بۆ شیکار بکە:") + fileBlock });
+                displayLabel = (text ? text + "\n" : "") + `📄 [${currentAttachment.name}]`;
+            }
+        }
+
+        if (text && (!currentAttachment || currentAttachment.base64)) {
+            userParts.push({ text: text });
+        } else if (!text && currentAttachment?.base64) {
+            userParts.push({ text: "بە وردی سەیری ئەم فایل/وێنەیە بکە و بە کوردی سۆرانی بۆم شیکار بکە." });
+        }
+
+        const previewImg = currentAttachment?.previewUrl || null;
+        clearAttachment();
+
+        addMessage(displayLabel, "user", previewImg);
         
         const loading = document.createElement("div");
         loading.className = "msg ai";
-        loading.innerText = "...";
+        loading.innerText = "HALWEST. AI شیکاری دەکات...";
         document.getElementById("chat-box").appendChild(loading);
 
-        const tempHistory = [...chatHistory, { role: "user", parts: [{ text }] }];
-        let reply = "⚠️ هەڵەی پەیوەندی";
+        const tempHistory = [...chatHistory, { role: "user", parts: userParts }];
+        let reply = "⚠️ هەڵەی پەیوەندی ڕوویدا.";
 
-        for (const model of TEXT_MODELS) {
+        for (const model of PRO_MODELS) {
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
                     body: JSON.stringify({
                         systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-                        contents: tempHistory,
-                        generationConfig: { thinkingConfig: { thinkingBudget: 0 } }
+                        contents: tempHistory
                     })
                 });
                 const data = await res.json();
                 if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
                     reply = data.candidates[0].content.parts[0].text;
-                    chatHistory.push({ role: "user", parts: [{ text }] });
+                    chatHistory.push({ role: "user", parts: [{ text: displayLabel }] });
                     chatHistory.push({ role: "model", parts: [{ text: reply }] });
                     break;
                 }
@@ -255,6 +503,7 @@
         addMessage(reply, "ai");
     }
 
+    // --- بەشی پەیوەندی زیندوو (WebSocket Live) ---
     function stopAllAudioPlayback() {
         activeSources.forEach(src => { try { src.stop(); } catch (e) {} });
         activeSources = [];
@@ -279,8 +528,7 @@
         const ratio = inRate / outRate;
         const newLength = Math.round(buffer.length / ratio);
         const result = new Float32Array(newLength);
-        let offsetResult = 0;
-        let offsetBuffer = 0;
+        let offsetResult = 0, offsetBuffer = 0;
         while (offsetResult < result.length) {
             const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
             let accum = 0, count = 0;
@@ -339,10 +587,6 @@
         document.getElementById("live-reply").innerText = "";
         document.getElementById("call-overlay").style.display = "flex";
 
-        const orb = document.getElementById("voice-orb");
-        const label = document.getElementById("orb-label");
-        const status = document.getElementById("call-status");
-
         try {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             if (audioCtx.state === "suspended") await audioCtx.resume();
@@ -354,7 +598,7 @@
 
             connectLiveSocket(0);
         } catch (err) {
-            status.innerText = "⚠️ تکایە مۆڵەتی مایکرۆفۆن بدە لە Safari";
+            document.getElementById("call-status").innerText = "⚠️ تکایە مۆڵەتی مایکرۆفۆن بدە لە Safari";
         }
     }
 
@@ -377,7 +621,6 @@
 
         liveSocket.onopen = () => {
             opened = true;
-            // ناردنی ڕێکخستنی سەرەتایی بۆ هێڵی زیندوو
             liveSocket.send(JSON.stringify({
                 setup: {
                     model: modelName,
@@ -404,7 +647,6 @@
             const textData = event.data instanceof Blob ? await event.data.text() : event.data;
             const msg = JSON.parse(textData);
 
-            // ئەگەر بەکارهێنەر قسەی پێ بڕی، سێرڤەر خۆی ئاگادارمان دەکاتەوە و دەنگەکە دەوەستێت
             if (msg.serverContent?.interrupted) {
                 stopAllAudioPlayback();
                 orb.className = "orb listening";
@@ -415,12 +657,8 @@
 
             const parts = msg.serverContent?.modelTurn?.parts || [];
             for (const part of parts) {
-                if (part.inlineData?.data) {
-                    playPCMChunk(part.inlineData.data);
-                }
-                if (part.text) {
-                    document.getElementById("live-reply").innerText += part.text;
-                }
+                if (part.inlineData?.data) playPCMChunk(part.inlineData.data);
+                if (part.text) document.getElementById("live-reply").innerText += part.text;
             }
 
             if (msg.serverContent?.turnComplete) {
@@ -428,14 +666,10 @@
             }
         };
 
-        liveSocket.onerror = () => {
-            if (!opened && isCallActive) connectLiveSocket(modelIndex + 1);
-        };
-
+        liveSocket.onerror = () => { if (!opened && isCallActive) connectLiveSocket(modelIndex + 1); };
         liveSocket.onclose = () => {
-            if (!opened && isCallActive) {
-                connectLiveSocket(modelIndex + 1);
-            } else if (isCallActive) {
+            if (!opened && isCallActive) connectLiveSocket(modelIndex + 1);
+            else if (isCallActive) {
                 status.innerText = "پەیوەندی پچڕا، دووبارە پەیوەندی بکەرەوە.";
                 orb.className = "orb";
             }
@@ -455,8 +689,7 @@
             for (let i = 0; i < inputData.length; i++) sum += inputData[i] * inputData[i];
             const rms = Math.sqrt(sum / inputData.length);
 
-            const orb = document.getElementById("voice-orb");
-            orb.style.transform = `scale(${1 + Math.min(rms * 2.5, 0.25)})`;
+            document.getElementById("voice-orb").style.transform = `scale(${1 + Math.min(rms * 2.5, 0.25)})`;
 
             const pcm16k = downsampleBuffer(inputData, audioCtx.sampleRate, 16000);
             const base64Pcm = floatTo16BitPCMBase64(pcm16k);
