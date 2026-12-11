@@ -127,7 +127,7 @@
         <div class="logo">H</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین (v2)</span>
+            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین (v3)</span>
         </div>
     </div>
     <div class="actions">
@@ -167,7 +167,7 @@
 <script>
     const SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI. 
     تۆ پسپۆڕی تەواویت لە:
-    ١. هەموو جۆرە ئۆتۆمبێلێک، نرخەکان، کێشە میکانیکی و کارەباییەکان. v2
+    ١. هەموو جۆرە ئۆتۆمبێلێک، نرخەکان، کێشە میکانیکی و کارەباییەکان.
     ٢. کۆدنووسین و پڕۆگرامسازی بە هەموو زمانەکان بە شێوەیەکی زۆر پڕۆفیشناڵ.
     ٣. هەواڵ و کەشوهەوای کوردستان و جیهان و هەموو پرسیارێکی گشتی.
     بە کوردییەکی سۆرانی زۆر پاراو و جوان وەڵام بدەرەوە. کاتێک بە پەیوەندی دەنگی قسەت لەگەڵ دەکرێت، وەڵامەکانت کورت و پوخت و سروشتی بن وەک قسەکردنی تەلەفۆن.`;
@@ -202,14 +202,14 @@
         if (!apiKey) { openSettings(); return "تکایە سەرەتا کلیلی API دابنێ."; }
         
         const tempHistory = [...chatHistory, { role: "user", parts: [{ text: promptText }] }];
-        const baseUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+        const baseUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
         const bodyData = JSON.stringify({
             systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents: tempHistory
+            contents: tempHistory,
+            tools: [{ googleSearch: {} }]
         });
 
         try {
-            // تاقیکردنەوە بە header (بۆ کلیلی AQ.Ab8...)
             let res = await fetch(baseUrl, {
                 method: "POST",
                 headers: {
@@ -219,7 +219,6 @@
                 body: bodyData
             });
 
-            // ئەگەر سەرکەوتوو نەبوو، تاقیکردنەوە بە URL parameter (بۆ کلیلی AIza...)
             if (!res.ok) {
                 res = await fetch(`${baseUrl}?key=${encodeURIComponent(apiKey)}`, {
                     method: "POST",
