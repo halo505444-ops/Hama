@@ -3,245 +3,402 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HALWEST. AI Pro</title>
+    <title>HALWEST. AI // CYBER-ROBOT v17</title>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
         :root {
-            --bg: #0b0c10;
-            --card: #161822;
-            --gold: #f5b041;
-            --gold-glow: rgba(245, 176, 65, 0.35);
-            --text: #f0f2f5;
-            --muted: #9aa0a6;
+            --bg: #030504;
+            --card: #080d0a;
+            --neon: #00ff41;
+            --cyan: #00f3ff;
+            --danger: #ff2a55;
+            --neon-glow: rgba(0, 255, 65, 0.35);
+            --cyan-glow: rgba(0, 243, 255, 0.4);
+            --text: #d8ffe2;
+            --muted: #5c8a68;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-        body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, system-ui, monospace; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-image: 
+                linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
         
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 1px, transparent 1px, transparent 3px);
+            pointer-events: none;
+            z-index: 999;
+        }
+
         header {
             background: var(--card);
-            padding: 12px 14px;
+            padding: 10px 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid rgba(245, 176, 65, 0.25);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.45);
+            border-bottom: 1px solid var(--neon);
+            box-shadow: 0 0 18px rgba(0, 255, 65, 0.2);
             z-index: 20;
         }
-        .brand { display: flex; align-items: center; gap: 9px; }
+        .brand { display: flex; align-items: center; gap: 8px; }
         .logo {
-            width: 36px; height: 36px; border-radius: 11px;
-            background: linear-gradient(135deg, #f5b041, #d68910);
-            color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center;
-            font-size: 17px; box-shadow: 0 0 15px var(--gold-glow);
+            width: 36px; height: 36px; border-radius: 6px;
+            background: #020804;
+            border: 1.5px solid var(--neon);
+            color: var(--neon); font-weight: 900; display: flex; align-items: center; justify-content: center;
+            font-size: 16px; box-shadow: 0 0 12px var(--neon-glow);
         }
-        .brand h1 { font-size: 16px; letter-spacing: 0.4px; color: var(--gold); }
-        .brand span { font-size: 10px; color: var(--muted); display: block; }
+        .brand h1 { font-size: 15px; letter-spacing: 1px; color: var(--neon); text-shadow: 0 0 8px var(--neon-glow); }
+        .brand span { font-size: 10px; color: var(--cyan); display: block; direction: ltr; text-align: right; }
         
-        .actions { display: flex; gap: 6px; }
+        .actions { display: flex; gap: 5px; }
         .btn-icon {
-            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
-            color: var(--text); padding: 7px 10px; border-radius: 11px; cursor: pointer; font-size: 13px;
+            background: #050c07; border: 1px solid rgba(0, 255, 65, 0.4);
+            color: var(--neon); padding: 7px 9px; border-radius: 6px; cursor: pointer; font-size: 12px;
         }
         .btn-call {
-            background: linear-gradient(135deg, #27ae60, #1e8449); border: none;
-            color: white; font-weight: bold; display: flex; align-items: center; gap: 5px;
-            box-shadow: 0 0 12px rgba(39, 174, 96, 0.4);
+            background: rgba(0, 255, 65, 0.14); border: 1px solid var(--neon);
+            color: var(--neon); font-weight: bold; display: flex; align-items: center; gap: 4px;
+            box-shadow: 0 0 12px var(--neon-glow);
         }
         .btn-img {
-            background: linear-gradient(135deg, #8e44ad, #6c3483); border: none;
-            color: white; font-weight: bold;
+            background: rgba(0, 243, 255, 0.12); border: 1px solid var(--cyan);
+            color: var(--cyan); font-weight: bold;
         }
 
-        #live-bar {
+        /* پانێڵی ڕۆبۆتی زیندوو (60fps GPU Accelerated - بێ لاگ) */
+        #robot-stage {
             display: none;
-            background: linear-gradient(90deg, #161b29, #1f273d);
-            border-bottom: 1px solid var(--gold);
-            padding: 10px 14px;
+            background: radial-gradient(circle at center, #0a1912 0%, #030604 100%);
+            border-bottom: 1.5px solid var(--cyan);
+            padding: 12px 14px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 25px rgba(0, 243, 255, 0.2);
+            z-index: 15;
+            position: relative;
+        }
+        .robot-head-wrap {
+            will-change: transform;
+            animation: robotFloat 3.2s ease-in-out infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        @keyframes robotFloat {
+            0%, 100% { transform: translate3d(0, 0px, 0); }
+            50% { transform: translate3d(0, -4px, 0); }
+        }
+        .robot-antenna {
+            width: 3px; height: 12px; background: var(--neon); position: relative;
+        }
+        .robot-antenna::before {
+            content: ""; position: absolute; top: -6px; left: -3.5px;
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--neon); box-shadow: 0 0 10px var(--neon);
+        }
+        .robot-head {
+            width: 126px; height: 86px;
+            background: #040a07;
+            border: 2px solid var(--neon);
+            border-radius: 18px;
+            box-shadow: 0 0 18px var(--neon-glow), inset 0 0 14px rgba(0, 255, 65, 0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px 12px 16px;
+            position: relative;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .robot-head.speaking {
+            border-color: var(--cyan);
+            box-shadow: 0 0 22px var(--cyan-glow), inset 0 0 16px rgba(0, 243, 255, 0.2);
+        }
+        .robot-head.speaking .robot-eye {
+            background: var(--cyan);
+            box-shadow: 0 0 12px var(--cyan);
+        }
+        .robot-head.speaking .mouth-bar {
+            background: var(--cyan);
+            box-shadow: 0 0 8px var(--cyan);
+        }
+        /* گوێچکەکانی ڕۆبۆت */
+        .robot-head::before, .robot-head::after {
+            content: ""; position: absolute; top: 26px;
+            width: 6px; height: 30px; background: #07140c;
+            border: 1.5px solid inherit; border-radius: 4px;
+        }
+        .robot-head::before { left: -9px; }
+        .robot-head::after { right: -9px; }
+
+        .robot-eyes {
+            width: 100%; display: flex; justify-content: space-around; align-items: center;
+        }
+        .robot-eye {
+            width: 24px; height: 16px;
+            background: var(--neon);
+            border-radius: 6px;
+            box-shadow: 0 0 12px var(--neon);
+            will-change: transform;
+            animation: robotBlink 4.5s infinite;
+            transition: background 0.2s ease;
+        }
+        @keyframes robotBlink {
+            0%, 94%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.08); }
+        }
+
+        /* دەمی ڕۆبۆت (شەپۆلی دەنگی خێرا و ساف) */
+        .robot-mouth {
+            width: 74px; height: 22px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 255, 65, 0.25);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 0 6px;
+            direction: ltr;
+        }
+        .mouth-bar {
+            width: 5px; height: 4px;
+            background: var(--neon);
+            border-radius: 3px;
+            will-change: transform;
+            transform: scaleY(1);
+            transition: background 0.2s ease;
+        }
+
+        .robot-hud-bottom {
+            width: 100%;
+            display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-            z-index: 15;
+            margin-top: 10px;
+            gap: 8px;
         }
-        .live-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-        .mini-orb {
-            width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
-            background: radial-gradient(circle, #f5b041, #b7791f);
-            display: flex; align-items: center; justify-content: center; font-size: 20px;
-            transition: transform 0.08s ease, background 0.2s ease;
+        .hud-status {
+            flex: 1;
+            font-size: 12px;
+            color: var(--neon);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: right;
         }
-        .mini-orb.listening { background: radial-gradient(circle, #2ecc71, #1e8449); box-shadow: 0 0 18px rgba(46,204,113,0.7); }
-        .mini-orb.speaking { background: radial-gradient(circle, #3498db, #1f618d); box-shadow: 0 0 18px rgba(52,152,219,0.7); }
-        .live-info { overflow: hidden; text-align: right; }
-        .live-info strong { color: var(--gold); font-size: 13px; display: block; }
-        .live-info span { color: #d0d5dd; font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .end-call-mini {
-            background: #e74c3c; color: white; border: none; padding: 8px 14px;
-            border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; flex-shrink: 0;
+            background: rgba(255, 42, 85, 0.18); color: var(--danger); border: 1px solid var(--danger);
+            padding: 5px 11px; border-radius: 6px; font-size: 11.5px; font-weight: bold; cursor: pointer; flex-shrink: 0;
         }
 
         #chat-box {
             flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px;
         }
         .msg {
-            max-width: 88%; padding: 12px 15px; border-radius: 18px; line-height: 1.65; font-size: 15px;
-            word-wrap: break-word; animation: fadeIn 0.25s ease;
+            max-width: 90%; padding: 12px 14px; border-radius: 8px; line-height: 1.65; font-size: 14.5px;
+            word-wrap: break-word; animation: fadeIn 0.2s ease; position: relative;
         }
         .user {
-            align-self: flex-start; background: linear-gradient(135deg, #f5b041, #d68910);
-            color: #0b0c10; font-weight: 500; border-bottom-right-radius: 4px;
+            align-self: flex-start;
+            background: rgba(0, 255, 65, 0.12);
+            border: 1px solid var(--neon);
+            color: #e8ffed;
+        }
+        .user::before {
+            content: "root@halwest:~# ";
+            color: var(--neon); font-weight: bold; font-size: 12px; display: block; margin-bottom: 4px;
+            direction: ltr; text-align: left;
         }
         .ai {
-            align-self: flex-end; background: var(--card); border: 1px solid rgba(255,255,255,0.08);
-            border-bottom-left-radius: 4px;
+            align-self: flex-end;
+            background: var(--card);
+            border: 1px solid rgba(0, 243, 255, 0.35);
         }
+        .ai::before {
+            content: "[SYS://HALWEST_CORE]";
+            color: var(--cyan); font-size: 11px; display: block; margin-bottom: 4px;
+            direction: ltr; text-align: left;
+        }
+
         .code-wrap { position: relative; margin: 10px 0; }
         .copy-code-btn {
-            position: absolute; top: 6px; right: 6px; background: #2c3040; color: #f5b041;
-            border: 1px solid rgba(245,176,65,0.4); border-radius: 6px; padding: 3px 8px;
+            position: absolute; top: 6px; right: 6px; background: #041208; color: var(--neon);
+            border: 1px solid var(--neon); border-radius: 4px; padding: 3px 8px;
             font-size: 11px; cursor: pointer; z-index: 5;
         }
         .ai pre {
-            background: #050608; padding: 28px 12px 12px 12px; border-radius: 10px; overflow-x: auto;
-            direction: ltr; text-align: left; border: 1px solid #2c3040;
+            background: #020403; padding: 28px 12px 12px 12px; border-radius: 6px; overflow-x: auto;
+            direction: ltr; text-align: left; border: 1px solid rgba(0, 255, 65, 0.35);
         }
-        .ai code { font-family: monospace; font-size: 13px; color: #5dade2; }
+        .ai code { font-family: 'Courier New', monospace; font-size: 13px; color: var(--neon); }
+        
         .msg img.chat-img {
-            width: 100%; max-width: 320px; border-radius: 12px; margin-top: 8px; display: block;
-            border: 1px solid rgba(245, 176, 65, 0.4); background: #090a0f; min-height: 150px;
+            width: 100%; max-width: 330px; border-radius: 6px; margin-top: 8px; display: block;
+            border: 1px solid var(--cyan); background: #020403;
         }
         .dl-btn {
             display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
-            background: linear-gradient(135deg, #f5b041, #d68910); color: #000; border: none;
-            padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer;
+            background: rgba(0, 255, 65, 0.15); color: var(--neon); border: 1px solid var(--neon);
+            padding: 8px 14px; border-radius: 6px; font-size: 12.5px; font-weight: bold; cursor: pointer;
         }
 
         #attachment-bar {
-            display: none; background: #1e2130; padding: 8px 14px; border-top: 1px solid rgba(245,176,65,0.3);
-            justify-content: space-between; align-items: center; font-size: 13px; color: var(--gold);
+            display: none; background: #07140c; padding: 8px 14px; border-top: 1px solid var(--neon);
+            justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--neon);
         }
         #attachment-bar button {
-            background: #e74c3c; color: white; border: none; border-radius: 6px; padding: 2px 8px; cursor: pointer;
+            background: rgba(255, 42, 85, 0.2); color: var(--danger); border: 1px solid var(--danger);
+            border-radius: 4px; padding: 2px 8px; cursor: pointer;
         }
 
         .input-area {
             background: var(--card); padding: 10px; display: flex; gap: 7px; align-items: center;
-            border-top: 1px solid rgba(255,255,255,0.08);
+            border-top: 1px solid rgba(0, 255, 65, 0.35);
         }
         .attach-btn {
-            background: rgba(255,255,255,0.08); color: var(--gold); border: 1px solid rgba(245,176,65,0.3);
-            width: 44px; height: 46px; border-radius: 13px; font-size: 19px; cursor: pointer;
+            background: #040a06; color: var(--cyan); border: 1px solid var(--cyan);
+            width: 44px; height: 46px; border-radius: 6px; font-size: 18px; cursor: pointer;
         }
         textarea {
-            flex: 1; background: #0b0c10; border: 1px solid rgba(255,255,255,0.15);
-            color: var(--text); padding: 11px; border-radius: 13px; resize: none; height: 46px;
-            font-size: 15px; outline: none;
+            flex: 1; background: #020403; border: 1px solid rgba(0, 255, 65, 0.45);
+            color: var(--neon); padding: 11px; border-radius: 6px; resize: none; height: 46px;
+            font-size: 14.5px; outline: none;
         }
-        textarea:focus { border-color: var(--gold); }
+        textarea::placeholder { color: var(--muted); }
         .send-btn {
-            background: var(--gold); color: #000; border: none; width: 46px; height: 46px;
-            border-radius: 13px; font-weight: bold; font-size: 18px; cursor: pointer;
+            background: var(--neon); color: #020403; border: none; width: 46px; height: 46px;
+            border-radius: 6px; font-weight: 900; font-size: 18px; cursor: pointer;
         }
 
         .modal {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none;
+            position: fixed; inset: 0; background: rgba(0, 5, 2, 0.9); display: none;
             align-items: center; justify-content: center; padding: 20px; z-index: 200;
         }
         .modal-box {
-            background: var(--card); padding: 22px; border-radius: 18px; width: 100%; max-width: 400px;
-            border: 1px solid var(--gold);
+            background: var(--card); padding: 22px; border-radius: 8px; width: 100%; max-width: 400px;
+            border: 1px solid var(--neon);
         }
         .modal-box input, .modal-box textarea {
-            width: 100%; padding: 12px; margin: 12px 0; border-radius: 10px;
-            background: #0b0c10; border: 1px solid #333; color: white;
+            width: 100%; padding: 12px; margin: 12px 0; border-radius: 6px;
+            background: #020403; border: 1px solid var(--neon); color: var(--neon);
         }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
 
 <header>
     <div class="brand">
-        <div class="logo">H</div>
+        <div class="logo">&gt;_</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>کۆد • وێنە • فایل • Live (v14 Pro)</span>
+            <span>CYBER-ROBOT // v17.0</span>
         </div>
     </div>
     <div class="actions">
-        <button class="btn-icon btn-img" onclick="openImageModal()">🎨 وێنە</button>
-        <button class="btn-icon btn-call" id="header-call-btn" onclick="startLiveCall()">📞 پەیوەندی</button>
+        <button class="btn-icon btn-img" onclick="openImageModal()">🎨 IMG</button>
+        <button class="btn-icon btn-call" id="header-call-btn" onclick="startLiveCall()">🤖 LIVE</button>
+        <button class="btn-icon" onclick="clearAllChat()" title="پاککردنەوە">🗑️</button>
         <button class="btn-icon" onclick="openSettings()">⚙️</button>
     </div>
 </header>
 
-<div id="live-bar">
-    <div class="live-left">
-        <div class="mini-orb" id="voice-orb">🎙️</div>
-        <div class="live-info">
-            <strong id="live-title">HALWEST. AI Live</strong>
-            <span id="call-status">پەیوەندی دەبەسترێت...</span>
+<!-- ڕووخساری ڕۆبۆتی زیندوو لە کاتی Live -->
+<div id="robot-stage">
+    <div class="robot-head-wrap">
+        <div class="robot-antenna"></div>
+        <div class="robot-head" id="robot-head">
+            <div class="robot-eyes">
+                <div class="robot-eye" id="eye-left"></div>
+                <div class="robot-eye" id="eye-right"></div>
+            </div>
+            <div class="robot-mouth" id="robot-mouth">
+                <div class="mouth-bar"></div>
+                <div class="mouth-bar"></div>
+                <div class="mouth-bar"></div>
+                <div class="mouth-bar"></div>
+                <div class="mouth-bar"></div>
+                <div class="mouth-bar"></div>
+                <div class="mouth-bar"></div>
+            </div>
         </div>
     </div>
-    <button class="end-call-mini" onclick="endLiveCall()">داخستن ✖</button>
+    <div class="robot-hud-bottom">
+        <div class="hud-status" id="call-status">⚡ بەستنەوەی ڕۆبۆت...</div>
+        <button class="end-call-mini" onclick="endLiveCall()">TERMINATE ✖</button>
+    </div>
 </div>
 
-<div id="chat-box">
-    <div class="msg ai">سڵاو! بەخێربێیت بۆ <b>HALWEST. AI Pro (v14)</b>.<br>• دەنگی Live سافتر و جێگیرتر کراوە.<br>• هەم بە چات و هەم لە کاتی <b>📞 پەیوەندی دەنگیدا</b> بڵێ <b>"ڕەسمێکم بۆ دروستبکە"</b>، یەکسەر وێنەکە دروست دەکات و دەیخاتە ناو چاتەکە!</div>
-</div>
+<div id="chat-box"></div>
 
 <div id="attachment-bar">
-    <span id="attachment-name">فایلێک هەڵبژێردرا</span>
-    <button onclick="clearAttachment()">لابردن ✖</button>
+    <span id="attachment-name">FILE_LOADED</span>
+    <button onclick="clearAttachment()">ABORT ✖</button>
 </div>
 
 <div class="input-area">
     <input type="file" id="file-input" style="display:none" accept="image/*,.pdf,.txt,.js,.py,.html,.css,.json,.cpp,.c,.swift,.mm,.xm,.sql,.md,.csv" onchange="handleFileSelect(event)">
-    <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="ناردنی فایل یان وێنە">📎</button>
-    <textarea id="user-input" placeholder="پرسیار، کۆد، یان فەرمانی ڕەسم بنووسە..."></textarea>
+    <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="بارکردنی فایل">📎</button>
+    <textarea id="user-input" placeholder="فەرمان بنووسە یان داوای وێنە و کۆد بکە..."></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
 </div>
 
 <div id="img-modal" class="modal">
     <div class="modal-box">
-        <h3 style="color: var(--gold);">🎨 دروستکردنی وێنە</h3>
-        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">وەسفی وێنەکە بنووسە (بە کوردی یان ئینگلیزی):</p>
+        <h3 style="color: var(--cyan);">[IMG_GENERATOR // AI_RENDER]</h3>
+        <p style="font-size: 12.5px; color: var(--muted); margin-top: 6px;">وەسفی وێنەکە بنووسە بۆ دروستکردن:</p>
         <textarea id="img-prompt-input" style="height: 85px;" placeholder="نموونە: دیمەنێکی سروشتی جوانی کوردستان لە کاتی خۆرئاوابووندا..."></textarea>
         <div style="display:flex; gap:8px;">
-            <button class="send-btn" style="flex:1; font-size: 15px;" onclick="submitImagePrompt()">دروستکردن ✨</button>
-            <button class="btn-icon" style="padding: 0 16px;" onclick="document.getElementById('img-modal').style.display='none'">داخستن</button>
+            <button class="send-btn" style="flex:1; font-size: 14px;" onclick="submitImagePrompt()">EXECUTE ⚡</button>
+            <button class="btn-icon" style="padding: 0 16px;" onclick="document.getElementById('img-modal').style.display='none'">CANCEL</button>
         </div>
     </div>
 </div>
 
 <div id="modal" class="modal">
     <div class="modal-box">
-        <h3 style="color: var(--gold);">ڕێکخستنی HALWEST. AI</h3>
-        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">کلیلی Google AI Studio لێرە دابنێ:</p>
-        <input type="text" id="api-key-input" style="direction:ltr;" placeholder="کلیلەکە لێرە دابنێ...">
-        <button class="send-btn" style="width: 100%; font-size: 15px;" onclick="saveKey()">پاشەکەوتکردن</button>
+        <h3 style="color: var(--neon);">[SYSTEM_CONFIG // API_KEY]</h3>
+        <p style="font-size: 12.5px; color: var(--muted); margin-top: 6px;">کلیلی Google AI Studio داخل بکە:</p>
+        <input type="text" id="api-key-input" style="direction:ltr;" placeholder="AIzaSy...">
+        <button class="send-btn" style="width: 100%; font-size: 14px;" onclick="saveKey()">SAVE_KEY</button>
     </div>
 </div>
 
 <script>
-    const SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI. 
-    تۆ پسپۆڕێکی ئاست بەرزیت لە کۆدنووسین، شیکردنەوەی وێنە و فایل، ئۆتۆمبێل، و هەموو پرسیارێکی گشتی.
-    هەمیشە بە زمانی کوردی سۆرانی زۆر پاراو و جوان وەڵام بدەرەوە.
-    زۆر گرنگ: هەر کاتێک بەکارهێنەر داوای دروستکردنی وێنە یان ڕەسمی کرد، بە هیچ شێوەیەک تەنها وەسفی مەکە؛ بەڵکو دەستبەجێ فەنکشنی generate_image بانگ بکە و بە کوردی پێی بڵێ فەرموو ئێستا وێنەکەت بۆ دروست دەکەم.`;
+    const SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI (وەشانی Cyber-Robot).
+    تۆ پسپۆڕێکی ئاست بەرزیت لە کۆدنووسین، ئاسایشی سایبەر، شیکردنەوەی وێنە و فایل، ئۆتۆمبێل، و هەموو پرسیارێکی گشتی.
+    هەمیشە تەنها بە زمانی کوردی سۆرانی زۆر پاراو و ڕوون وەڵام بدەرەوە.
+    زۆر گرنگ: هەر کاتێک بەکارهێنەر داوای دروستکردنی وێنە یان ڕەسمی کرد، دەستبەجێ فەنکشنی generate_image بانگ بکە و بە کوردی بڵێ فەرموو ئێستا وێنەکەت بۆ دروست دەکەم.`;
 
     let apiKey = localStorage.getItem("halwest_api_key") || "";
-    let chatHistory = [];
+    let chatHistory = JSON.parse(localStorage.getItem("halwest_history") || "[]");
     let currentAttachment = null;
 
     let isCallActive = false;
     let liveSocket = null;
     let audioCtx = null;
+    let outAnalyser = null;
     let micStream = null;
     let micProcessor = null;
     let nextPlayTime = 0;
     let activeSources = [];
     let liveTranscriptBuffer = "";
-    let pcmSendQueue = [];
+    let lastLiveImageTriggerTime = 0;
+    let animFrameId = null;
+    let currentMicLevel = 0;
 
     const PRO_MODELS = [
         "gemini-2.5-flash",
@@ -256,7 +413,28 @@
         "models/gemini-2.0-flash-exp"
     ];
 
-    if (!apiKey) openSettings();
+    window.addEventListener("DOMContentLoaded", () => {
+        if (!apiKey) openSettings();
+        if (chatHistory.length === 0) {
+            renderMessage("سیستەمی <b>HALWEST. AI [CYBER-ROBOT v17]</b> ئامادەیە.<br>• پەنجە بنێ بە <b>🤖 LIVE</b> تا ڕۆبۆتە زیندووەکە بە بێ لاگ قسەت لەگەڵ بکات.<br>• دروستکردنی وێنە، کۆدنووسین، و شیکردنەوەی فایل (📎).", "ai");
+        } else {
+            chatHistory.forEach(item => {
+                const txt = item.parts?.[0]?.text || "";
+                if (txt) renderMessage(txt, item.role === "user" ? "user" : "ai");
+            });
+        }
+    });
+
+    function saveHistoryToLocal() {
+        try { localStorage.setItem("halwest_history", JSON.stringify(chatHistory.slice(-30))); } catch (e) {}
+    }
+
+    function clearAllChat() {
+        chatHistory = [];
+        localStorage.removeItem("halwest_history");
+        document.getElementById("chat-box").innerHTML = "";
+        renderMessage("تێرمیناڵ پاک کرایەوە. چاوەڕێی فەرمانم...", "ai");
+    }
 
     function openSettings() {
         document.getElementById("api-key-input").value = apiKey;
@@ -274,18 +452,15 @@
 
     async function saveImageToDevice(imageUrl, btnElement) {
         const oldText = btnElement.innerText;
-        btnElement.innerText = "⏳ چاوەڕێ بە...";
+        btnElement.innerText = "⏳ DOWNLOADING...";
         try {
             const res = await fetch(imageUrl);
             const blob = await res.blob();
-            const file = new File([blob], "HALWEST_AI_" + Date.now() + ".png", { type: "image/png" });
+            const file = new File([blob], "HALWEST_ROBOT_" + Date.now() + ".png", { type: "image/png" });
 
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({
-                    files: [file],
-                    title: "HALWEST. AI Image"
-                });
-                btnElement.innerText = "✓ پاشەکەوت کرا";
+                await navigator.share({ files: [file], title: "HALWEST. AI Image" });
+                btnElement.innerText = "✓ SAVED";
                 setTimeout(() => btnElement.innerText = oldText, 2000);
                 return;
             }
@@ -293,7 +468,7 @@
 
         const win = window.open();
         if (win) {
-            win.document.write(`<body style="margin:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;color:#f5b041;font-family:sans-serif;"><p style="margin-bottom:12px;">پەنجەت لەسەر وێنەکە ڕابگرە و Save to Photos دابگرە</p><img src="${imageUrl}" style="max-width:95%;max-height:85vh;border-radius:12px;"/></body>`);
+            win.document.write(`<body style="margin:0;background:#030504;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;color:#00ff41;font-family:monospace;"><p style="margin-bottom:12px;">پەنجەت لەسەر وێنەکە ڕابگرە و Save to Photos دابگرە</p><img src="${imageUrl}" style="max-width:95%;max-height:85vh;border:1px solid #00ff41;"/></body>`);
         }
         btnElement.innerText = oldText;
     }
@@ -302,7 +477,7 @@
         const file = event.target.files[0];
         if (!file) return;
 
-        document.getElementById("attachment-name").innerText = "📎 " + file.name;
+        document.getElementById("attachment-name").innerText = "📎 LOADED: " + file.name;
         document.getElementById("attachment-bar").style.display = "flex";
 
         const isImage = file.type.startsWith("image/");
@@ -348,17 +523,17 @@
 
             const btn = document.createElement("button");
             btn.className = "copy-code-btn";
-            btn.innerText = "Copy";
+            btn.innerText = "COPY_CODE";
             btn.onclick = () => {
                 navigator.clipboard.writeText(pre.innerText);
-                btn.innerText = "کۆپی کرا ✓";
-                setTimeout(() => btn.innerText = "Copy", 1800);
+                btn.innerText = "COPIED ✓";
+                setTimeout(() => btn.innerText = "COPY_CODE", 1800);
             };
             wrap.appendChild(btn);
         });
     }
 
-    function addMessage(text, sender, imageUrl = null) {
+    function renderMessage(text, sender, imageUrl = null) {
         const box = document.getElementById("chat-box");
         const div = document.createElement("div");
         div.className = "msg " + sender;
@@ -373,7 +548,7 @@
             if (sender === "ai") {
                 const dl = document.createElement("button");
                 dl.className = "dl-btn";
-                dl.innerText = "⬇️ داگرتن / پاشەکەوتکردن لە ئایفۆن";
+                dl.innerText = "⬇️ SAVE_IMAGE // داگرتن";
                 dl.onclick = () => saveImageToDevice(imageUrl, dl);
                 div.appendChild(dl);
             }
@@ -391,7 +566,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: `Translate and expand this image request into a concise, vivid English image generation prompt (max 35 words, return ONLY the English prompt, nothing else): "${kurdishPrompt}"` }] }]
+                        contents: [{ parts: [{ text: `Translate and refine this image request into a clean, vivid English image generation prompt (max 30 words, ONLY return the English prompt): "${kurdishPrompt}"` }] }]
                     })
                 });
                 const data = await res.json();
@@ -403,15 +578,18 @@
     }
 
     async function generateAIImage(promptText) {
-        addMessage("🎨 دروستکردنی وێنە: " + promptText, "user");
+        if (Date.now() - lastLiveImageTriggerTime < 4000) return;
+        lastLiveImageTriggerTime = Date.now();
+
+        renderMessage("🎨 [RENDER_IMG]: " + promptText, "user");
         const loading = document.createElement("div");
         loading.className = "msg ai";
-        loading.innerText = "🎨 HALWEST. AI خەریکی دروستکردنی وێنەکەیە...";
+        loading.innerText = "⚡ RENDERING_IMAGE... تکایە چاوەڕێ بە...";
         document.getElementById("chat-box").appendChild(loading);
+        document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
 
         const englishPrompt = await translatePromptToEnglish(promptText);
 
-        // ١. Gemini Native Image Generation
         const imgModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"];
         for (const model of imgModels) {
             try {
@@ -429,37 +607,30 @@
                 if (res.ok && imgPart) {
                     loading.remove();
                     const imgUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
-                    addMessage("فەرموو، ئەمەش وێنەکەت:", "ai", imgUrl);
+                    renderMessage("فەرموو، وێنەکەت ئامادەیە:", "ai", imgUrl);
                     return;
                 }
             } catch (e) {}
         }
 
-        // ٢. Imagen 3
         try {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-                body: JSON.stringify({
-                    instances: [{ prompt: englishPrompt }],
-                    parameters: { sampleCount: 1 }
-                })
-            });
-            const data = await res.json();
-            const b64 = data.predictions?.[0]?.bytesBase64Encoded;
-            if (res.ok && b64) {
-                loading.remove();
-                addMessage("فەرموو، ئەمەش وێنەکەت:", "ai", `data:image/png;base64,${b64}`);
+            const seed = Math.floor(Math.random() * 9999999);
+            const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(englishPrompt)}?model=flux&width=1024&height=1024&seed=${seed}&nologo=true&enhance=true`;
+            const imgRes = await fetch(url);
+            if (imgRes.ok) {
+                const blob = await imgRes.blob();
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    loading.remove();
+                    renderMessage("فەرموو، وێنەکەت ئامادەیە:", "ai", reader.result);
+                };
+                reader.readAsDataURL(blob);
                 return;
             }
         } catch (e) {}
 
-        // ٣. هێڵی خۆڕایی پشتیوان (Pollinations) بۆ دڵنیابوون لە دروستبوونی وێنە لە هەموو بارودۆخێکدا
-        const seed = Math.floor(Math.random() * 999999);
-        const fallbackUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(englishPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
-        
         loading.remove();
-        addMessage("فەرموو، ئەمەش وێنەکەت:", "ai", fallbackUrl);
+        renderMessage("⚠️ ERROR: هێڵی دروستکردنی وێنە وەڵامی نەدایەوە، دووبارە هەوڵ بدە.", "ai");
     }
 
     function submitImagePrompt() {
@@ -470,7 +641,6 @@
         generateAIImage(prompt);
     }
 
-    // ناسینەوەی هەموو شێوازەکانی داواکردنی وێنە لە چاتدا
     function isImageRequest(text) {
         const t = text.toLowerCase();
         const hasImgWord = /(وێنە|ڕەسم|رەسم|وینە|وێنه|ڕەسمە|رەسمە|image|photo|picture|draw)/.test(t);
@@ -503,7 +673,7 @@
                 });
                 displayLabel = (text ? text + "\n" : "") + `📎 [${currentAttachment.name}]`;
             } else if (currentAttachment.textContent) {
-                const fileBlock = `\n\n--- ناوەڕۆکی فایلی ${currentAttachment.name} ---\n${currentAttachment.textContent}\n--- کۆتایی فایل ---`;
+                const fileBlock = `\n\n--- FILE: ${currentAttachment.name} ---\n${currentAttachment.textContent}\n--- EOF ---`;
                 userParts.push({ text: (text || "ئەم فایلەم بۆ شیکار بکە:") + fileBlock });
                 displayLabel = (text ? text + "\n" : "") + `📄 [${currentAttachment.name}]`;
             }
@@ -518,40 +688,78 @@
         const previewImg = currentAttachment?.previewUrl || null;
         clearAttachment();
 
-        addMessage(displayLabel, "user", previewImg);
+        renderMessage(displayLabel, "user", previewImg);
         
         const loading = document.createElement("div");
         loading.className = "msg ai";
-        loading.innerText = "HALWEST. AI بیر دەکاتەوە...";
+        loading.innerText = "PROCESSING_DATA...";
         document.getElementById("chat-box").appendChild(loading);
 
-        const tempHistory = [...chatHistory, { role: "user", parts: userParts }];
-        let reply = "⚠️ هەڵەی پەیوەندی ڕوویدا.";
+        const tempHistory = [...chatHistory.slice(-16), { role: "user", parts: userParts }];
+        let reply = "⚠️ CONNECTION_ERROR.";
 
         for (const model of PRO_MODELS) {
             try {
+                const bodyPayload = {
+                    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                    contents: tempHistory
+                };
+                if (!previewImg) {
+                    bodyPayload.tools = [{ google_search: {} }];
+                }
+
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-                    body: JSON.stringify({
-                        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-                        contents: tempHistory
-                    })
+                    body: JSON.stringify(bodyPayload)
                 });
                 const data = await res.json();
-                if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-                    reply = data.candidates[0].content.parts[0].text;
+                const parts = data.candidates?.[0]?.content?.parts || [];
+                const visibleText = parts.filter(p => !p.thought && p.text).map(p => p.text).join("\n");
+
+                if (res.ok && visibleText) {
+                    reply = visibleText;
                     chatHistory.push({ role: "user", parts: [{ text: displayLabel }] });
                     chatHistory.push({ role: "model", parts: [{ text: reply }] });
+                    saveHistoryToLocal();
                     break;
                 }
             } catch (e) {}
         }
         loading.remove();
-        addMessage(reply, "ai");
+        renderMessage(reply, "ai");
     }
 
-    // --- بەشی پەیوەندی زیندوو (بە دەنگی ساف و جێگیر + دروستکردنی وێنە بە دەنگ) ---
+    // --- جوڵەی 60fps بێ لاگ بۆ ڕووخساری ڕۆبۆتەکە ---
+    function startRobotLipSyncLoop() {
+        const bars = document.querySelectorAll("#robot-mouth .mouth-bar");
+        const freqData = new Uint8Array(32);
+        const weights = [0.45, 0.75, 1.0, 1.2, 1.0, 0.75, 0.45];
+
+        function animate() {
+            if (!isCallActive) return;
+
+            let energy = 0;
+            if (activeSources.length > 0 && outAnalyser) {
+                outAnalyser.getByteFrequencyData(freqData);
+                let sum = 0;
+                for (let i = 1; i < 12; i++) sum += freqData[i];
+                energy = (sum / 11) / 255;
+            } else {
+                energy = Math.min(currentMicLevel * 3.5, 0.7);
+            }
+
+            for (let i = 0; i < bars.length; i++) {
+                const wave = Math.sin(performance.now() * 0.025 + i) * 0.25 + 0.85;
+                const scaleY = 1 + (energy * 3.4 * weights[i] * wave);
+                bars[i].style.transform = `scaleY(${Math.max(1, Math.min(scaleY, 4.4)).toFixed(2)})`;
+            }
+
+            animFrameId = requestAnimationFrame(animate);
+        }
+        animFrameId = requestAnimationFrame(animate);
+    }
+
     function stopAllAudioPlayback() {
         activeSources.forEach(src => { try { src.stop(); } catch (e) {} });
         activeSources = [];
@@ -604,10 +812,10 @@
 
         const source = audioCtx.createBufferSource();
         source.buffer = audioBuffer;
-        source.connect(audioCtx.destination);
+        // بەستنەوە بە شیکەرەوەی دەنگ بۆ جوڵەی دەمی ڕۆبۆتەکە
+        source.connect(outAnalyser);
 
         const now = audioCtx.currentTime;
-        // بەفەری 150ms تا دەنگەکە نەپچڕێت و ساف بێت
         if (nextPlayTime < now + 0.05) {
             nextPlayTime = now + 0.15;
         }
@@ -615,15 +823,15 @@
         nextPlayTime += audioBuffer.duration;
         activeSources.push(source);
 
-        const orb = document.getElementById("voice-orb");
+        const head = document.getElementById("robot-head");
         const status = document.getElementById("call-status");
-        orb.className = "mini-orb speaking";
-        status.innerText = "🔵 قسە دەکات (قسە بکە بۆ پچڕاندن)...";
+        head.className = "robot-head speaking";
+        status.innerText = "🔵 ڕۆبۆت قسە دەکات...";
 
         source.onended = () => {
             activeSources = activeSources.filter(s => s !== source);
             if (activeSources.length === 0 && isCallActive) {
-                orb.className = "mini-orb listening";
+                head.className = "robot-head";
                 status.innerText = "🟢 گوێم لێتە، قسە بکە...";
             }
         };
@@ -634,17 +842,22 @@
         if (isCallActive) return;
         isCallActive = true;
         liveTranscriptBuffer = "";
-        document.getElementById("live-bar").style.display = "flex";
+        document.getElementById("robot-stage").style.display = "flex";
 
         try {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
             if (audioCtx.state === "suspended") await audioCtx.resume();
             nextPlayTime = audioCtx.currentTime;
 
+            outAnalyser = audioCtx.createAnalyser();
+            outAnalyser.fftSize = 64;
+            outAnalyser.connect(audioCtx.destination);
+
             micStream = await navigator.mediaDevices.getUserMedia({
                 audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
             });
 
+            startRobotLipSyncLoop();
             connectLiveSocket(0);
         } catch (err) {
             document.getElementById("call-status").innerText = "⚠️ تکایە مۆڵەتی مایکرۆفۆن بدە";
@@ -653,23 +866,22 @@
 
     function connectLiveSocket(modelIndex) {
         if (!isCallActive || modelIndex >= LIVE_MODELS.length) {
-            document.getElementById("call-status").innerText = "⚠️ پەیوەندی نەبەسترا، دووبارە هەوڵ بدە";
+            document.getElementById("call-status").innerText = "⚠️ هێڵی ڕۆبۆت نەبەسترا";
             return;
         }
 
         const modelName = LIVE_MODELS[modelIndex];
         const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
         
-        const orb = document.getElementById("voice-orb");
+        const head = document.getElementById("robot-head");
         const status = document.getElementById("call-status");
-        status.innerText = "⚡ پەیوەندی دەبەسترێت...";
+        status.innerText = "⚡ چالاککردنی ڕۆبۆت...";
 
         let opened = false;
         liveSocket = new WebSocket(wsUrl);
 
         liveSocket.onopen = () => {
             opened = true;
-            // ڕێکخستنی پەیوەندی زیندوو لەگەڵ ئامرازی دروستکردنی وێنە بە دەنگ
             liveSocket.send(JSON.stringify({
                 setup: {
                     model: modelName,
@@ -685,13 +897,13 @@
                     tools: [{
                         functionDeclarations: [{
                             name: "generate_image",
-                            description: "Create or draw an image/picture whenever the user asks to generate, draw, or make an image or picture (وێنە یان ڕەسم دروستبکە).",
+                            description: "Create or draw an image whenever the user asks to generate, draw, or make an image or picture.",
                             parameters: {
                                 type: "OBJECT",
                                 properties: {
                                     prompt: {
                                         type: "STRING",
-                                        description: "Detailed description of the image requested by the user"
+                                        description: "Detailed description of the image requested"
                                     }
                                 },
                                 required: ["prompt"]
@@ -701,8 +913,8 @@
                 }
             }));
 
-            orb.className = "mini-orb listening";
-            status.innerText = "🟢 پەیوەندی زیندوو کراوەیە — قسە بکە!";
+            head.className = "robot-head";
+            status.innerText = "🟢 ڕۆبۆت ئامادەیە — قسە بکە!";
             startMicStreaming();
         };
 
@@ -711,7 +923,6 @@
             const textData = event.data instanceof Blob ? await event.data.text() : event.data;
             const msg = JSON.parse(textData);
 
-            // کاتێک بە دەنگ داوای دروستکردنی وێنە دەکەیت، لێرەوە جێبەجێی دەکات
             if (msg.toolCall?.functionCalls) {
                 for (const call of msg.toolCall.functionCalls) {
                     if (call.name === "generate_image" && call.args?.prompt) {
@@ -721,7 +932,7 @@
                                 functionResponses: [{
                                     id: call.id,
                                     name: "generate_image",
-                                    response: { result: "Image is being generated and displayed in chat." }
+                                    response: { result: "Image generated and shown in chat." }
                                 }]
                             }
                         }));
@@ -732,23 +943,28 @@
             if (msg.serverContent?.interrupted) {
                 stopAllAudioPlayback();
                 liveTranscriptBuffer = "";
-                orb.className = "mini-orb listening";
-                status.innerText = "🟢 قسەکەت وەردەگرم...";
+                head.className = "robot-head";
+                status.innerText = "🟢 گوێم لێتە...";
                 return;
             }
 
             const parts = msg.serverContent?.modelTurn?.parts || [];
             for (const part of parts) {
                 if (part.inlineData?.data) playPCMChunk(part.inlineData.data);
-                if (part.text) {
+                if (part.text && !part.thought) {
                     liveTranscriptBuffer += part.text;
                     status.innerText = liveTranscriptBuffer;
                 }
             }
 
             if (msg.serverContent?.turnComplete && liveTranscriptBuffer.trim()) {
-                addMessage("🎙️ " + liveTranscriptBuffer.trim(), "ai");
+                const finalVoiceText = liveTranscriptBuffer.trim();
+                renderMessage("🤖 " + finalVoiceText, "ai");
                 liveTranscriptBuffer = "";
+
+                if (/(وێنە|ڕەسم|رەسم)/.test(finalVoiceText) && /(دروست|ئامادە|بکێش|پێشکەش)/.test(finalVoiceText)) {
+                    generateAIImage(finalVoiceText);
+                }
             }
         };
 
@@ -757,7 +973,7 @@
             if (!opened && isCallActive) connectLiveSocket(modelIndex + 1);
             else if (isCallActive) {
                 status.innerText = "پەیوەندی پچڕا";
-                orb.className = "mini-orb";
+                head.className = "robot-head";
             }
         };
     }
@@ -765,7 +981,6 @@
     function startMicStreaming() {
         if (!audioCtx || !micStream) return;
         const source = audioCtx.createMediaStreamSource(micStream);
-        // قەبارەی 4096 سافتر کار دەکات لەسەر ئایفۆن و ڕێگری لە تێکچوونی دەنگ دەکات
         micProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
 
         micProcessor.onaudioprocess = (e) => {
@@ -774,9 +989,7 @@
             const inputData = e.inputBuffer.getChannelData(0);
             let sum = 0;
             for (let i = 0; i < inputData.length; i++) sum += inputData[i] * inputData[i];
-            const rms = Math.sqrt(sum / inputData.length);
-
-            document.getElementById("voice-orb").style.transform = `scale(${1 + Math.min(rms * 2.5, 0.25)})`;
+            currentMicLevel = Math.sqrt(sum / inputData.length);
 
             const pcm16k = downsampleBuffer(inputData, audioCtx.sampleRate, 16000);
             const base64Pcm = floatTo16BitPCMBase64(pcm16k);
@@ -797,12 +1010,13 @@
 
     function endLiveCall() {
         isCallActive = false;
+        if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
         stopAllAudioPlayback();
         if (micProcessor) { try { micProcessor.disconnect(); } catch (e) {} micProcessor = null; }
         if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
         if (liveSocket) { try { liveSocket.close(); } catch (e) {} liveSocket = null; }
         if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
-        document.getElementById("live-bar").style.display = "none";
+        document.getElementById("robot-stage").style.display = "none";
     }
 </script>
 </body>
