@@ -2,8 +2,16 @@
 <html lang="ckb" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HALWEST. AI // OMNI-CORE v18</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>HALWEST. AI // GOD-MODE v21</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HALWEST. AI">
+    <meta name="theme-color" content="#030504">
+    <link id="app-icon" rel="apple-touch-icon" href="">
+    <link id="app-manifest" rel="manifest" href="">
+
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
         :root {
@@ -25,6 +33,8 @@
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
             background-image: 
                 linear-gradient(rgba(0, 255, 65, 0.03) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(0, 255, 65, 0.03) 1px, transparent 1px);
@@ -35,14 +45,52 @@
             content: "";
             position: fixed;
             inset: 0;
-            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 3px);
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 1px, transparent 1px, transparent 3px);
             pointer-events: none;
             z-index: 999;
         }
 
+        /* شاشەی قفڵی ئەمنی PIN */
+        #pin-screen {
+            position: fixed;
+            inset: 0;
+            background: #020403;
+            z-index: 500;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .pin-box {
+            background: var(--card);
+            border: 1.5px solid var(--neon);
+            box-shadow: 0 0 30px var(--neon-glow);
+            border-radius: 10px;
+            padding: 26px 20px;
+            width: 100%;
+            max-width: 340px;
+            text-align: center;
+        }
+        .pin-box h2 { color: var(--neon); font-size: 17px; margin-bottom: 8px; }
+        .pin-box p { color: var(--cyan); font-size: 12px; margin-bottom: 16px; }
+        .pin-box input {
+            width: 100%;
+            padding: 12px;
+            text-align: center;
+            font-size: 22px;
+            letter-spacing: 8px;
+            background: #010302;
+            border: 1px solid var(--neon);
+            color: var(--neon);
+            border-radius: 6px;
+            margin-bottom: 14px;
+            outline: none;
+        }
+
         header {
             background: var(--card);
-            padding: 10px 12px;
+            padding: 9px 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -52,19 +100,18 @@
         }
         .brand { display: flex; align-items: center; gap: 8px; }
         .logo {
-            width: 36px; height: 36px; border-radius: 6px;
-            background: #020804;
-            border: 1.5px solid var(--neon);
+            width: 34px; height: 34px; border-radius: 6px;
+            background: #020804; border: 1.5px solid var(--neon);
             color: var(--neon); font-weight: 900; display: flex; align-items: center; justify-content: center;
-            font-size: 16px; box-shadow: 0 0 12px var(--neon-glow);
+            font-size: 15px; box-shadow: 0 0 12px var(--neon-glow);
         }
-        .brand h1 { font-size: 15px; letter-spacing: 1px; color: var(--neon); text-shadow: 0 0 8px var(--neon-glow); }
-        .brand span { font-size: 10px; color: var(--cyan); display: block; direction: ltr; text-align: right; }
+        .brand h1 { font-size: 14px; letter-spacing: 1px; color: var(--neon); text-shadow: 0 0 8px var(--neon-glow); }
+        .brand span { font-size: 9.5px; color: var(--cyan); display: block; direction: ltr; text-align: right; }
         
         .actions { display: flex; gap: 5px; }
         .btn-icon {
             background: #050c07; border: 1px solid rgba(0, 255, 65, 0.4);
-            color: var(--neon); padding: 7px 9px; border-radius: 6px; cursor: pointer; font-size: 12px;
+            color: var(--neon); padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 12px;
         }
         .btn-call {
             background: rgba(0, 255, 65, 0.14); border: 1px solid var(--neon);
@@ -76,18 +123,84 @@
             color: var(--cyan); font-weight: bold;
         }
 
-        /* ڕووخساری ڕۆبۆتی زیندوو (60fps GPU Accelerated - بێ لاگ) */
+        /* شریتی فرە-چات (Multi-Chat Tabs) */
+        #tabs-bar {
+            background: #050907;
+            border-bottom: 1px solid rgba(0, 255, 65, 0.25);
+            padding: 6px 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            z-index: 18;
+        }
+        #tabs-bar::-webkit-scrollbar { display: none; }
+        .chat-tab {
+            background: #09120d;
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            color: var(--muted);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 11.5px;
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .chat-tab.active {
+            background: rgba(0, 255, 65, 0.16);
+            border-color: var(--neon);
+            color: var(--neon);
+            font-weight: bold;
+            box-shadow: 0 0 8px rgba(0, 255, 65, 0.2);
+        }
+        .tab-close {
+            color: var(--danger);
+            font-weight: bold;
+            padding: 0 2px;
+        }
+        .new-tab-btn {
+            background: rgba(0, 243, 255, 0.12);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* ڕووخساری ڕۆبۆتی زیندوو + کامێرای Live */
         #robot-stage {
             display: none;
             background: radial-gradient(circle at center, #0a1912 0%, #030604 100%);
             border-bottom: 1.5px solid var(--cyan);
-            padding: 12px 14px;
+            padding: 10px 14px;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             box-shadow: 0 8px 25px rgba(0, 243, 255, 0.2);
             z-index: 15;
             position: relative;
+        }
+        .stage-visuals {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            width: 100%;
+        }
+        #live-video {
+            display: none;
+            width: 110px;
+            height: 86px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1.5px solid var(--cyan);
+            box-shadow: 0 0 14px var(--cyan-glow);
+            background: #000;
         }
         .robot-head-wrap {
             will-change: transform;
@@ -100,59 +213,32 @@
             0%, 100% { transform: translate3d(0, 0px, 0); }
             50% { transform: translate3d(0, -4px, 0); }
         }
-        .robot-antenna {
-            width: 3px; height: 12px; background: var(--neon); position: relative;
-        }
+        .robot-antenna { width: 3px; height: 10px; background: var(--neon); position: relative; }
         .robot-antenna::before {
-            content: ""; position: absolute; top: -6px; left: -3.5px;
-            width: 10px; height: 10px; border-radius: 50%;
+            content: ""; position: absolute; top: -5px; left: -3.5px;
+            width: 9px; height: 9px; border-radius: 50%;
             background: var(--neon); box-shadow: 0 0 10px var(--neon);
         }
         .robot-head {
-            width: 126px; height: 86px;
-            background: #040a07;
-            border: 2px solid var(--neon);
-            border-radius: 18px;
+            width: 118px; height: 80px;
+            background: #040a07; border: 2px solid var(--neon); border-radius: 16px;
             box-shadow: 0 0 18px var(--neon-glow), inset 0 0 14px rgba(0, 255, 65, 0.15);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            padding: 14px 16px 12px 16px;
-            position: relative;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+            padding: 12px 14px 10px 14px; position: relative;
             transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .robot-head.speaking {
             border-color: var(--cyan);
             box-shadow: 0 0 22px var(--cyan-glow), inset 0 0 16px rgba(0, 243, 255, 0.2);
         }
-        .robot-head.speaking .robot-eye {
-            background: var(--cyan);
-            box-shadow: 0 0 12px var(--cyan);
-        }
-        .robot-head.speaking .mouth-bar {
-            background: var(--cyan);
-            box-shadow: 0 0 8px var(--cyan);
-        }
-        .robot-head::before, .robot-head::after {
-            content: ""; position: absolute; top: 26px;
-            width: 6px; height: 30px; background: #07140c;
-            border: 1.5px solid inherit; border-radius: 4px;
-        }
-        .robot-head::before { left: -9px; }
-        .robot-head::after { right: -9px; }
+        .robot-head.speaking .robot-eye { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+        .robot-head.speaking .mouth-bar { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
 
-        .robot-eyes {
-            width: 100%; display: flex; justify-content: space-around; align-items: center;
-        }
+        .robot-eyes { width: 100%; display: flex; justify-content: space-around; align-items: center; }
         .robot-eye {
-            width: 24px; height: 16px;
-            background: var(--neon);
-            border-radius: 6px;
-            box-shadow: 0 0 12px var(--neon);
-            will-change: transform;
-            animation: robotBlink 4.5s infinite;
-            transition: background 0.2s ease;
+            width: 22px; height: 15px; background: var(--neon); border-radius: 5px;
+            box-shadow: 0 0 12px var(--neon); will-change: transform;
+            animation: robotBlink 4.5s infinite; transition: background 0.2s ease;
         }
         @keyframes robotBlink {
             0%, 94%, 100% { transform: scaleY(1); }
@@ -160,92 +246,70 @@
         }
 
         .robot-mouth {
-            width: 74px; height: 22px;
-            background: rgba(0, 0, 0, 0.6);
-            border: 1px solid rgba(0, 255, 65, 0.25);
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            padding: 0 6px;
-            direction: ltr;
+            width: 70px; height: 20px; background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 255, 65, 0.25); border-radius: 5px;
+            display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; direction: ltr;
         }
         .mouth-bar {
-            width: 5px; height: 4px;
-            background: var(--neon);
-            border-radius: 3px;
-            will-change: transform;
-            transform: scaleY(1);
-            transition: background 0.2s ease;
+            width: 5px; height: 4px; background: var(--neon); border-radius: 3px;
+            will-change: transform; transform: scaleY(1); transition: background 0.2s ease;
         }
 
         .robot-hud-bottom {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 10px;
-            gap: 8px;
+            width: 100%; display: flex; justify-content: space-between; align-items: center; margin-top: 9px; gap: 6px;
         }
         .hud-status {
-            flex: 1;
-            font-size: 12px;
-            color: var(--neon);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            text-align: right;
+            flex: 1; font-size: 11.5px; color: var(--neon); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right;
+        }
+        .cam-toggle-btn {
+            background: rgba(0, 243, 255, 0.14); color: var(--cyan); border: 1px solid var(--cyan);
+            padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; flex-shrink: 0;
+        }
+        .cam-toggle-btn.active {
+            background: var(--cyan); color: #000;
         }
         .end-call-mini {
             background: rgba(255, 42, 85, 0.18); color: var(--danger); border: 1px solid var(--danger);
-            padding: 5px 11px; border-radius: 6px; font-size: 11.5px; font-weight: bold; cursor: pointer; flex-shrink: 0;
+            padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; flex-shrink: 0;
         }
 
-        #chat-box {
-            flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px;
-        }
+        #chat-box { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
         .msg {
             max-width: 90%; padding: 12px 14px; border-radius: 8px; line-height: 1.65; font-size: 14.5px;
             word-wrap: break-word; animation: fadeIn 0.2s ease; position: relative;
         }
         .user {
-            align-self: flex-start;
-            background: rgba(0, 255, 65, 0.12);
-            border: 1px solid var(--neon);
-            color: #e8ffed;
+            align-self: flex-start; background: rgba(0, 255, 65, 0.12); border: 1px solid var(--neon); color: #e8ffed;
         }
         .user::before {
-            content: "root@halwest:~# ";
-            color: var(--neon); font-weight: bold; font-size: 12px; display: block; margin-bottom: 4px;
-            direction: ltr; text-align: left;
+            content: "root@halwest:~# "; color: var(--neon); font-weight: bold; font-size: 11.5px; display: block; margin-bottom: 4px; direction: ltr; text-align: left;
         }
         .ai {
-            align-self: flex-end;
-            background: var(--card);
-            border: 1px solid rgba(0, 243, 255, 0.35);
+            align-self: flex-end; background: var(--card); border: 1px solid rgba(0, 243, 255, 0.35);
         }
         .ai::before {
-            content: "[SYS://HALWEST_OMNI]";
-            color: var(--cyan); font-size: 11px; display: block; margin-bottom: 4px;
-            direction: ltr; text-align: left;
+            content: "[SYS://HALWEST_GODMODE]"; color: var(--cyan); font-size: 10.5px; display: block; margin-bottom: 4px; direction: ltr; text-align: left;
         }
 
         .code-wrap { position: relative; margin: 10px 0; }
-        .copy-code-btn {
-            position: absolute; top: 6px; right: 6px; background: #041208; color: var(--neon);
-            border: 1px solid var(--neon); border-radius: 4px; padding: 3px 8px;
-            font-size: 11px; cursor: pointer; z-index: 5;
+        .code-toolbar {
+            position: absolute; top: 5px; right: 6px; display: flex; gap: 5px; z-index: 5; direction: ltr;
         }
+        .code-action-btn {
+            background: #041208; color: var(--neon);
+            border: 1px solid var(--neon); border-radius: 4px; padding: 3px 7px;
+            font-size: 10.5px; cursor: pointer;
+        }
+        .code-action-btn.dl { color: var(--cyan); border-color: var(--cyan); }
         .ai pre {
-            background: #020403; padding: 28px 12px 12px 12px; border-radius: 6px; overflow-x: auto;
+            background: #020403; padding: 32px 12px 12px 12px; border-radius: 6px; overflow-x: auto;
             direction: ltr; text-align: left; border: 1px solid rgba(0, 255, 65, 0.35);
         }
         .ai code { font-family: 'Courier New', monospace; font-size: 13px; color: var(--neon); }
         
         .msg img.chat-img {
-            width: 100%; max-width: 330px; border-radius: 6px; margin-top: 8px; display: block;
-            border: 1px solid var(--cyan); background: #020403; min-height: 180px;
+            width: 100%; max-width: 340px; border-radius: 6px; margin-top: 8px; display: block;
+            border: 1px solid var(--cyan); background: #020403;
         }
         .dl-btn {
             display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
@@ -255,7 +319,7 @@
 
         #attachment-bar {
             display: none; background: #07140c; padding: 8px 14px; border-top: 1px solid var(--neon);
-            justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--neon);
+            justify-content: space-between; align-items: center; font-size: 12px; color: var(--neon);
         }
         #attachment-bar button {
             background: rgba(255, 42, 85, 0.2); color: var(--danger); border: 1px solid var(--danger);
@@ -282,60 +346,81 @@
         }
 
         .modal {
-            position: fixed; inset: 0; background: rgba(0, 5, 2, 0.9); display: none;
+            position: fixed; inset: 0; background: rgba(0, 5, 2, 0.92); display: none;
             align-items: center; justify-content: center; padding: 20px; z-index: 200;
         }
         .modal-box {
-            background: var(--card); padding: 22px; border-radius: 8px; width: 100%; max-width: 400px;
-            border: 1px solid var(--neon);
+            background: var(--card); padding: 20px; border-radius: 8px; width: 100%; max-width: 410px;
+            border: 1px solid var(--neon); box-shadow: 0 0 25px var(--neon-glow); max-height: 90dvh; overflow-y: auto;
+        }
+        .modal-box label {
+            display: block; font-size: 12px; color: var(--cyan); margin-top: 10px;
         }
         .modal-box input, .modal-box textarea {
-            width: 100%; padding: 12px; margin: 12px 0; border-radius: 6px;
-            background: #020403; border: 1px solid var(--neon); color: var(--neon);
+            width: 100%; padding: 10px; margin: 5px 0 8px 0; border-radius: 6px;
+            background: #020403; border: 1px solid var(--neon); color: var(--neon); font-size: 13.5px;
         }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
 
+<!-- شاشەی قفڵی ئەمنی PIN -->
+<div id="pin-screen">
+    <div class="pin-box">
+        <h2>🔐 SYSTEM_LOCKED</h2>
+        <p>کۆدی نهێنی بنووسە بۆ کردنەوەی HALWEST. AI</p>
+        <input type="password" id="pin-unlock-input" inputmode="numeric" maxlength="8" placeholder="••••">
+        <button class="send-btn" style="width:100%; font-size:15px;" onclick="verifyPin()">UNLOCK ⚡</button>
+    </div>
+</div>
+
 <header>
     <div class="brand">
         <div class="logo">&gt;_</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>OMNI-CORE // v18.0</span>
+            <span>GOD-MODE // v21.0 [VISION+SDK]</span>
         </div>
     </div>
     <div class="actions">
-        <button class="btn-icon btn-img" onclick="openImageModal()">🎨 IMG</button>
+        <button class="btn-icon btn-img" onclick="openImageModal()">🎨 4K</button>
         <button class="btn-icon btn-call" id="header-call-btn" onclick="startLiveCall()">🤖 LIVE</button>
-        <button class="btn-icon" onclick="clearAllChat()" title="پاککردنەوە">🗑️</button>
-        <button class="btn-icon" onclick="openSettings()">⚙️</button>
+        <button class="btn-icon" onclick="openSettings()" title="ڕێکخستن">⚙️</button>
     </div>
 </header>
 
+<!-- شریتی فرە-چات (Tabs) -->
+<div id="tabs-bar"></div>
+
+<!-- پانێڵی ڕۆبۆت + کامێرای Live -->
 <div id="robot-stage">
-    <div class="robot-head-wrap">
-        <div class="robot-antenna"></div>
-        <div class="robot-head" id="robot-head">
-            <div class="robot-eyes">
-                <div class="robot-eye" id="eye-left"></div>
-                <div class="robot-eye" id="eye-right"></div>
-            </div>
-            <div class="robot-mouth" id="robot-mouth">
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
+    <div class="stage-visuals">
+        <div class="robot-head-wrap">
+            <div class="robot-antenna"></div>
+            <div class="robot-head" id="robot-head">
+                <div class="robot-eyes">
+                    <div class="robot-eye"></div>
+                    <div class="robot-eye"></div>
+                </div>
+                <div class="robot-mouth" id="robot-mouth">
+                    <div class="mouth-bar"></div>
+                    <div class="mouth-bar"></div>
+                    <div class="mouth-bar"></div>
+                    <div class="mouth-bar"></div>
+                    <div class="mouth-bar"></div>
+                    <div class="mouth-bar"></div>
+                    <div class="mouth-bar"></div>
+                </div>
             </div>
         </div>
+        <video id="live-video" autoplay playsinline muted></video>
+        <canvas id="cam-canvas" style="display:none;"></canvas>
     </div>
     <div class="robot-hud-bottom">
         <div class="hud-status" id="call-status">⚡ بەستنەوەی ڕۆبۆت...</div>
-        <button class="end-call-mini" onclick="endLiveCall()">TERMINATE ✖</button>
+        <button class="cam-toggle-btn" id="cam-btn" onclick="toggleLiveCamera()">📷 CAM</button>
+        <button class="end-call-mini" onclick="endLiveCall()">STOP ✖</button>
     </div>
 </div>
 
@@ -347,46 +432,62 @@
 </div>
 
 <div class="input-area">
-    <input type="file" id="file-input" style="display:none" accept="image/*,.pdf,.txt,.js,.py,.html,.css,.json,.cpp,.c,.swift,.mm,.xm,.sql,.md,.csv" onchange="handleFileSelect(event)">
-    <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="بارکردنی فایل">📎</button>
-    <textarea id="user-input" placeholder="هەر پرسیارێک، کۆدێک، یان فەرمانی وێنەت هەیە بنووسە..."></textarea>
+    <input type="file" id="file-input" style="display:none" onchange="handleFileSelect(event)">
+    <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="بارکردنی فایل یان SDK">📎</button>
+    <textarea id="user-input" placeholder="هەر پرسیارێک، فایلێک، یان فەرمانی وێنەت هەیە بنووسە..."></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
 </div>
 
 <div id="img-modal" class="modal">
     <div class="modal-box">
-        <h3 style="color: var(--cyan);">[IMG_GENERATOR // AI_RENDER]</h3>
-        <p style="font-size: 12.5px; color: var(--muted); margin-top: 6px;">وەسفی وێنەکە بنووسە بۆ دروستکردن:</p>
-        <textarea id="img-prompt-input" style="height: 85px;" placeholder="نموونە: پشیلەیەکی سووری جوان لەناو باخچەیەکدا..."></textarea>
+        <h3 style="color: var(--cyan);">[4K_IMG_ENGINE // NO_WATERMARK]</h3>
+        <p style="font-size: 12.5px; color: var(--muted); margin-top: 6px;">وەسفی وێنەکە بنووسە (4K کوالێتی بەرز و بێ لۆگۆ):</p>
+        <textarea id="img-prompt-input" style="height: 85px;" placeholder="نموونە: سروشتێکی سەرسوڕهێنەری چیاکانی کوردستان لە کاتی خۆرئاوابووندا..."></textarea>
         <div style="display:flex; gap:8px;">
-            <button class="send-btn" style="flex:1; font-size: 14px;" onclick="submitImagePrompt()">EXECUTE ⚡</button>
+            <button class="send-btn" style="flex:1; font-size: 14px;" onclick="submitImagePrompt()">RENDER 4K ⚡</button>
             <button class="btn-icon" style="padding: 0 16px;" onclick="document.getElementById('img-modal').style.display='none'">CANCEL</button>
         </div>
     </div>
 </div>
 
+<!-- پەنجەرەی ڕێکخستن + بیرەوەری + PIN -->
 <div id="modal" class="modal">
     <div class="modal-box">
-        <h3 style="color: var(--neon);">[SYSTEM_CONFIG // API_KEY]</h3>
-        <p style="font-size: 12.5px; color: var(--muted); margin-top: 6px;">کلیلی Google AI Studio داخل بکە:</p>
+        <h3 style="color: var(--neon);">[SYSTEM_CONFIG // SECURITY]</h3>
+        
+        <label>🔑 کلیلی Google AI Studio:</label>
         <input type="text" id="api-key-input" style="direction:ltr;" placeholder="AIzaSy...">
-        <button class="send-btn" style="width: 100%; font-size: 14px;" onclick="saveKey()">SAVE_KEY</button>
+        
+        <label>🔐 پاسکۆدی قفڵی ئەپ (بە بەتاڵی جێیبهێڵە بۆ لابردن):</label>
+        <input type="password" id="pin-setting-input" inputmode="numeric" maxlength="8" style="direction:ltr;" placeholder="نموونە: 1234">
+
+        <label>🧠 بیرەوەری هەمیشەیی (Custom Memory):</label>
+        <textarea id="custom-memory-input" style="height: 75px;" placeholder="لێرە زانیاری لەسەر خۆت بنووسە تا هەمیشە بیرم بێت..."></textarea>
+        
+        <div style="display:flex; gap:8px; margin-top:6px;">
+            <button class="send-btn" style="flex:1; font-size: 14px;" onclick="saveSettings()">SAVE_ALL ✓</button>
+            <button class="btn-icon" style="padding: 0 14px;" onclick="document.getElementById('modal').style.display='none'">CLOSE</button>
+        </div>
     </div>
 </div>
 
 <script>
-    const SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI (وەشانی Omni-Core).
-    تۆ لە هەموو بوارێکدا شارەزاییت هەیە و لە هەموو شتێک تێدەگەیت:
-    - پڕۆگرامسازی، کۆدنووسین، چاککردنەوەی هەڵەی کۆد، ئەپڵیکەیشنی iOS/Android، وێب، و داتابەیس.
-    - ئاسایشی سایبەر، تۆڕەکان، و شیکردنەوەی فایل و وێنە و PDF.
-    - زانست، بیرکاری، ئۆتۆمبێل و میکانیک، مێژوو، وەرزش، هەواڵ، و زانیاریی گشتی.
-    - تێگەیشتن لە مەبەستی بەکارهێنەر تەنانەت ئەگەر بە کورتی یان بە شێوەزاری سۆرانیی ڕۆژانە پرسیار بکات.
-    هەمیشە بە زمانی کوردی سۆرانی زۆر پاراو، ورد، و سوودبەخش وەڵام بدەرەوە.
-    زۆر گرنگ: هەر کاتێک بەکارهێنەر داوای دروستکردنی وێنە یان ڕەسمی کرد، دەستبەجێ فەنکشنی generate_image بانگ بکە و بە کوردی بڵێ فەرموو ئێستا وێنەکەت بۆ دروست دەکەم.`;
+    const BASE_SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI (وەشانی God-Mode).
+    تۆ پسپۆڕێکی ئاست بەرزیت لە پڕۆگرامسازی (C++, Objective-C, Logos/Theos, Metal, Swift, Python, HTML/JS, SQL, Reverse Engineering & SDK offsets)، ئاسایشی سایبەر، شیکردنەوەی فایل و وێنە و PDF، ئۆتۆمبێل، زانست، و هەموو بوارەکانی ژیان.
+    هەمیشە بە زمانی کوردی سۆرانی زۆر پاراو، ڕوون، و خێرا وەڵام بدەرەوە.
+    زۆر گرنگ: هەر کاتێک بەکارهێنەر داوای دروستکردنی وێنە یان ڕەسمی کرد، دەستبەجێ فەنکشنی generate_image بانگ بکە.`;
 
     let apiKey = localStorage.getItem("halwest_api_key") || "";
-    let chatHistory = JSON.parse(localStorage.getItem("halwest_history") || "[]");
+    let customMemory = localStorage.getItem("halwest_custom_memory") || "";
+    let appPin = localStorage.getItem("halwest_pin") || "";
     let currentAttachment = null;
+
+    // سیستەمی فرە-چات (Multi-Chat Sessions)
+    let sessions = JSON.parse(localStorage.getItem("halwest_sessions") || "null");
+    if (!sessions || !Array.isArray(sessions) || sessions.length === 0) {
+        sessions = [{ id: "tab_" + Date.now(), title: "چاتی سەرەکی", history: [] }];
+    }
+    let activeSessionId = localStorage.getItem("halwest_active_session") || sessions[0].id;
 
     let isCallActive = false;
     let liveSocket = null;
@@ -401,11 +502,15 @@
     let animFrameId = null;
     let currentMicLevel = 0;
 
-    const PRO_MODELS = [
+    // کامێرای زیندوو لە کاتی Live
+    let camStream = null;
+    let camInterval = null;
+
+    const FAST_MODELS = [
         "gemini-2.5-flash",
-        "gemini-3-flash-preview",
         "gemini-2.5-flash-lite",
-        "gemini-3.5-flash-lite"
+        "gemini-3-flash-preview",
+        "gemini-2.0-flash"
     ];
 
     const LIVE_MODELS = [
@@ -414,36 +519,169 @@
         "models/gemini-2.0-flash-exp"
     ];
 
-    window.addEventListener("DOMContentLoaded", () => {
-        if (!apiKey) openSettings();
-        if (chatHistory.length === 0) {
-            renderMessage("سیستەمی <b>HALWEST. AI [OMNI-CORE v18]</b> بە تەواوی چالاک کرا.<br>• تێگەیشتن لە هەموو بوارەکان (کۆد، وێنە، فایل، گەڕانی زیندوو، زانست).<br>• دروستکردنی وێنەی خێرا و بێ هەڵە هەم لە چات و هەم لە <b>🤖 LIVE</b>.", "ai");
+    function getActiveSession() {
+        let s = sessions.find(x => x.id === activeSessionId);
+        if (!s) {
+            s = sessions[0];
+            activeSessionId = s.id;
+        }
+        return s;
+    }
+
+    function saveSessions() {
+        try {
+            localStorage.setItem("halwest_sessions", JSON.stringify(sessions));
+            localStorage.setItem("halwest_active_session", activeSessionId);
+        } catch (e) {}
+    }
+
+    function getFullSystemPrompt() {
+        if (!customMemory.trim()) return BASE_SYSTEM_PROMPT;
+        return BASE_SYSTEM_PROMPT + `\n\n[بیرەوەری هەمیشەیی دەربارەی بەکارهێنەر]:\n${customMemory.trim()}`;
+    }
+
+    function setupPWAAssets() {
+        try {
+            const canvas = document.createElement("canvas");
+            canvas.width = 512;
+            canvas.height = 512;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#030504";
+            ctx.fillRect(0, 0, 512, 512);
+            ctx.strokeStyle = "#00ff41";
+            ctx.lineWidth = 22;
+            ctx.strokeRect(24, 24, 464, 464);
+            ctx.fillStyle = "#00ff41";
+            ctx.font = "bold 200px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(">_", 256, 235);
+            ctx.fillStyle = "#00f3ff";
+            ctx.font = "bold 46px monospace";
+            ctx.fillText("HALWEST.AI", 256, 395);
+
+            const iconDataUrl = canvas.toDataURL("image/png");
+            document.getElementById("app-icon").href = iconDataUrl;
+
+            const manifestObj = {
+                name: "HALWEST. AI God-Mode",
+                short_name: "HALWEST. AI",
+                start_url: window.location.href,
+                display: "standalone",
+                background_color: "#030504",
+                theme_color: "#030504",
+                icons: [{ src: iconDataUrl, sizes: "512x512", type: "image/png" }]
+            };
+            const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
+            document.getElementById("app-manifest").href = URL.createObjectURL(blob);
+        } catch (e) {}
+    }
+
+    function verifyPin() {
+        const entered = document.getElementById("pin-unlock-input").value;
+        if (entered === appPin) {
+            document.getElementById("pin-screen").style.display = "none";
+            document.getElementById("pin-unlock-input").value = "";
         } else {
-            chatHistory.forEach(item => {
+            document.getElementById("pin-unlock-input").style.borderColor = "var(--danger)";
+            document.getElementById("pin-unlock-input").value = "";
+        }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+        setupPWAAssets();
+        if (appPin) {
+            document.getElementById("pin-screen").style.display = "flex";
+        }
+        if (!apiKey) openSettings();
+        renderTabs();
+        renderActiveChat();
+    });
+
+    // --- بەڕێوەبردنی فرە-چات (Tabs) ---
+    function renderTabs() {
+        const bar = document.getElementById("tabs-bar");
+        bar.innerHTML = "";
+
+        const addBtn = document.createElement("button");
+        addBtn.className = "new-tab-btn";
+        addBtn.innerText = "+ چاتی نوێ";
+        addBtn.onclick = createNewTab;
+        bar.appendChild(addBtn);
+
+        sessions.forEach(s => {
+            const tab = document.createElement("div");
+            tab.className = "chat-tab" + (s.id === activeSessionId ? " active" : "");
+            
+            const titleSpan = document.createElement("span");
+            titleSpan.innerText = s.title;
+            titleSpan.onclick = () => {
+                activeSessionId = s.id;
+                saveSessions();
+                renderTabs();
+                renderActiveChat();
+            };
+            tab.appendChild(titleSpan);
+
+            if (sessions.length > 1) {
+                const closeBtn = document.createElement("span");
+                closeBtn.className = "tab-close";
+                closeBtn.innerText = "×";
+                closeBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    sessions = sessions.filter(x => x.id !== s.id);
+                    if (activeSessionId === s.id) activeSessionId = sessions[0].id;
+                    saveSessions();
+                    renderTabs();
+                    renderActiveChat();
+                };
+                tab.appendChild(closeBtn);
+            }
+
+            bar.appendChild(tab);
+        });
+    }
+
+    function createNewTab() {
+        const newSession = {
+            id: "tab_" + Date.now(),
+            title: "چات #" + (sessions.length + 1),
+            history: []
+        };
+        sessions.unshift(newSession);
+        activeSessionId = newSession.id;
+        saveSessions();
+        renderTabs();
+        renderActiveChat();
+    }
+
+    function renderActiveChat() {
+        const box = document.getElementById("chat-box");
+        box.innerHTML = "";
+        const current = getActiveSession();
+        if (current.history.length === 0) {
+            renderMessage("سیستەمی <b>HALWEST. AI [GOD-MODE v21]</b> چالاکە.<br>• <b>📷 CAM لە LIVE:</b> کامێرا بکەرەوە تا ڕۆبۆتەکە دەوروبەرت ببینێت.<br>• <b>🔍 SDK Analyzer:</b> فایلە گەورەکانی کۆد و ئۆفسێت بپشکنە.<br>• <b>📑 فرە-چات & 🔐 PIN Lock</b> بە تەواوی چالاکن.", "ai");
+        } else {
+            current.history.forEach(item => {
                 const txt = item.parts?.[0]?.text || "";
                 if (txt) renderMessage(txt, item.role === "user" ? "user" : "ai");
             });
         }
-    });
-
-    function saveHistoryToLocal() {
-        try { localStorage.setItem("halwest_history", JSON.stringify(chatHistory.slice(-30))); } catch (e) {}
-    }
-
-    function clearAllChat() {
-        chatHistory = [];
-        localStorage.removeItem("halwest_history");
-        document.getElementById("chat-box").innerHTML = "";
-        renderMessage("تێرمیناڵ پاک کرایەوە. چاوەڕێی فەرمانم...", "ai");
     }
 
     function openSettings() {
         document.getElementById("api-key-input").value = apiKey;
+        document.getElementById("pin-setting-input").value = appPin;
+        document.getElementById("custom-memory-input").value = customMemory;
         document.getElementById("modal").style.display = "flex";
     }
-    function saveKey() {
+    function saveSettings() {
         apiKey = document.getElementById("api-key-input").value.trim();
+        appPin = document.getElementById("pin-setting-input").value.trim();
+        customMemory = document.getElementById("custom-memory-input").value.trim();
         localStorage.setItem("halwest_api_key", apiKey);
+        localStorage.setItem("halwest_pin", appPin);
+        localStorage.setItem("halwest_custom_memory", customMemory);
         document.getElementById("modal").style.display = "none";
     }
     function openImageModal() {
@@ -457,10 +695,10 @@
         try {
             const res = await fetch(imageUrl);
             const blob = await res.blob();
-            const file = new File([blob], "HALWEST_AI_" + Date.now() + ".png", { type: "image/png" });
+            const file = new File([blob], "HALWEST_4K_" + Date.now() + ".png", { type: "image/png" });
 
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({ files: [file], title: "HALWEST. AI Image" });
+                await navigator.share({ files: [file], title: "HALWEST. AI 4K" });
                 btnElement.innerText = "✓ SAVED";
                 setTimeout(() => btnElement.innerText = oldText, 2000);
                 return;
@@ -474,11 +712,46 @@
         btnElement.innerText = oldText;
     }
 
+    // پشکنەری زیرەکی فایلە گەورەکانی کۆد (SDK.hpp / dump.cs)
+    function extractRelevantCode(fullText, userQuery) {
+        if (fullText.length <= 36000) return fullText;
+
+        const keywords = (userQuery || "")
+            .split(/[\s,.:;()\[\]{}]+/)
+            .filter(w => w.length >= 3 && !["ئەمە", "چییە", "بۆم", "بدۆزەرەوە", "شیکار", "بکە", "فایلە", "چۆنە"].includes(w));
+
+        if (keywords.length === 0) {
+            return fullText.substring(0, 36000) + "\n\n... [بەشێک لە فایلە گەورەکە بەهۆی قەبارەوە کورتکرایەوە؛ ناوی کڵاس یان ئۆفسێت بنووسە تا ڕاستەوخۆ بیدۆزمەوە] ...";
+        }
+
+        const lines = fullText.split("\n");
+        let matchedBlocks = [];
+        let totalChars = 0;
+
+        for (let i = 0; i < lines.length; i++) {
+            const lineLower = lines[i].toLowerCase();
+            if (keywords.some(kw => lineLower.includes(kw.toLowerCase()))) {
+                const start = Math.max(0, i - 12);
+                const end = Math.min(lines.length, i + 25);
+                const snippet = `// --- Lines ${start + 1} to ${end} ---\n` + lines.slice(start, end).join("\n");
+                matchedBlocks.push(snippet);
+                totalChars += snippet.length;
+                i = end;
+                if (totalChars > 34000) break;
+            }
+        }
+
+        if (matchedBlocks.length > 0) {
+            return `[ئەنجامی گەڕانی زیرەک لە ناو فایلە گەورەکەدا]:\n\n` + matchedBlocks.join("\n\n");
+        }
+        return fullText.substring(0, 36000);
+    }
+
     function handleFileSelect(event) {
         const file = event.target.files[0];
         if (!file) return;
 
-        document.getElementById("attachment-name").innerText = "📎 LOADED: " + file.name;
+        document.getElementById("attachment-name").innerText = "📎 LOADED: " + file.name + " (" + Math.round(file.size / 1024) + " KB)";
         document.getElementById("attachment-bar").style.display = "flex";
 
         const isImage = file.type.startsWith("image/");
@@ -501,7 +774,7 @@
                 currentAttachment = {
                     name: file.name,
                     mimeType: "text/plain",
-                    textContent: reader.result
+                    rawFullText: reader.result || ""
                 };
             };
             reader.readAsText(file);
@@ -514,6 +787,47 @@
         document.getElementById("attachment-bar").style.display = "none";
     }
 
+    function detectCodeExtension(codeEl, codeText) {
+        const cls = (codeEl.className || "").toLowerCase();
+        if (cls.includes("python") || cls.includes("py")) return "py";
+        if (cls.includes("html")) return "html";
+        if (cls.includes("css")) return "css";
+        if (cls.includes("javascript") || cls.includes("js")) return "js";
+        if (cls.includes("swift")) return "swift";
+        if (cls.includes("sql")) return "sql";
+        if (cls.includes("json")) return "json";
+        if (cls.includes("cpp") || cls.includes("c++")) return "cpp";
+        if (codeText.includes("%hook") || codeText.includes("%orig")) return "xm";
+        if (codeText.includes("#import <Metal") || codeText.includes("@implementation")) return "mm";
+        if (codeText.includes("#pragma once") || codeText.includes("namespace ")) return "hpp";
+        if (codeText.includes("<!DOCTYPE html>")) return "html";
+        return "txt";
+    }
+
+    async function downloadCodeAsFile(codeText, ext, btn) {
+        const fileName = `HALWEST_CODE_${Date.now()}.${ext}`;
+        const blob = new Blob([codeText], { type: "text/plain;charset=utf-8" });
+        const file = new File([blob], fileName, { type: "text/plain" });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({ files: [file], title: fileName });
+                btn.innerText = "SAVED ✓";
+                setTimeout(() => btn.innerText = `💾 .${ext}`, 1800);
+                return;
+            } catch (e) {}
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        btn.innerText = "SAVED ✓";
+        setTimeout(() => btn.innerText = `💾 .${ext}`, 1800);
+    }
+
     function enhanceCodeBlocks(container) {
         container.querySelectorAll("pre").forEach(pre => {
             if (pre.parentElement.classList.contains("code-wrap")) return;
@@ -522,15 +836,29 @@
             pre.parentNode.insertBefore(wrap, pre);
             wrap.appendChild(pre);
 
-            const btn = document.createElement("button");
-            btn.className = "copy-code-btn";
-            btn.innerText = "COPY_CODE";
-            btn.onclick = () => {
+            const toolbar = document.createElement("div");
+            toolbar.className = "code-toolbar";
+
+            const codeEl = pre.querySelector("code") || pre;
+            const ext = detectCodeExtension(codeEl, pre.innerText);
+
+            const dlBtn = document.createElement("button");
+            dlBtn.className = "code-action-btn dl";
+            dlBtn.innerText = `💾 .${ext}`;
+            dlBtn.onclick = () => downloadCodeAsFile(pre.innerText, ext, dlBtn);
+
+            const copyBtn = document.createElement("button");
+            copyBtn.className = "code-action-btn";
+            copyBtn.innerText = "COPY";
+            copyBtn.onclick = () => {
                 navigator.clipboard.writeText(pre.innerText);
-                btn.innerText = "COPIED ✓";
-                setTimeout(() => btn.innerText = "COPY_CODE", 1800);
+                copyBtn.innerText = "COPIED ✓";
+                setTimeout(() => copyBtn.innerText = "COPY", 1800);
             };
-            wrap.appendChild(btn);
+
+            toolbar.appendChild(dlBtn);
+            toolbar.appendChild(copyBtn);
+            wrap.appendChild(toolbar);
         });
     }
 
@@ -549,7 +877,7 @@
             if (sender === "ai") {
                 const dl = document.createElement("button");
                 dl.className = "dl-btn";
-                dl.innerText = "⬇️ SAVE_IMAGE // داگرتن";
+                dl.innerText = "⬇️ SAVE_4K_IMAGE // داگرتن";
                 dl.onclick = () => saveImageToDevice(imageUrl, dl);
                 div.appendChild(dl);
             }
@@ -561,13 +889,13 @@
     }
 
     async function translatePromptToEnglish(kurdishPrompt) {
-        for (const model of PRO_MODELS) {
+        for (const model of FAST_MODELS) {
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: `Translate and refine this image request into a clean, vivid English image generation prompt (max 25 words, ONLY return the English prompt): "${kurdishPrompt}"` }] }]
+                        contents: [{ parts: [{ text: `Translate and enhance this image request into a hyper-detailed 4K photorealistic English prompt (max 30 words, NO text or watermarks, return ONLY the English prompt): "${kurdishPrompt}"` }] }]
                     })
                 });
                 const data = await res.json();
@@ -575,51 +903,51 @@
                 if (res.ok && en) return en;
             } catch (e) {}
         }
-        return kurdishPrompt;
-    }
-
-    // هێنانی وێنە بێ هیچ کێشەیەکی CORS لە Safari و iOS
-    function loadDirectImage(url, timeoutMs = 18000) {
-        return new Promise((resolve, reject) => {
-            const img = new Image();
-            const timer = setTimeout(() => {
-                img.src = "";
-                reject(new Error("timeout"));
-            }, timeoutMs);
-            img.onload = () => {
-                clearTimeout(timer);
-                resolve(url);
-            };
-            img.onerror = () => {
-                clearTimeout(timer);
-                reject(new Error("load_error"));
-            };
-            img.src = url;
-        });
+        return kurdishPrompt + ", 4k ultra hd, photorealistic, masterpiece";
     }
 
     async function generateAIImage(promptText) {
-        if (Date.now() - lastLiveImageTriggerTime < 3500) return;
+        if (Date.now() - lastLiveImageTriggerTime < 3000) return;
         lastLiveImageTriggerTime = Date.now();
 
-        renderMessage("🎨 [RENDER_IMG]: " + promptText, "user");
+        renderMessage("🎨 [4K_RENDER]: " + promptText, "user");
         const loading = document.createElement("div");
         loading.className = "msg ai";
-        loading.innerText = "⚡ RENDERING_IMAGE... تکایە چاوەڕێ بە...";
+        loading.innerText = "⚡ GENERATING_4K_IMAGE (بێ لۆگۆ)...";
         document.getElementById("chat-box").appendChild(loading);
         document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
 
         const englishPrompt = await translatePromptToEnglish(promptText);
 
-        // ١. تاقیکردنەوەی مۆدێلە فەرمییەکانی Google Gemini
-        const imgModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"];
-        for (const model of imgModels) {
+        const imagenModels = ["imagen-3.0-generate-002", "imagen-3.0-generate-001", "imagen-3.0-fast-generate-001"];
+        for (const model of imagenModels) {
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:predict`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+                    body: JSON.stringify({
+                        instances: [{ prompt: englishPrompt }],
+                        parameters: { sampleCount: 1, aspectRatio: "1:1" }
+                    })
+                });
+                const data = await res.json();
+                const b64 = data.predictions?.[0]?.bytesBase64Encoded;
+                if (res.ok && b64) {
+                    loading.remove();
+                    renderMessage("فەرموو، وێنەی 4K بێ لۆگۆ ئامادەیە:", "ai", `data:image/png;base64,${b64}`);
+                    return;
+                }
+            } catch (e) {}
+        }
+
+        const geminiImgModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation", "gemini-2.0-flash-exp"];
+        for (const model of geminiImgModels) {
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: englishPrompt }] }],
+                        contents: [{ parts: [{ text: "Generate a high resolution 4K image of: " + englishPrompt }] }],
                         generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
                     })
                 });
@@ -629,32 +957,39 @@
                 if (res.ok && imgPart) {
                     loading.remove();
                     const imgUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
-                    renderMessage("فەرموو، وێنەکەت ئامادەیە:", "ai", imgUrl);
+                    renderMessage("فەرموو، وێنەی 4K بێ لۆگۆ ئامادەیە:", "ai", imgUrl);
                     return;
                 }
             } catch (e) {}
         }
 
-        // ٢. بارکردنی ڕاستەوخۆی وێنە بێ CORS (بە ٣ هێڵی پشتیوانی خێرا)
-        const seed = Math.floor(Math.random() * 9999999);
-        const encoded = encodeURIComponent(englishPrompt);
-        const directUrls = [
-            `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&seed=${seed}&nologo=true`,
-            `https://image.pollinations.ai/prompt/${encoded}?model=turbo&width=768&height=768&seed=${seed}&nologo=true`,
-            `https://image.pollinations.ai/prompt/${encoded}?model=flux&width=768&height=768&seed=${seed}&nologo=true`
-        ];
-
-        for (const url of directUrls) {
-            try {
-                const loadedUrl = await loadDirectImage(url, 15000);
-                loading.remove();
-                renderMessage("فەرموو، وێنەکەت ئامادەیە:", "ai", loadedUrl);
-                return;
-            } catch (e) {}
-        }
+        try {
+            const hordeInit = await fetch("https://stablehorde.net/api/v2/generate/async", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "apikey": "0000000000" },
+                body: JSON.stringify({
+                    prompt: englishPrompt + " ### blurry, watermark, logo, text, signature, low quality",
+                    params: { width: 1024, height: 1024, steps: 22, sampler_name: "k_euler_a" },
+                    models: ["SDXL 1.0", "AlbedoBase XL (SDXL)", "Juggernaut XL"]
+                })
+            });
+            const initData = await hordeInit.json();
+            if (initData.id) {
+                for (let attempt = 0; attempt < 18; attempt++) {
+                    await new Promise(r => setTimeout(r, 2000));
+                    const checkRes = await fetch(`https://stablehorde.net/api/v2/generate/status/${initData.id}`);
+                    const checkData = await checkRes.json();
+                    if (checkData.done && checkData.generations?.[0]?.img) {
+                        loading.remove();
+                        renderMessage("فەرموو، وێنەی 4K بێ لۆگۆ ئامادەیە:", "ai", checkData.generations[0].img);
+                        return;
+                    }
+                }
+            }
+        } catch (e) {}
 
         loading.remove();
-        renderMessage("⚠️ ERROR: هێڵی ئینتەرنێت خاو بوو بۆ وێنەکە، تکایە دووبارە داوای بکە.", "ai");
+        renderMessage("⚠️ ERROR: نەتوانرا وێنەکە دروست بکرێت، تکایە دووبارە هەوڵ بدەرەوە.", "ai");
     }
 
     function submitImagePrompt() {
@@ -667,9 +1002,13 @@
 
     function isImageRequest(text) {
         const t = text.toLowerCase();
-        const hasImgWord = /(وێنە|ڕەسم|رەسم|وینە|وێنه|ڕەسمە|رەسمە|image|photo|picture|draw)/.test(t);
+        const hasImgWord = /(وێنە|ڕەسم|رەسم|وینە|وێنه|ڕەسمە|رەسمە|image|photo|picture|draw|4k)/.test(t);
         const hasActionWord = /(دروست|بکە|بكه|بۆم|بوم|بکێشە|بکیشه|چێبکە|generate|create|make)/.test(t);
         return hasImgWord && hasActionWord;
+    }
+
+    function needsInternetSearch(text) {
+        return /(ئەمڕۆ|ئێستا|هەواڵ|نرخی|دۆلار|کەشوهەوا|یاری|ئەمشەو|2026|2025|news|price|weather|score)/.test(text.toLowerCase());
     }
 
     async function sendMessage() {
@@ -683,9 +1022,16 @@
             return;
         }
 
+        const session = getActiveSession();
+        if (session.history.length === 0 && text) {
+            session.title = text.substring(0, 18) + (text.length > 18 ? "..." : "");
+            renderTabs();
+        }
+
         input.value = "";
         const userParts = [];
         let displayLabel = text;
+        let historyLabel = text;
 
         if (currentAttachment) {
             if (currentAttachment.base64) {
@@ -696,10 +1042,13 @@
                     }
                 });
                 displayLabel = (text ? text + "\n" : "") + `📎 [${currentAttachment.name}]`;
-            } else if (currentAttachment.textContent) {
-                const fileBlock = `\n\n--- FILE: ${currentAttachment.name} ---\n${currentAttachment.textContent}\n--- EOF ---`;
-                userParts.push({ text: (text || "ئەم فایلەم بۆ شیکار بکە:") + fileBlock });
+                historyLabel = displayLabel;
+            } else if (currentAttachment.rawFullText !== undefined) {
+                const smartExtracted = extractRelevantCode(currentAttachment.rawFullText, text);
+                const fileBlock = `\n\n--- FILE: ${currentAttachment.name} ---\n${smartExtracted}\n--- EOF ---`;
+                userParts.push({ text: (text || "ئەم فایلەم بە وردی بۆ شیکار بکە:") + fileBlock });
                 displayLabel = (text ? text + "\n" : "") + `📄 [${currentAttachment.name}]`;
+                historyLabel = displayLabel;
             }
         }
 
@@ -716,19 +1065,20 @@
         
         const loading = document.createElement("div");
         loading.className = "msg ai";
-        loading.innerText = "PROCESSING_DATA...";
+        loading.innerText = "⚡ PROCESSING...";
         document.getElementById("chat-box").appendChild(loading);
+        document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
 
-        const tempHistory = [...chatHistory.slice(-16), { role: "user", parts: userParts }];
-        let reply = "⚠️ CONNECTION_ERROR.";
+        const tempHistory = [...session.history.slice(-12), { role: "user", parts: userParts }];
+        let reply = "";
 
-        for (const model of PRO_MODELS) {
+        for (const model of FAST_MODELS) {
             try {
                 const bodyPayload = {
-                    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                    systemInstruction: { parts: [{ text: getFullSystemPrompt() }] },
                     contents: tempHistory
                 };
-                if (!previewImg) {
+                if (!previewImg && needsInternetSearch(text)) {
                     bodyPayload.tools = [{ google_search: {} }];
                 }
 
@@ -743,15 +1093,73 @@
 
                 if (res.ok && visibleText) {
                     reply = visibleText;
-                    chatHistory.push({ role: "user", parts: [{ text: displayLabel }] });
-                    chatHistory.push({ role: "model", parts: [{ text: reply }] });
-                    saveHistoryToLocal();
+                    session.history.push({ role: "user", parts: [{ text: historyLabel }] });
+                    session.history.push({ role: "model", parts: [{ text: reply }] });
+                    saveSessions();
                     break;
                 }
             } catch (e) {}
         }
+
         loading.remove();
-        renderMessage(reply, "ai");
+        renderMessage(reply || "⚠️ ERROR: تکایە دڵنیابە لە هێڵی ئینتەرنێت یان کلیلی API.", "ai");
+    }
+
+    // --- کامێرای زیندوو لە کاتی پەیوەندیی Live ---
+    async function toggleLiveCamera() {
+        const videoEl = document.getElementById("live-video");
+        const camBtn = document.getElementById("cam-btn");
+
+        if (camStream) {
+            stopLiveCamera();
+            return;
+        }
+
+        try {
+            camStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "environment", width: { ideal: 640 }, height: { ideal: 480 } }
+            });
+            videoEl.srcObject = camStream;
+            videoEl.style.display = "block";
+            camBtn.classList.add("active");
+            camBtn.innerText = "📷 ON";
+
+            const canvas = document.getElementById("cam-canvas");
+            const ctx = canvas.getContext("2d");
+
+            // ناردنی فرێمێکی وێنە هەر ١.٥ چرکە جارێک بۆ مۆدێلەکە تا بە زیندوویی بیبینێت
+            camInterval = setInterval(() => {
+                if (!isCallActive || !liveSocket || liveSocket.readyState !== WebSocket.OPEN || !camStream) return;
+                if (videoEl.videoWidth === 0) return;
+
+                canvas.width = 480;
+                canvas.height = Math.round((videoEl.videoHeight / videoEl.videoWidth) * 480);
+                ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+                const base64Jpeg = canvas.toDataURL("image/jpeg", 0.65).split(",")[1];
+
+                liveSocket.send(JSON.stringify({
+                    realtimeInput: {
+                        mediaChunks: [{
+                            mimeType: "image/jpeg",
+                            data: base64Jpeg
+                        }]
+                    }
+                }));
+            }, 1500);
+        } catch (err) {
+            document.getElementById("call-status").innerText = "⚠️ مۆڵەتی کامێرا نەدرا";
+        }
+    }
+
+    function stopLiveCamera() {
+        if (camInterval) { clearInterval(camInterval); camInterval = null; }
+        if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+        const videoEl = document.getElementById("live-video");
+        videoEl.srcObject = null;
+        videoEl.style.display = "none";
+        const camBtn = document.getElementById("cam-btn");
+        camBtn.classList.remove("active");
+        camBtn.innerText = "📷 CAM";
     }
 
     // --- جوڵەی 60fps بێ لاگ بۆ ڕووخساری ڕۆبۆتەکە ---
@@ -915,7 +1323,7 @@
                         }
                     },
                     systemInstruction: {
-                        parts: [{ text: SYSTEM_PROMPT }]
+                        parts: [{ text: getFullSystemPrompt() }]
                     },
                     tools: [{
                         functionDeclarations: [{
@@ -1033,6 +1441,7 @@
 
     function endLiveCall() {
         isCallActive = false;
+        stopLiveCamera();
         if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
         stopAllAudioPlayback();
         if (micProcessor) { try { micProcessor.disconnect(); } catch (e) {} micProcessor = null; }
