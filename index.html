@@ -25,6 +25,7 @@
             align-items: center;
             border-bottom: 1px solid rgba(245, 176, 65, 0.25);
             box-shadow: 0 4px 20px rgba(0,0,0,0.45);
+            z-index: 20;
         }
         .brand { display: flex; align-items: center; gap: 9px; }
         .logo {
@@ -49,6 +50,35 @@
         .btn-img {
             background: linear-gradient(135deg, #8e44ad, #6c3483); border: none;
             color: white; font-weight: bold;
+        }
+
+        /* شریتی پەیوەندی زیندوو لە سەرەوەی چات بێ ئەوەی شاشەکە دابپۆشێت */
+        #live-bar {
+            display: none;
+            background: linear-gradient(90deg, #161b29, #1f273d);
+            border-bottom: 1px solid var(--gold);
+            padding: 10px 14px;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+            z-index: 15;
+        }
+        .live-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+        .mini-orb {
+            width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+            background: radial-gradient(circle, #f5b041, #b7791f);
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
+            transition: transform 0.08s ease, background 0.2s ease;
+        }
+        .mini-orb.listening { background: radial-gradient(circle, #2ecc71, #1e8449); box-shadow: 0 0 18px rgba(46,204,113,0.7); }
+        .mini-orb.speaking { background: radial-gradient(circle, #3498db, #1f618d); box-shadow: 0 0 18px rgba(52,152,219,0.7); }
+        .live-info { overflow: hidden; text-align: right; }
+        .live-info strong { color: var(--gold); font-size: 13px; display: block; }
+        .live-info span { color: #d0d5dd; font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .end-call-mini {
+            background: #e74c3c; color: white; border: none; padding: 8px 14px;
+            border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; flex-shrink: 0;
         }
 
         #chat-box {
@@ -78,12 +108,13 @@
         }
         .ai code { font-family: monospace; font-size: 13px; color: #5dade2; }
         .msg img.chat-img {
-            max-width: 100%; border-radius: 12px; margin-top: 8px; display: block;
-            border: 1px solid rgba(245, 176, 65, 0.35);
+            width: 100%; max-width: 320px; border-radius: 12px; margin-top: 8px; display: block;
+            border: 1px solid rgba(245, 176, 65, 0.4); background: #090a0f; min-height: 120px;
         }
         .dl-btn {
-            display: inline-block; margin-top: 8px; background: var(--gold); color: #000;
-            padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: bold; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+            background: linear-gradient(135deg, #f5b041, #d68910); color: #000; border: none;
+            padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer;
         }
 
         #attachment-bar {
@@ -113,31 +144,6 @@
             border-radius: 13px; font-weight: bold; font-size: 18px; cursor: pointer;
         }
 
-        #call-overlay {
-            position: fixed; inset: 0; background: radial-gradient(circle at center, #1b1f30 0%, #07080b 100%);
-            display: none; flex-direction: column; justify-content: space-between; align-items: center;
-            padding: 45px 20px; z-index: 100; text-align: center;
-        }
-        .orb {
-            width: 170px; height: 170px; border-radius: 50%;
-            background: radial-gradient(circle, #f5b041, #b7791f);
-            box-shadow: 0 0 50px var(--gold-glow);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            font-size: 46px; transition: transform 0.08s ease, background 0.2s ease;
-            user-select: none; -webkit-tap-highlight-color: transparent;
-        }
-        .orb span { font-size: 13px; color: #000; font-weight: bold; margin-top: 6px; }
-        .orb.listening { background: radial-gradient(circle, #2ecc71, #1e8449); box-shadow: 0 0 65px rgba(46,204,113,0.7); }
-        .orb.listening span { color: #fff; }
-        .orb.speaking { background: radial-gradient(circle, #3498db, #1f618d); box-shadow: 0 0 65px rgba(52,152,219,0.7); }
-        .orb.speaking span { color: #fff; }
-        
-        .end-call {
-            background: #e74c3c; color: white; border: none; padding: 16px 36px;
-            border-radius: 30px; font-size: 17px; font-weight: bold; cursor: pointer;
-            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.5);
-        }
-
         .modal {
             position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none;
             align-items: center; justify-content: center; padding: 20px; z-index: 200;
@@ -160,18 +166,30 @@
         <div class="logo">H</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>کۆدنووسین • وێنە • فایل • Live (v12 Pro)</span>
+            <span>کۆد • وێنە • فایل • Live (v13 Pro)</span>
         </div>
     </div>
     <div class="actions">
         <button class="btn-icon btn-img" onclick="openImageModal()">🎨 وێنە</button>
-        <button class="btn-icon btn-call" onclick="startLiveCall()">📞 پەیوەندی</button>
+        <button class="btn-icon btn-call" id="header-call-btn" onclick="startLiveCall()">📞 پەیوەندی</button>
         <button class="btn-icon" onclick="openSettings()">⚙️</button>
     </div>
 </header>
 
+<!-- شریتی پەیوەندی زیندوو لە سەرەوەی چات -->
+<div id="live-bar">
+    <div class="live-left">
+        <div class="mini-orb" id="voice-orb">🎙️</div>
+        <div class="live-info">
+            <strong id="live-title">HALWEST. AI Live</strong>
+            <span id="call-status">پەیوەندی دەبەسترێت...</span>
+        </div>
+    </div>
+    <button class="end-call-mini" onclick="endLiveCall()">داخستن ✖</button>
+</div>
+
 <div id="chat-box">
-    <div class="msg ai">سڵاو! بەخێربێیت بۆ <b>HALWEST. AI Pro</b>. ئێستا دەتوانیت:<br>• بە دوگمەی <b>📎</b> وێنە یان فایلی کۆد و PDF بنێریت تا شیکاری بکەم.<br>• بە دوگمەی <b>🎨 وێنە</b> هەر وێنەیەک بتەوێت دروستی بکەم.<br>• بە دوگمەی <b>📞 پەیوەندی</b> راستەوخۆ بە دەنگ گفتوگۆ بکەیت!</div>
+    <div class="msg ai">سڵاو! بەخێربێیت بۆ <b>HALWEST. AI Pro</b>.<br>• بنووسە <b>"ڕەسمێکی ... دروستبکە"</b> یان دوگمەی <b>🎨 وێنە</b> دابگرە تا وێنەکەت پێبدەم و دایبەزێنیت.<br>• لە کاتی <b>📞 پەیوەندی</b>ـدا دەتوانیت بە ئاسوودەیی ناو چاتەکە و وێنەکان ببینیت!</div>
 </div>
 
 <div id="attachment-bar">
@@ -182,37 +200,21 @@
 <div class="input-area">
     <input type="file" id="file-input" style="display:none" accept="image/*,.pdf,.txt,.js,.py,.html,.css,.json,.cpp,.c,.swift,.mm,.xm,.sql,.md,.csv" onchange="handleFileSelect(event)">
     <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="ناردنی فایل یان وێنە">📎</button>
-    <textarea id="user-input" placeholder="پرسیار، کۆد، یان فەرمانی وێنە بنووسە..."></textarea>
+    <textarea id="user-input" placeholder="پرسیار، کۆد، یان فەرمانی ڕەسم بنووسە..."></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
 </div>
 
 <!-- پەنجەرەی دروستکردنی وێنە -->
 <div id="img-modal" class="modal">
     <div class="modal-box">
-        <h3 style="color: var(--gold);">🎨 دروستکردنی وێنە بە زیرەکی دەستکرد</h3>
-        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">وەسفی ئەو وێنەیە بنووسە کە دەتەوێت دروستی بکەیت (بە کوردی یان ئینگلیزی):</p>
-        <textarea id="img-prompt-input" style="height: 85px;" placeholder="نموونە: ئۆتۆمبێلێکی وەرزشی ڕەش و ئاڵتوونی لە شەودا لە شاری سلێمانی..."></textarea>
+        <h3 style="color: var(--gold);">🎨 دروستکردنی وێنە</h3>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">وەسفی وێنەکە بنووسە (بە کوردی یان ئینگلیزی):</p>
+        <textarea id="img-prompt-input" style="height: 85px;" placeholder="نموونە: دیمەنێکی سروشتی جوانی کوردستان لە کاتی خۆرئاوابووندا..."></textarea>
         <div style="display:flex; gap:8px;">
             <button class="send-btn" style="flex:1; font-size: 15px;" onclick="submitImagePrompt()">دروستکردن ✨</button>
             <button class="btn-icon" style="padding: 0 16px;" onclick="document.getElementById('img-modal').style.display='none'">داخستن</button>
         </div>
     </div>
-</div>
-
-<!-- پەنجەرەی پەیوەندی زیندوو -->
-<div id="call-overlay">
-    <div>
-        <h2 style="color: var(--gold);">HALWEST. AI Live</h2>
-        <p id="call-status" style="color: var(--muted); margin-top: 8px;">پەیوەندی دەبەسترێت...</p>
-    </div>
-    <div class="orb" id="voice-orb">
-        🎙️
-        <span id="orb-label">چاوەڕێ بە</span>
-    </div>
-    <div style="width: 100%; max-width: 92%;">
-        <p id="live-reply" style="color: #ffffff; font-size: 16px; line-height: 1.5; max-height: 160px; overflow-y: auto;"></p>
-    </div>
-    <button class="end-call" onclick="endLiveCall()">کۆتاییهێنان بە پەیوەندی ✖</button>
 </div>
 
 <!-- پەنجەرەی ڕێکخستن -->
@@ -228,14 +230,14 @@
 <script>
     const SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI. 
     تۆ پسپۆڕێکی ئاست بەرزیت لە:
-    ١. کۆدنووسین و پڕۆگرامسازی بە هەموو زمانەکان (Python, C++, Swift, Objective-C, HTML/JS, SQL) بە شێوەیەکی زۆر پڕۆفیشناڵ و بێ هەڵە.
+    ١. کۆدنووسین و پڕۆگرامسازی بە هەموو زمانەکان بە شێوەیەکی زۆر پڕۆفیشناڵ.
     ٢. شیکردنەوەی وێنە، فایل، PDF، و کۆد بە وردی.
     ٣. ئۆتۆمبێل، هەواڵ، کەشوهەوا، و هەموو پرسیارێکی گشتی.
     هەمیشە بە زمانی کوردی سۆرانی زۆر پاراو و جوان وەڵام بدەرەوە. کاتێک بە پەیوەندی دەنگی قسەت لەگەڵ دەکرێت، وەڵامەکانت کورت و پوخت بن.`;
 
     let apiKey = localStorage.getItem("halwest_api_key") || "";
     let chatHistory = [];
-    let currentAttachment = null; // { name, mimeType, base64, textContent, previewUrl }
+    let currentAttachment = null;
 
     let isCallActive = false;
     let liveSocket = null;
@@ -244,6 +246,7 @@
     let micProcessor = null;
     let nextPlayTime = 0;
     let activeSources = [];
+    let liveTranscriptBuffer = "";
 
     const PRO_MODELS = [
         "gemini-2.5-flash",
@@ -274,15 +277,40 @@
         document.getElementById("img-modal").style.display = "flex";
     }
 
-    // هەڵبژاردن و خوێندنەوەی فایل یان وێنە
+    // داگرتن و پاشەکەوتکردنی وێنە بە شێوەی گونجاو بۆ ئایفۆن (iOS Share / Save Image)
+    async function saveImageToDevice(imageUrl, btnElement) {
+        const oldText = btnElement.innerText;
+        btnElement.innerText = "⏳ چاوەڕێ بە...";
+        try {
+            const res = await fetch(imageUrl);
+            const blob = await res.blob();
+            const file = new File([blob], "HALWEST_AI_" + Date.now() + ".png", { type: "image/png" });
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    files: [file],
+                    title: "HALWEST. AI Image"
+                });
+                btnElement.innerText = "✓ پاشەکەوت کرا";
+                setTimeout(() => btnElement.innerText = oldText, 2000);
+                return;
+            }
+        } catch (e) {}
+
+        // ئەگەر Share بەردەست نەبوو، لە تابێکی نوێدا دەیکاتەوە تا پەنجەی لەسەر ڕابگریت و Save Image بکەیت
+        const win = window.open();
+        if (win) {
+            win.document.write(`<body style="margin:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;color:#f5b041;font-family:sans-serif;"><p style="margin-bottom:12px;">پەنجەت لەسەر وێنەکە ڕابگرە و Save to Photos دابگرە</p><img src="${imageUrl}" style="max-width:95%;max-height:85vh;border-radius:12px;"/></body>`);
+        }
+        btnElement.innerText = oldText;
+    }
+
     function handleFileSelect(event) {
         const file = event.target.files[0];
         if (!file) return;
 
-        const bar = document.getElementById("attachment-bar");
-        const nameSpan = document.getElementById("attachment-name");
-        nameSpan.innerText = "📎 " + file.name;
-        bar.style.display = "flex";
+        document.getElementById("attachment-name").innerText = "📎 " + file.name;
+        document.getElementById("attachment-bar").style.display = "flex";
 
         const isImage = file.type.startsWith("image/");
         const isPdf = file.type === "application/pdf";
@@ -290,17 +318,15 @@
         if (isImage || isPdf) {
             const reader = new FileReader();
             reader.onload = () => {
-                const base64 = reader.result.split(",")[1];
                 currentAttachment = {
                     name: file.name,
                     mimeType: file.type,
-                    base64: base64,
+                    base64: reader.result.split(",")[1],
                     previewUrl: isImage ? reader.result : null
                 };
             };
             reader.readAsDataURL(file);
         } else {
-            // فایلە کۆد و دەقییەکان
             const reader = new FileReader();
             reader.onload = () => {
                 currentAttachment = {
@@ -352,11 +378,10 @@
             div.appendChild(img);
 
             if (sender === "ai") {
-                const dl = document.createElement("a");
-                dl.href = imageUrl;
-                dl.download = "HALWEST_AI_" + Date.now() + ".png";
+                const dl = document.createElement("button");
                 dl.className = "dl-btn";
-                dl.innerText = "⬇️ داگرتنی وێنە";
+                dl.innerText = "⬇️ داگرتن / پاشەکەوتکردن لە ئایفۆن";
+                dl.onclick = () => saveImageToDevice(imageUrl, dl);
                 div.appendChild(dl);
             }
         }
@@ -366,15 +391,36 @@
         box.scrollTop = box.scrollHeight;
     }
 
-    // دروستکردنی وێنە بە زیرەکی دەستکرد
+    // وەرگێڕانی وەسفە کوردییەکە بۆ ئینگلیزییەکی ورد تا وێنەکە زۆر جوان دەربچێت
+    async function translatePromptToEnglish(kurdishPrompt) {
+        for (const model of PRO_MODELS) {
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `Translate and expand this image request into a concise, vivid English image generation prompt (max 35 words, return ONLY the English prompt, nothing else): "${kurdishPrompt}"` }] }]
+                    })
+                });
+                const data = await res.json();
+                const en = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                if (res.ok && en) return en;
+            } catch (e) {}
+        }
+        return kurdishPrompt;
+    }
+
+    // دروستکردنی وێنە بە ٣ ڕێگای جیاواز تا هەمیشە وێنەت پێبدات
     async function generateAIImage(promptText) {
         addMessage("🎨 دروستکردنی وێنە: " + promptText, "user");
         const loading = document.createElement("div");
         loading.className = "msg ai";
-        loading.innerText = "🎨 HALWEST. AI خەریکی دروستکردنی وێنەکەیە...";
+        loading.innerText = "🎨 HALWEST. AI خەریکی کێشانی وێنەکەیە...";
         document.getElementById("chat-box").appendChild(loading);
 
-        // ١. تاقیکردنەوە بە مۆدێلەکانی Gemini Image Generation
+        const englishPrompt = await translatePromptToEnglish(promptText);
+
+        // ڕێگای ١: Gemini Native Image Generation
         const imgModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"];
         for (const model of imgModels) {
             try {
@@ -382,7 +428,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: "Generate a high quality, detailed image: " + promptText }] }],
+                        contents: [{ parts: [{ text: englishPrompt }] }],
                         generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
                     })
                 });
@@ -398,13 +444,13 @@
             } catch (e) {}
         }
 
-        // ٢. تاقیکردنەوە بە Imagen 3
+        // ڕێگای ٢: Imagen 3
         try {
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
                 body: JSON.stringify({
-                    instances: [{ prompt: promptText }],
+                    instances: [{ prompt: englishPrompt }],
                     parameters: { sampleCount: 1 }
                 })
             });
@@ -417,8 +463,12 @@
             }
         } catch (e) {}
 
+        // ڕێگای ٣ (پشتیوانی خۆڕایی): ئەگەر پلانە خۆڕاییەکەی Google وێنەی داخستبوو، خۆکارانە لەم هێڵە خۆڕاییەوە وێنەکەت بۆ دەهێنێت
+        const seed = Math.floor(Math.random() * 999999);
+        const fallbackUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(englishPrompt)}?width=1024&height=1024&seed=${seed}&nologo=true`;
+        
         loading.remove();
-        addMessage("⚠️ ببوورە، مۆدێلی دروستکردنی وێنە لەسەر پلانە خۆڕاییەکەت بەردەست نەبوو یان سنووردار کراوە.", "ai");
+        addMessage("فەرموو، ئەمەش وێنەکەت:", "ai", fallbackUrl);
     }
 
     function submitImagePrompt() {
@@ -429,13 +479,20 @@
         generateAIImage(prompt);
     }
 
+    function isImageRequest(text) {
+        const t = text.toLowerCase();
+        const hasImgWord = t.includes("وێنە") || t.includes("ڕەسم") || t.includes("رەسم") || t.includes("image") || t.includes("draw");
+        const hasActionWord = t.includes("دروست") || t.includes("بکە") || t.includes("بۆم") || t.includes("بکێشە") || t.includes("generate");
+        return hasImgWord && hasActionWord;
+    }
+
     async function sendMessage() {
         const input = document.getElementById("user-input");
         const text = input.value.trim();
         if (!text && !currentAttachment) return;
 
-        // ئەگەر بەکارهێنەر لە چات نووسی "وێنەی ... دروست بکە" و فایلی لەگەڵ نەبوو
-        if (!currentAttachment && (text.startsWith("وێنەی ") || text.startsWith("رەسمی ") || text.startsWith("ڕەسمی ")) && text.includes("دروست")) {
+        // ئەگەر فەرمانی دروستکردنی وێنە بوو
+        if (!currentAttachment && isImageRequest(text)) {
             input.value = "";
             await generateAIImage(text);
             return;
@@ -474,7 +531,7 @@
         
         const loading = document.createElement("div");
         loading.className = "msg ai";
-        loading.innerText = "HALWEST. AI شیکاری دەکات...";
+        loading.innerText = "HALWEST. AI بیر دەکاتەوە...";
         document.getElementById("chat-box").appendChild(loading);
 
         const tempHistory = [...chatHistory, { role: "user", parts: userParts }];
@@ -503,7 +560,7 @@
         addMessage(reply, "ai");
     }
 
-    // --- بەشی پەیوەندی زیندوو (WebSocket Live) ---
+    // --- بەشی پەیوەندی زیندوو (شریتی سەرەوە تا چاتەکە ببینیت) ---
     function stopAllAudioPlayback() {
         activeSources.forEach(src => { try { src.stop(); } catch (e) {} });
         activeSources = [];
@@ -565,27 +622,25 @@
         activeSources.push(source);
 
         const orb = document.getElementById("voice-orb");
-        const label = document.getElementById("orb-label");
         const status = document.getElementById("call-status");
-        orb.className = "orb speaking";
-        label.innerText = "قسە دەکات...";
-        status.innerText = "🔵 HALWEST. AI قسە دەکات (قسە بکە بۆ پچڕاندن)";
+        orb.className = "mini-orb speaking";
+        status.innerText = "🔵 قسە دەکات (قسە بکە بۆ پچڕاندن)...";
 
         source.onended = () => {
             activeSources = activeSources.filter(s => s !== source);
             if (activeSources.length === 0 && isCallActive) {
-                orb.className = "orb listening";
-                label.innerText = "گوێم لێتە";
-                status.innerText = "🟢 هێڵی زیندوو کراوەیە، قسە بکە...";
+                orb.className = "mini-orb listening";
+                status.innerText = "🟢 گوێم لێتە، قسە بکە...";
             }
         };
     }
 
     async function startLiveCall() {
         if (!apiKey) { openSettings(); return; }
+        if (isCallActive) return;
         isCallActive = true;
-        document.getElementById("live-reply").innerText = "";
-        document.getElementById("call-overlay").style.display = "flex";
+        liveTranscriptBuffer = "";
+        document.getElementById("live-bar").style.display = "flex";
 
         try {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -598,13 +653,13 @@
 
             connectLiveSocket(0);
         } catch (err) {
-            document.getElementById("call-status").innerText = "⚠️ تکایە مۆڵەتی مایکرۆفۆن بدە لە Safari";
+            document.getElementById("call-status").innerText = "⚠️ تکایە مۆڵەتی مایکرۆفۆن بدە";
         }
     }
 
     function connectLiveSocket(modelIndex) {
         if (!isCallActive || modelIndex >= LIVE_MODELS.length) {
-            document.getElementById("call-status").innerText = "⚠️ هێڵی زیندوو نەبەسترا، دووبارە هەوڵ بدەرەوە.";
+            document.getElementById("call-status").innerText = "⚠️ پەیوەندی نەبەسترا، دووبارە هەوڵ بدە";
             return;
         }
 
@@ -612,9 +667,8 @@
         const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
         
         const orb = document.getElementById("voice-orb");
-        const label = document.getElementById("orb-label");
         const status = document.getElementById("call-status");
-        status.innerText = "⚡ پەیوەندی ڕاستەوخۆ دەبەسترێت...";
+        status.innerText = "⚡ پەیوەندی دەبەسترێت...";
 
         let opened = false;
         liveSocket = new WebSocket(wsUrl);
@@ -636,9 +690,8 @@
                 }
             }));
 
-            orb.className = "orb listening";
-            label.innerText = "گوێم لێتە";
-            status.innerText = "🟢 پەیوەندی زیندوو کراوەیە — ئێستا قسە بکە!";
+            orb.className = "mini-orb listening";
+            status.innerText = "🟢 پەیوەندی زیندوو کراوەیە — قسە بکە!";
             startMicStreaming();
         };
 
@@ -649,8 +702,8 @@
 
             if (msg.serverContent?.interrupted) {
                 stopAllAudioPlayback();
-                orb.className = "orb listening";
-                label.innerText = "گوێم لێتە";
+                liveTranscriptBuffer = "";
+                orb.className = "mini-orb listening";
                 status.innerText = "🟢 قسەکەت وەردەگرم...";
                 return;
             }
@@ -658,11 +711,16 @@
             const parts = msg.serverContent?.modelTurn?.parts || [];
             for (const part of parts) {
                 if (part.inlineData?.data) playPCMChunk(part.inlineData.data);
-                if (part.text) document.getElementById("live-reply").innerText += part.text;
+                if (part.text) {
+                    liveTranscriptBuffer += part.text;
+                    status.innerText = liveTranscriptBuffer;
+                }
             }
 
-            if (msg.serverContent?.turnComplete) {
-                setTimeout(() => { document.getElementById("live-reply").innerText = ""; }, 4000);
+            // کاتێک قسەکەی تەواو دەبێت، دەقەکە دەخاتە ناو چاتەکەش تا بیبینیت
+            if (msg.serverContent?.turnComplete && liveTranscriptBuffer.trim()) {
+                addMessage("🎙️ " + liveTranscriptBuffer.trim(), "ai");
+                liveTranscriptBuffer = "";
             }
         };
 
@@ -670,8 +728,8 @@
         liveSocket.onclose = () => {
             if (!opened && isCallActive) connectLiveSocket(modelIndex + 1);
             else if (isCallActive) {
-                status.innerText = "پەیوەندی پچڕا، دووبارە پەیوەندی بکەرەوە.";
-                orb.className = "orb";
+                status.innerText = "پەیوەندی پچڕا";
+                orb.className = "mini-orb";
             }
         };
     }
@@ -715,7 +773,7 @@
         if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
         if (liveSocket) { try { liveSocket.close(); } catch (e) {} liveSocket = null; }
         if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
-        document.getElementById("call-overlay").style.display = "none";
+        document.getElementById("live-bar").style.display = "none";
     }
 </script>
 </body>
