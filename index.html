@@ -93,7 +93,7 @@
             background: radial-gradient(circle, #f5b041, #b7791f);
             box-shadow: 0 0 50px var(--gold-glow);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            font-size: 46px; transition: transform 0.1s ease, background 0.3s ease;
+            font-size: 46px; transition: transform 0.08s ease, background 0.2s ease;
             user-select: none; -webkit-tap-highlight-color: transparent;
         }
         .orb span { font-size: 13px; color: #000; font-weight: bold; margin-top: 6px; }
@@ -130,7 +130,7 @@
         <div class="logo">H</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین (v9)</span>
+            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین (v11 Live)</span>
         </div>
     </div>
     <div class="actions">
@@ -140,7 +140,7 @@
 </header>
 
 <div id="chat-box">
-    <div class="msg ai">سڵاو! بەخێربێیت بۆ <b>HALWEST. AI</b>. ئێستا گفتوگۆی ڕاستەوخۆی بێدەست چالاکە؛ دوگمەی <b>📞 پەیوەندی</b> دابگرە و بەبێ هیچ دوگمەیەک قسە بکە، هەر کاتێکیش بتەوێت دەتوانیت قسەی پێ ببڕیت!</div>
+    <div class="msg ai">سڵاو! بەخێربێیت بۆ <b>HALWEST. AI</b>. هێڵی پەیوەندی زیندوو (Real-Time WebSocket) چالاکە؛ دوگمەی <b>📞 پەیوەندی</b> دابگرە بۆ گفتوگۆی ڕاستەوخۆ و بێ دواکەوتن!</div>
 </div>
 
 <div class="input-area">
@@ -155,10 +155,10 @@
     </div>
     <div class="orb" id="voice-orb">
         🎙️
-        <span id="orb-label">گوێگرتن</span>
+        <span id="orb-label">چاوەڕێ بە</span>
     </div>
     <div style="width: 100%; max-width: 92%;">
-        <p id="live-reply" style="color: #ffffff; font-size: 17px; line-height: 1.6; max-height: 180px; overflow-y: auto;"></p>
+        <p id="live-reply" style="color: #ffffff; font-size: 16px; line-height: 1.5; max-height: 160px; overflow-y: auto;"></p>
     </div>
     <button class="end-call" onclick="endLiveCall()">کۆتاییهێنان بە پەیوەندی ✖</button>
 </div>
@@ -174,37 +174,25 @@
 
 <script>
     const SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI. 
-    تۆ پسپۆڕی تەواویت لە:
-    ١. هەموو جۆرە ئۆتۆمبێلێک، نرخەکان، کێشە میکانیکی و کارەباییەکان.
-    ٢. کۆدنووسین و پڕۆگرامسازی بە هەموو زمانەکان بە شێوەیەکی زۆر پڕۆفیشناڵ.
-    ٣. هەواڵ و کەشوهەوای کوردستان و جیهان و هەموو پرسیارێکی گشتی.
-    هەمیشە تەنها بە زمانی کوردی سۆرانی زۆر پاراو و جوان وەڵام بدەرەوە. کاتێک بە دەنگ قسەت لەگەڵ دەکرێت، وەڵامەکانت زۆر کورت و پوخت و سروشتی بن (١ بۆ ٢ ڕستە) تا خێرا وەڵام بدەیتەوە.`;
+    پسپۆڕیت لە ئۆتۆمبێل، هەواڵ، کەشوهەوا، و کۆدنووسین.
+    هەمیشە تەنها بە زمانی کوردی سۆرانی زۆر پاراو و سروشتی و خێرا قسە بکە و وەڵام بدەرەوە. وەڵامەکانت کورت و پوخت بن وەک گفتوگۆی ڕاستەوخۆی تەلەفۆن.`;
 
     let apiKey = localStorage.getItem("halwest_api_key") || "";
     let chatHistory = [];
     let isCallActive = false;
-    let isSpeaking = false;
-    let isProcessing = false;
-    let isCapturingSpeech = false;
 
-    let activeStream = null;
-    let monitorCtx = null;
-    let monitorInterval = null;
-    let mediaRecorder = null;
-    let audioChunks = [];
-    let currentAudioPlayer = null;
-    let requestCounter = 0;
+    let liveSocket = null;
+    let audioCtx = null;
+    let micStream = null;
+    let micProcessor = null;
+    let nextPlayTime = 0;
+    let activeSources = [];
 
-    const TEXT_MODELS = [
-        "gemini-3-flash-preview",
-        "gemini-2.5-flash-lite",
-        "gemini-3.5-flash-lite",
-        "gemma-3-27b-it"
-    ];
-
-    const TTS_MODELS = [
-        "gemini-2.5-flash-preview-tts",
-        "gemini-2.5-pro-preview-tts"
+    const TEXT_MODELS = ["gemini-2.5-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash-lite"];
+    const LIVE_MODELS = [
+        "models/gemini-2.5-flash-native-audio-preview-12-2025",
+        "models/gemini-2.5-flash-native-audio-preview-09-2025",
+        "models/gemini-2.0-flash-exp"
     ];
 
     if (!apiKey) openSettings();
@@ -228,119 +216,6 @@
         box.scrollTop = box.scrollHeight;
     }
 
-    async function callGeminiText(userParts, saveTextLabel) {
-        if (!apiKey) { openSettings(); return "تکایە سەرەتا کلیلی API دابنێ."; }
-        
-        const tempHistory = [...chatHistory, { role: "user", parts: userParts }];
-        let lastError = "";
-
-        for (const model of TEXT_MODELS) {
-            const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-            const isGemma = model.startsWith("gemma");
-            if (isGemma && !saveTextLabel) continue;
-
-            const payload = isGemma
-                ? { contents: [{ role: "user", parts: [{ text: SYSTEM_PROMPT + "\n\nپرسیار: " + saveTextLabel }] }] }
-                : { systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents: tempHistory };
-
-            try {
-                const res = await fetch(baseUrl, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": apiKey
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                const data = await res.json();
-                if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-                    const reply = data.candidates[0].content.parts[0].text;
-                    if (saveTextLabel) {
-                        chatHistory.push({ role: "user", parts: [{ text: saveTextLabel }] });
-                        chatHistory.push({ role: "model", parts: [{ text: reply }] });
-                    }
-                    return reply;
-                }
-                lastError = data.error ? `(${data.error.code}): ${data.error.message}` : "وەڵام نەبوو";
-            } catch (e) {
-                lastError = e.message;
-            }
-        }
-        return "⚠️ هەڵەی سێرڤەر " + lastError;
-    }
-
-    async function generateKurdishVoiceAudio(kurdishText) {
-        for (const ttsModel of TTS_MODELS) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${ttsModel}:generateContent`;
-            try {
-                const res = await fetch(url, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-goog-api-key": apiKey
-                    },
-                    body: JSON.stringify({
-                        contents: [{
-                            parts: [{
-                                text: `ئەم دەقە کوردییە سۆرانییە بە لەهجەیەکی کوردی زۆر پاراو و سروشتی و خێرا بخوێنەرەوە:\n${kurdishText}`
-                            }]
-                        }],
-                        generationConfig: {
-                            responseModalities: ["AUDIO"],
-                            speechConfig: {
-                                voiceConfig: {
-                                    prebuiltVoiceConfig: {
-                                        voiceName: "Kore"
-                                    }
-                                }
-                            }
-                        }
-                    })
-                });
-
-                const data = await res.json();
-                const inlineData = data.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-                if (res.ok && inlineData?.data) {
-                    return inlineData;
-                }
-            } catch (e) {}
-        }
-        return null;
-    }
-
-    function pcmBase64ToWavUrl(base64Pcm, sampleRate = 24000) {
-        const binary = atob(base64Pcm);
-        const len = binary.length;
-        const pcmBytes = new Uint8Array(len);
-        for (let i = 0; i < len; i++) pcmBytes[i] = binary.charCodeAt(i);
-
-        const wavBuffer = new ArrayBuffer(44 + pcmBytes.length);
-        const view = new DataView(wavBuffer);
-
-        const writeStr = (offset, str) => {
-            for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-        };
-
-        writeStr(0, "RIFF");
-        view.setUint32(4, 36 + pcmBytes.length, true);
-        writeStr(8, "WAVE");
-        writeStr(12, "fmt ");
-        view.setUint32(16, 16, true);
-        view.setUint16(20, 1, true);
-        view.setUint16(22, 1, true);
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * 2, true);
-        view.setUint16(32, 2, true);
-        view.setUint16(34, 16, true);
-        writeStr(36, "data");
-        view.setUint32(40, pcmBytes.length, true);
-
-        new Uint8Array(wavBuffer, 44).set(pcmBytes);
-        const blob = new Blob([wavBuffer], { type: "audio/wav" });
-        return URL.createObjectURL(blob);
-    }
-
     async function sendMessage() {
         const input = document.getElementById("user-input");
         const text = input.value.trim();
@@ -350,24 +225,112 @@
         
         const loading = document.createElement("div");
         loading.className = "msg ai";
-        loading.innerText = "HALWEST. AI بیر دەکاتەوە...";
+        loading.innerText = "...";
         document.getElementById("chat-box").appendChild(loading);
 
-        const reply = await callGeminiText([{ text: text }], text);
+        const tempHistory = [...chatHistory, { role: "user", parts: [{ text }] }];
+        let reply = "⚠️ هەڵەی پەیوەندی";
+
+        for (const model of TEXT_MODELS) {
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+                    body: JSON.stringify({
+                        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                        contents: tempHistory,
+                        generationConfig: { thinkingConfig: { thinkingBudget: 0 } }
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+                    reply = data.candidates[0].content.parts[0].text;
+                    chatHistory.push({ role: "user", parts: [{ text }] });
+                    chatHistory.push({ role: "model", parts: [{ text: reply }] });
+                    break;
+                }
+            } catch (e) {}
+        }
         loading.remove();
         addMessage(reply, "ai");
     }
 
-    // بڕینی دەنگی AI دەستبەجێ کاتێک بەکارهێنەر قسەی پێ دەبڕێت (Barge-in)
-    function interruptAI() {
-        requestCounter++; // هەڵوەشاندنەوەی هەر وەڵامێک کە لە ڕێگادایە
-        isSpeaking = false;
-        isProcessing = false;
-        if (currentAudioPlayer) {
-            currentAudioPlayer.pause();
-            currentAudioPlayer.src = "";
-            currentAudioPlayer = null;
+    function stopAllAudioPlayback() {
+        activeSources.forEach(src => { try { src.stop(); } catch (e) {} });
+        activeSources = [];
+        if (audioCtx) nextPlayTime = audioCtx.currentTime;
+    }
+
+    function floatTo16BitPCMBase64(float32Array) {
+        const buffer = new ArrayBuffer(float32Array.length * 2);
+        const view = new DataView(buffer);
+        for (let i = 0; i < float32Array.length; i++) {
+            let s = Math.max(-1, Math.min(1, float32Array[i]));
+            view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
         }
+        let binary = "";
+        const bytes = new Uint8Array(buffer);
+        for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary);
+    }
+
+    function downsampleBuffer(buffer, inRate, outRate) {
+        if (inRate === outRate) return buffer;
+        const ratio = inRate / outRate;
+        const newLength = Math.round(buffer.length / ratio);
+        const result = new Float32Array(newLength);
+        let offsetResult = 0;
+        let offsetBuffer = 0;
+        while (offsetResult < result.length) {
+            const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
+            let accum = 0, count = 0;
+            for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) {
+                accum += buffer[i];
+                count++;
+            }
+            result[offsetResult] = accum / (count || 1);
+            offsetResult++;
+            offsetBuffer = nextOffsetBuffer;
+        }
+        return result;
+    }
+
+    function playPCMChunk(base64Data) {
+        if (!audioCtx || !isCallActive) return;
+        const binary = atob(base64Data);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        
+        const samples = new Int16Array(bytes.buffer);
+        const audioBuffer = audioCtx.createBuffer(1, samples.length, 24000);
+        const channel = audioBuffer.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) channel[i] = samples[i] / 32768.0;
+
+        const source = audioCtx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (nextPlayTime < now) nextPlayTime = now;
+        source.start(nextPlayTime);
+        nextPlayTime += audioBuffer.duration;
+        activeSources.push(source);
+
+        const orb = document.getElementById("voice-orb");
+        const label = document.getElementById("orb-label");
+        const status = document.getElementById("call-status");
+        orb.className = "orb speaking";
+        label.innerText = "قسە دەکات...";
+        status.innerText = "🔵 HALWEST. AI قسە دەکات (قسە بکە بۆ پچڕاندن)";
+
+        source.onended = () => {
+            activeSources = activeSources.filter(s => s !== source);
+            if (activeSources.length === 0 && isCallActive) {
+                orb.className = "orb listening";
+                label.innerText = "گوێم لێتە";
+                status.innerText = "🟢 هێڵی زیندوو کراوەیە، قسە بکە...";
+            }
+        };
     }
 
     async function startLiveCall() {
@@ -375,194 +338,150 @@
         isCallActive = true;
         document.getElementById("live-reply").innerText = "";
         document.getElementById("call-overlay").style.display = "flex";
-        
+
         const orb = document.getElementById("voice-orb");
         const label = document.getElementById("orb-label");
         const status = document.getElementById("call-status");
 
         try {
-            // چالاککردنی مایکرۆفۆن بە سیستەمی لابردنی دەنگدانەوە (echoCancellation) تا دەنگی خۆی نەبیستێتەوە
-            activeStream = await navigator.mediaDevices.getUserMedia({
-                audio: {
-                    echoCancellation: true,
-                    noiseSuppression: true,
-                    autoGainControl: true
-                }
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") await audioCtx.resume();
+            nextPlayTime = audioCtx.currentTime;
+
+            micStream = await navigator.mediaDevices.getUserMedia({
+                audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
             });
 
-            monitorCtx = new (window.AudioContext || window.webkitAudioContext)();
-            if (monitorCtx.state === "suspended") await monitorCtx.resume();
-
-            const source = monitorCtx.createMediaStreamSource(activeStream);
-            const analyser = monitorCtx.createAnalyser();
-            analyser.fftSize = 512;
-            source.connect(analyser);
-            const dataArray = new Uint8Array(analyser.frequencyBinCount);
-
-            orb.className = "orb listening";
-            label.innerText = "گوێم لێتە";
-            status.innerText = "🟢 بە ئاسوودەیی قسە بکە (بێ دوگمە)...";
-
-            let silentFrames = 0;
-            let speechFrames = 0;
-
-            monitorInterval = setInterval(() => {
-                if (!isCallActive) return;
-
-                analyser.getByteFrequencyData(dataArray);
-                const volume = dataArray.reduce((a, b) => a + b) / dataArray.length;
-
-                // جوڵاندنی بازنەکە بەپێی دەنگی تۆ
-                const scale = 1 + Math.min(volume / 180, 0.22);
-                orb.style.transform = `scale(${scale})`;
-
-                // دیاریکردنی ئاستی دەنگ (کاتێک AI قسە دەکات ئاستەکە کەمێک بەرزتر دادەنێین تا تەنها دەنگی تۆ قسەی پێ ببڕێت)
-                const threshold = isSpeaking ? 36 : 20;
-
-                if (volume > threshold) {
-                    speechFrames++;
-                    silentFrames = 0;
-
-                    // ئەگەر تۆ دەستت بە قسەکردن کرد لە کاتێکدا AI قسە دەکات -> دەستبەجێ قسەی پێ ببڕە!
-                    if (speechFrames >= 3 && (isSpeaking || isProcessing)) {
-                        interruptAI();
-                        orb.className = "orb listening";
-                        label.innerText = "گوێم لێتە";
-                        status.innerText = "🟢 قسەکەت وەردەگرم...";
-                    }
-
-                    // دەستپێکردنی تۆمارکردنی قسەکەت بە شێوەی خۆکار
-                    if (!isCapturingSpeech && speechFrames >= 2) {
-                        beginAutoCapture();
-                    }
-                } else {
-                    speechFrames = 0;
-                    if (isCapturingSpeech) {
-                        silentFrames++;
-                        // تەنها دوای ٠.٨ چرکە بێدەنگی (8 فڕەیم × 100ms) دەستبەجێ دەنێردرێت
-                        if (silentFrames >= 8) {
-                            finishAutoCapture();
-                        }
-                    }
-                }
-            }, 100);
-
+            connectLiveSocket(0);
         } catch (err) {
             status.innerText = "⚠️ تکایە مۆڵەتی مایکرۆفۆن بدە لە Safari";
         }
     }
 
-    function beginAutoCapture() {
-        if (!activeStream || isCapturingSpeech) return;
-        isCapturingSpeech = true;
-        audioChunks = [];
+    function connectLiveSocket(modelIndex) {
+        if (!isCallActive || modelIndex >= LIVE_MODELS.length) {
+            document.getElementById("call-status").innerText = "⚠️ هێڵی زیندوو نەبەسترا، دووبارە هەوڵ بدەرەوە.";
+            return;
+        }
 
+        const modelName = LIVE_MODELS[modelIndex];
+        const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
+        
         const orb = document.getElementById("voice-orb");
         const label = document.getElementById("orb-label");
         const status = document.getElementById("call-status");
+        status.innerText = "⚡ پەیوەندی ڕاستەوخۆ دەبەسترێت...";
 
-        orb.className = "orb listening";
-        label.innerText = "تۆمار دەکرێت...";
-        status.innerText = "🟢 گوێم لە قسەکانتە...";
+        let opened = false;
+        liveSocket = new WebSocket(wsUrl);
 
-        const mimeType = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "audio/webm";
-        mediaRecorder = new MediaRecorder(activeStream, { mimeType });
-
-        mediaRecorder.ondataavailable = (e) => {
-            if (e.data.size > 0) audioChunks.push(e.data);
-        };
-
-        mediaRecorder.onstop = async () => {
-            isCapturingSpeech = false;
-            if (!isCallActive || audioChunks.length === 0) return;
-
-            const audioBlob = new Blob(audioChunks, { type: mimeType });
-            if (audioBlob.size < 1200) return; // دەنگی زۆر کورت (وەک کۆکە یان خشە) پشتگوێ دەخرێت
-
-            const currentReq = ++requestCounter;
-            isProcessing = true;
-
-            orb.className = "orb";
-            label.innerText = "چاوەڕێ بە...";
-            status.innerText = "⚡ وەڵام ئامادە دەکات...";
-
-            const reader = new FileReader();
-            reader.readAsDataURL(audioBlob);
-            reader.onloadend = async () => {
-                if (currentReq !== requestCounter || !isCallActive) return;
-
-                const base64Audio = reader.result.split(",")[1];
-                const reply = await callGeminiText([
-                    { inline_data: { mime_type: mimeType, data: base64Audio } },
-                    { text: "گوێ لەم دەنگە کوردییە بگرە و بە کوردییەکی سۆرانی زۆر کورت و خێرا وەڵامی بدەرەوە." }
-                ], null);
-
-                if (currentReq !== requestCounter || !isCallActive) return;
-
-                const cleanReply = reply.replace(/[*#`]/g, "");
-                document.getElementById("live-reply").innerText = cleanReply;
-
-                const audioData = await generateKurdishVoiceAudio(cleanReply);
-                if (currentReq !== requestCounter || !isCallActive) return;
-
-                isProcessing = false;
-
-                if (audioData && audioData.data) {
-                    const wavUrl = audioData.mimeType && audioData.mimeType.includes("wav")
-                        ? `data:${audioData.mimeType};base64,${audioData.data}`
-                        : pcmBase64ToWavUrl(audioData.data, 24000);
-
-                    currentAudioPlayer = new Audio(wavUrl);
-                    currentAudioPlayer.onplay = () => {
-                        if (currentReq !== requestCounter) { currentAudioPlayer.pause(); return; }
-                        isSpeaking = true;
-                        orb.className = "orb speaking";
-                        label.innerText = "قسە دەکات...";
-                        status.innerText = "🔵 قسە بکە هەر کاتێک بتەوێت قسەی پێ ببڕیت";
-                    };
-                    currentAudioPlayer.onended = () => {
-                        isSpeaking = false;
-                        if (isCallActive && !isCapturingSpeech) {
-                            orb.className = "orb listening";
-                            label.innerText = "گوێم لێتە";
-                            status.innerText = "🟢 بە ئاسوودەیی قسە بکە...";
+        liveSocket.onopen = () => {
+            opened = true;
+            // ناردنی ڕێکخستنی سەرەتایی بۆ هێڵی زیندوو
+            liveSocket.send(JSON.stringify({
+                setup: {
+                    model: modelName,
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } }
                         }
-                    };
-                    await currentAudioPlayer.play().catch(() => { isSpeaking = false; });
-                } else {
-                    orb.className = "orb listening";
-                    label.innerText = "گوێم لێتە";
-                    status.innerText = "🟢 بەردەوام بە لە قسەکردن...";
+                    },
+                    systemInstruction: {
+                        parts: [{ text: SYSTEM_PROMPT }]
+                    }
                 }
-            };
+            }));
+
+            orb.className = "orb listening";
+            label.innerText = "گوێم لێتە";
+            status.innerText = "🟢 پەیوەندی زیندوو کراوەیە — ئێستا قسە بکە!";
+            startMicStreaming();
         };
 
-        mediaRecorder.start();
+        liveSocket.onmessage = async (event) => {
+            if (!isCallActive) return;
+            const textData = event.data instanceof Blob ? await event.data.text() : event.data;
+            const msg = JSON.parse(textData);
+
+            // ئەگەر بەکارهێنەر قسەی پێ بڕی، سێرڤەر خۆی ئاگادارمان دەکاتەوە و دەنگەکە دەوەستێت
+            if (msg.serverContent?.interrupted) {
+                stopAllAudioPlayback();
+                orb.className = "orb listening";
+                label.innerText = "گوێم لێتە";
+                status.innerText = "🟢 قسەکەت وەردەگرم...";
+                return;
+            }
+
+            const parts = msg.serverContent?.modelTurn?.parts || [];
+            for (const part of parts) {
+                if (part.inlineData?.data) {
+                    playPCMChunk(part.inlineData.data);
+                }
+                if (part.text) {
+                    document.getElementById("live-reply").innerText += part.text;
+                }
+            }
+
+            if (msg.serverContent?.turnComplete) {
+                setTimeout(() => { document.getElementById("live-reply").innerText = ""; }, 4000);
+            }
+        };
+
+        liveSocket.onerror = () => {
+            if (!opened && isCallActive) connectLiveSocket(modelIndex + 1);
+        };
+
+        liveSocket.onclose = () => {
+            if (!opened && isCallActive) {
+                connectLiveSocket(modelIndex + 1);
+            } else if (isCallActive) {
+                status.innerText = "پەیوەندی پچڕا، دووبارە پەیوەندی بکەرەوە.";
+                orb.className = "orb";
+            }
+        };
     }
 
-    function finishAutoCapture() {
-        if (!isCapturingSpeech) return;
-        isCapturingSpeech = false;
-        if (mediaRecorder && mediaRecorder.state !== "inactive") {
-            mediaRecorder.stop();
-        }
+    function startMicStreaming() {
+        if (!audioCtx || !micStream) return;
+        const source = audioCtx.createMediaStreamSource(micStream);
+        micProcessor = audioCtx.createScriptProcessor(2048, 1, 1);
+
+        micProcessor.onaudioprocess = (e) => {
+            if (!isCallActive || !liveSocket || liveSocket.readyState !== WebSocket.OPEN) return;
+
+            const inputData = e.inputBuffer.getChannelData(0);
+            let sum = 0;
+            for (let i = 0; i < inputData.length; i++) sum += inputData[i] * inputData[i];
+            const rms = Math.sqrt(sum / inputData.length);
+
+            const orb = document.getElementById("voice-orb");
+            orb.style.transform = `scale(${1 + Math.min(rms * 2.5, 0.25)})`;
+
+            const pcm16k = downsampleBuffer(inputData, audioCtx.sampleRate, 16000);
+            const base64Pcm = floatTo16BitPCMBase64(pcm16k);
+
+            liveSocket.send(JSON.stringify({
+                realtimeInput: {
+                    mediaChunks: [{
+                        mimeType: "audio/pcm;rate=16000",
+                        data: base64Pcm
+                    }]
+                }
+            }));
+        };
+
+        source.connect(micProcessor);
+        micProcessor.connect(audioCtx.destination);
     }
 
     function endLiveCall() {
         isCallActive = false;
-        interruptAI();
-        clearInterval(monitorInterval);
-        if (mediaRecorder && mediaRecorder.state !== "inactive") {
-            try { mediaRecorder.stop(); } catch(e) {}
-        }
-        if (monitorCtx) {
-            try { monitorCtx.close(); } catch(e) {}
-            monitorCtx = null;
-        }
-        if (activeStream) {
-            activeStream.getTracks().forEach(t => t.stop());
-            activeStream = null;
-        }
+        stopAllAudioPlayback();
+        if (micProcessor) { try { micProcessor.disconnect(); } catch (e) {} micProcessor = null; }
+        if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+        if (liveSocket) { try { liveSocket.close(); } catch (e) {} liveSocket = null; }
+        if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
         document.getElementById("call-overlay").style.display = "none";
     }
 </script>
