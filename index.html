@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>HALWEST. AI // OMNIPOTENT v23</title>
+    <title>HALWEST. AI // GEN-3.8 v24</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -194,7 +194,7 @@
             align-self: flex-end; background: var(--card); border: 1px solid rgba(0, 243, 255, 0.35);
         }
         .ai::before {
-            content: "[SYS://HALWEST_OMNI]"; color: var(--cyan); font-size: 10.5px; display: block; margin-bottom: 4px; direction: ltr; text-align: left;
+            content: "[SYS://HALWEST_3.8]"; color: var(--cyan); font-size: 10.5px; display: block; margin-bottom: 4px; direction: ltr; text-align: left;
         }
 
         .code-wrap { position: relative; margin: 10px 0; }
@@ -280,7 +280,7 @@
         <div class="logo">&gt;_</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>OMNIPOTENT // v23.0</span>
+            <span>GEMINI-3.8 // v24.0</span>
         </div>
     </div>
     <div class="actions">
@@ -369,7 +369,7 @@
 </div>
 
 <script>
-    const BASE_SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI (وەشانی Omnipotent v23).
+    const BASE_SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI (وەشانی Gemini 3.8).
     تۆ لە هەموو شتێک تێدەگەیت و هەموو کارێک دەکەیت:
     ١. تێگەیشتن لە هەموو هەڵەیەکی ڕێنووسی و کیبۆردی بەکارهێنەر (بۆ نموونە: "سرەشت" = "سروشت"، "بوم" = "بۆم"، "چون" = "چۆن"، پیتی پێش و پاشکەوتوو، یان وشەی تێکەڵ). هەرگیز لەسەر هەڵەی ئیملایی مەوەستە و یەکسەر مەبەستەکەی جێبەجێ بکە.
     ٢. شارەزایی تەواو لە هەموو بوارەکان: پڕۆگرامسازی (C++, Objective-C, Logos/Theos, Metal, Swift, Python, HTML/JS, SQL, Reverse Engineering & SDK offsets)، ئاسایشی سایبەر، شیکردنەوەی فایل و وێنە و PDF، ئۆتۆمبێل، بیرکاری، زانست، وەرگێڕان، و زانیاریی گشتی.
@@ -402,18 +402,62 @@
     let camStream = null;
     let camInterval = null;
 
-    const FAST_MODELS = [
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
+    // مۆدێلە نوێیەکانی Gemini 3.8 + دۆزینەوەی خۆکارانە
+    let cachedTextModels = [
+        "gemini-3.8-flash",
+        "gemini-3.8-pro",
+        "gemini-3.5-flash",
         "gemini-3-flash-preview",
-        "gemini-2.0-flash"
+        "gemini-2.5-flash"
     ];
 
-    const LIVE_MODELS = [
+    let cachedLiveModels = [
+        "models/gemini-3.8-flash-native-audio-preview",
+        "models/gemini-3.8-flash",
         "models/gemini-2.5-flash-native-audio-preview-12-2025",
-        "models/gemini-2.5-flash-native-audio-preview-09-2025",
-        "models/gemini-2.0-flash-exp"
+        "models/gemini-2.5-flash-native-audio-preview-09-2025"
     ];
+
+    let cachedImageModels = [
+        "gemini-3.8-flash-image",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash-image"
+    ];
+
+    // دۆزینەوەی خۆکارانەی مۆدێلە چالاکەکانی سەر کلیلەکەت
+    async function discoverActiveModels() {
+        if (!apiKey) return;
+        try {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const models = data.models || [];
+
+            const genModels = models
+                .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+                .map(m => m.name.replace("models/", ""))
+                .filter(n => !n.includes("embedding") && !n.includes("tts") && !n.includes("aqa"));
+
+            if (genModels.length > 0) {
+                const prioritized = genModels.sort((a, b) => {
+                    const score = (x) => (x.includes("3.8-flash") ? 100 : x.includes("3.8") ? 90 : x.includes("flash") ? 80 : 50);
+                    return score(b) - score(a);
+                });
+                cachedTextModels = [...new Set(["gemini-3.8-flash", ...prioritized])];
+                cachedImageModels = [...new Set([
+                    ...prioritized.filter(n => n.includes("image") || n.includes("3.8-flash")),
+                    "gemini-3.8-flash"
+                ])];
+            }
+
+            const bidiModels = models
+                .filter(m => (m.supportedGenerationMethods || []).includes("bidiGenerateContent"))
+                .map(m => m.name);
+            if (bidiModels.length > 0) {
+                cachedLiveModels = [...new Set([...bidiModels, ...cachedLiveModels])];
+            }
+        } catch (e) {}
+    }
 
     function getActiveSession() {
         let s = sessions.find(x => x.id === activeSessionId);
@@ -451,7 +495,7 @@
             document.getElementById("app-icon").href = iconDataUrl;
 
             const manifestObj = {
-                name: "HALWEST. AI Omnipotent",
+                name: "HALWEST. AI Gen-3.8",
                 short_name: "HALWEST. AI",
                 start_url: window.location.href,
                 display: "standalone",
@@ -478,7 +522,11 @@
     window.addEventListener("DOMContentLoaded", () => {
         setupPWAAssets();
         if (appPin) document.getElementById("pin-screen").style.display = "flex";
-        if (!apiKey) openSettings();
+        if (!apiKey) {
+            openSettings();
+        } else {
+            discoverActiveModels();
+        }
         renderTabs();
         renderActiveChat();
     });
@@ -544,7 +592,7 @@
         box.innerHTML = "";
         const current = getActiveSession();
         if (current.history.length === 0) {
-            renderMessage("سیستەمی <b>HALWEST. AI [OMNIPOTENT v23]</b> بە تەواوی ئامادەیە.<br>• <b>وێنەی 4K بێ لۆگۆ:</b> بە هەر شێوەیەک یان تەنانەت بە هەڵەی پیتیش داوای بکەیت دروستی دەکات.<br>• <b>هەموو کارێک:</b> کۆدنووسین، فایل و SDK، کامێرای <b>LIVE</b>، بیرەوەری، و فرە-چات.", "ai");
+            renderMessage("سیستەمی <b>HALWEST. AI [GEMINI-3.8 // v24]</b> چالاکە.<br>• <b>مۆدێلی نوێی Gemini 3.8 Flash</b> جێگیر کراوە.<br>• <b>وێنەی 4K بێ لۆگۆ:</b> بە هەر شێوەیەک یان بە هەڵەی پیتیش داوای بکەیت دروستی دەکات.<br>• <b>هەموو کارێک:</b> کۆد، فایل و SDK، کامێرای <b>LIVE</b>، بیرەوەری، و فرە-چات.", "ai");
         } else {
             current.history.forEach(item => {
                 const txt = item.parts?.[0]?.text || "";
@@ -567,6 +615,7 @@
         localStorage.setItem("halwest_pin", appPin);
         localStorage.setItem("halwest_custom_memory", customMemory);
         document.getElementById("modal").style.display = "none";
+        discoverActiveModels();
     }
     function openImageModal() {
         if (!apiKey) { openSettings(); return; }
@@ -768,9 +817,8 @@
         box.scrollTop = box.scrollHeight;
     }
 
-    // چاککردنەوەی هەڵەی ڕێنووسیی کوردی و وەرگێڕانی بۆ پڕۆمپتێکی 4K بێ لۆگۆ
     async function translatePromptToEnglish(kurdishPrompt) {
-        for (const model of FAST_MODELS) {
+        for (const model of cachedTextModels.slice(0, 3)) {
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
                     method: "POST",
@@ -787,26 +835,16 @@
         return "breathtaking nature landscape, colorful mountains and river, 4k ultra hd, photorealistic";
     }
 
-    // بارکردنی ڕاستەوخۆی وێنە بێ کێشەی CORS و پشکنینی قەبارە
     function loadImageElement(url, timeoutMs = 20000) {
         return new Promise((resolve, reject) => {
             const img = new Image();
-            const timer = setTimeout(() => {
-                img.src = "";
-                reject(new Error("timeout"));
-            }, timeoutMs);
+            const timer = setTimeout(() => { img.src = ""; reject(new Error("timeout")); }, timeoutMs);
             img.onload = () => {
                 clearTimeout(timer);
-                if (img.naturalWidth > 100 && img.naturalHeight > 100) {
-                    resolve(url);
-                } else {
-                    reject(new Error("invalid_size"));
-                }
+                if (img.naturalWidth > 100 && img.naturalHeight > 100) resolve(url);
+                else reject(new Error("invalid_size"));
             };
-            img.onerror = () => {
-                clearTimeout(timer);
-                reject(new Error("load_failed"));
-            };
+            img.onerror = () => { clearTimeout(timer); reject(new Error("load_failed")); };
             img.src = url;
         });
     }
@@ -824,9 +862,8 @@
 
         const englishPrompt = await translatePromptToEnglish(promptText);
 
-        // ١. تاقیکردنەوەی مۆدێلی فەرمیی وێنەی Google (Gemini 2.5 Flash Image)
-        const geminiImgModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"];
-        for (const model of geminiImgModels) {
+        // ١. دروستکردنی وێنە لە ڕێگەی Gemini 3.8 Flash / Image
+        for (const model of cachedImageModels) {
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
                     method: "POST",
@@ -848,29 +885,7 @@
             } catch (e) {}
         }
 
-        // ٢. تاقیکردنەوەی Google Imagen 4.0
-        const imagenModels = ["imagen-4.0-generate-001", "imagen-4.0-fast-generate-001", "imagen-3.0-generate-002"];
-        for (const model of imagenModels) {
-            try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:predict`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-                    body: JSON.stringify({
-                        instances: [{ prompt: englishPrompt }],
-                        parameters: { sampleCount: 1, aspectRatio: "1:1" }
-                    })
-                });
-                const data = await res.json();
-                const b64 = data.predictions?.[0]?.bytesBase64Encoded;
-                if (res.ok && b64) {
-                    loading.remove();
-                    renderMessage("فەرموو، وێنەی 4K بێ لۆگۆ ئامادەیە:", "ai", `data:image/png;base64,${b64}`);
-                    return;
-                }
-            } catch (e) {}
-        }
-
-        // ٣. هێڵی AI Horde (FLUX.1 / SDXL 4K بێ لۆگۆ و بێ سنوور)
+        // ٢. هێڵی AI Horde (FLUX.1 / SDXL 4K بێ لۆگۆ)
         try {
             const hordeInit = await fetch("https://stablehorde.net/api/v2/generate/async", {
                 method: "POST",
@@ -896,7 +911,7 @@
             }
         } catch (e) {}
 
-        // ٤. هێڵی پشتیوانی خێرای Image URL (بێ CORS)
+        // ٣. هێڵی خێرای Pollinations FLUX
         const seed = Math.floor(Math.random() * 99999999);
         const encoded = encodeURIComponent(englishPrompt + ", 4k ultra hd, no watermark");
         const fallbackUrls = [
@@ -990,7 +1005,7 @@
         
         const loading = document.createElement("div");
         loading.className = "msg ai";
-        loading.innerText = "⚡ PROCESSING...";
+        loading.innerText = "⚡ PROCESSING [GEMINI-3.8]...";
         document.getElementById("chat-box").appendChild(loading);
         document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
 
@@ -998,7 +1013,7 @@
         let reply = "";
         let lastErrorMsg = "";
 
-        for (const model of FAST_MODELS) {
+        for (const model of cachedTextModels) {
             try {
                 const bodyPayload = {
                     systemInstruction: { parts: [{ text: getFullSystemPrompt() }] },
@@ -1229,12 +1244,12 @@
     }
 
     function connectLiveSocket(modelIndex) {
-        if (!isCallActive || modelIndex >= LIVE_MODELS.length) {
+        if (!isCallActive || modelIndex >= cachedLiveModels.length) {
             document.getElementById("call-status").innerText = "⚠️ هێڵی ڕۆبۆت نەبەسترا";
             return;
         }
 
-        const modelName = LIVE_MODELS[modelIndex];
+        const modelName = cachedLiveModels[modelIndex];
         const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
         
         const head = document.getElementById("robot-head");
