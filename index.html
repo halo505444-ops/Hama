@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HALWEST. AI // CYBER-ROBOT v17</title>
+    <title>HALWEST. AI // OMNI-CORE v18</title>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
         :root {
@@ -35,7 +35,7 @@
             content: "";
             position: fixed;
             inset: 0;
-            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 1px, transparent 1px, transparent 3px);
+            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 1px, transparent 1px, transparent 3px);
             pointer-events: none;
             z-index: 999;
         }
@@ -76,7 +76,7 @@
             color: var(--cyan); font-weight: bold;
         }
 
-        /* پانێڵی ڕۆبۆتی زیندوو (60fps GPU Accelerated - بێ لاگ) */
+        /* ڕووخساری ڕۆبۆتی زیندوو (60fps GPU Accelerated - بێ لاگ) */
         #robot-stage {
             display: none;
             background: radial-gradient(circle at center, #0a1912 0%, #030604 100%);
@@ -134,7 +134,6 @@
             background: var(--cyan);
             box-shadow: 0 0 8px var(--cyan);
         }
-        /* گوێچکەکانی ڕۆبۆت */
         .robot-head::before, .robot-head::after {
             content: ""; position: absolute; top: 26px;
             width: 6px; height: 30px; background: #07140c;
@@ -160,7 +159,6 @@
             96% { transform: scaleY(0.08); }
         }
 
-        /* دەمی ڕۆبۆت (شەپۆلی دەنگی خێرا و ساف) */
         .robot-mouth {
             width: 74px; height: 22px;
             background: rgba(0, 0, 0, 0.6);
@@ -228,7 +226,7 @@
             border: 1px solid rgba(0, 243, 255, 0.35);
         }
         .ai::before {
-            content: "[SYS://HALWEST_CORE]";
+            content: "[SYS://HALWEST_OMNI]";
             color: var(--cyan); font-size: 11px; display: block; margin-bottom: 4px;
             direction: ltr; text-align: left;
         }
@@ -247,7 +245,7 @@
         
         .msg img.chat-img {
             width: 100%; max-width: 330px; border-radius: 6px; margin-top: 8px; display: block;
-            border: 1px solid var(--cyan); background: #020403;
+            border: 1px solid var(--cyan); background: #020403; min-height: 180px;
         }
         .dl-btn {
             display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
@@ -305,7 +303,7 @@
         <div class="logo">&gt;_</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>CYBER-ROBOT // v17.0</span>
+            <span>OMNI-CORE // v18.0</span>
         </div>
     </div>
     <div class="actions">
@@ -316,7 +314,6 @@
     </div>
 </header>
 
-<!-- ڕووخساری ڕۆبۆتی زیندوو لە کاتی Live -->
 <div id="robot-stage">
     <div class="robot-head-wrap">
         <div class="robot-antenna"></div>
@@ -352,7 +349,7 @@
 <div class="input-area">
     <input type="file" id="file-input" style="display:none" accept="image/*,.pdf,.txt,.js,.py,.html,.css,.json,.cpp,.c,.swift,.mm,.xm,.sql,.md,.csv" onchange="handleFileSelect(event)">
     <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="بارکردنی فایل">📎</button>
-    <textarea id="user-input" placeholder="فەرمان بنووسە یان داوای وێنە و کۆد بکە..."></textarea>
+    <textarea id="user-input" placeholder="هەر پرسیارێک، کۆدێک، یان فەرمانی وێنەت هەیە بنووسە..."></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
 </div>
 
@@ -360,7 +357,7 @@
     <div class="modal-box">
         <h3 style="color: var(--cyan);">[IMG_GENERATOR // AI_RENDER]</h3>
         <p style="font-size: 12.5px; color: var(--muted); margin-top: 6px;">وەسفی وێنەکە بنووسە بۆ دروستکردن:</p>
-        <textarea id="img-prompt-input" style="height: 85px;" placeholder="نموونە: دیمەنێکی سروشتی جوانی کوردستان لە کاتی خۆرئاوابووندا..."></textarea>
+        <textarea id="img-prompt-input" style="height: 85px;" placeholder="نموونە: پشیلەیەکی سووری جوان لەناو باخچەیەکدا..."></textarea>
         <div style="display:flex; gap:8px;">
             <button class="send-btn" style="flex:1; font-size: 14px;" onclick="submitImagePrompt()">EXECUTE ⚡</button>
             <button class="btn-icon" style="padding: 0 16px;" onclick="document.getElementById('img-modal').style.display='none'">CANCEL</button>
@@ -378,9 +375,13 @@
 </div>
 
 <script>
-    const SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI (وەشانی Cyber-Robot).
-    تۆ پسپۆڕێکی ئاست بەرزیت لە کۆدنووسین، ئاسایشی سایبەر، شیکردنەوەی وێنە و فایل، ئۆتۆمبێل، و هەموو پرسیارێکی گشتی.
-    هەمیشە تەنها بە زمانی کوردی سۆرانی زۆر پاراو و ڕوون وەڵام بدەرەوە.
+    const SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI (وەشانی Omni-Core).
+    تۆ لە هەموو بوارێکدا شارەزاییت هەیە و لە هەموو شتێک تێدەگەیت:
+    - پڕۆگرامسازی، کۆدنووسین، چاککردنەوەی هەڵەی کۆد، ئەپڵیکەیشنی iOS/Android، وێب، و داتابەیس.
+    - ئاسایشی سایبەر، تۆڕەکان، و شیکردنەوەی فایل و وێنە و PDF.
+    - زانست، بیرکاری، ئۆتۆمبێل و میکانیک، مێژوو، وەرزش، هەواڵ، و زانیاریی گشتی.
+    - تێگەیشتن لە مەبەستی بەکارهێنەر تەنانەت ئەگەر بە کورتی یان بە شێوەزاری سۆرانیی ڕۆژانە پرسیار بکات.
+    هەمیشە بە زمانی کوردی سۆرانی زۆر پاراو، ورد، و سوودبەخش وەڵام بدەرەوە.
     زۆر گرنگ: هەر کاتێک بەکارهێنەر داوای دروستکردنی وێنە یان ڕەسمی کرد، دەستبەجێ فەنکشنی generate_image بانگ بکە و بە کوردی بڵێ فەرموو ئێستا وێنەکەت بۆ دروست دەکەم.`;
 
     let apiKey = localStorage.getItem("halwest_api_key") || "";
@@ -416,7 +417,7 @@
     window.addEventListener("DOMContentLoaded", () => {
         if (!apiKey) openSettings();
         if (chatHistory.length === 0) {
-            renderMessage("سیستەمی <b>HALWEST. AI [CYBER-ROBOT v17]</b> ئامادەیە.<br>• پەنجە بنێ بە <b>🤖 LIVE</b> تا ڕۆبۆتە زیندووەکە بە بێ لاگ قسەت لەگەڵ بکات.<br>• دروستکردنی وێنە، کۆدنووسین، و شیکردنەوەی فایل (📎).", "ai");
+            renderMessage("سیستەمی <b>HALWEST. AI [OMNI-CORE v18]</b> بە تەواوی چالاک کرا.<br>• تێگەیشتن لە هەموو بوارەکان (کۆد، وێنە، فایل، گەڕانی زیندوو، زانست).<br>• دروستکردنی وێنەی خێرا و بێ هەڵە هەم لە چات و هەم لە <b>🤖 LIVE</b>.", "ai");
         } else {
             chatHistory.forEach(item => {
                 const txt = item.parts?.[0]?.text || "";
@@ -456,7 +457,7 @@
         try {
             const res = await fetch(imageUrl);
             const blob = await res.blob();
-            const file = new File([blob], "HALWEST_ROBOT_" + Date.now() + ".png", { type: "image/png" });
+            const file = new File([blob], "HALWEST_AI_" + Date.now() + ".png", { type: "image/png" });
 
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 await navigator.share({ files: [file], title: "HALWEST. AI Image" });
@@ -566,7 +567,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: `Translate and refine this image request into a clean, vivid English image generation prompt (max 30 words, ONLY return the English prompt): "${kurdishPrompt}"` }] }]
+                        contents: [{ parts: [{ text: `Translate and refine this image request into a clean, vivid English image generation prompt (max 25 words, ONLY return the English prompt): "${kurdishPrompt}"` }] }]
                     })
                 });
                 const data = await res.json();
@@ -577,8 +578,28 @@
         return kurdishPrompt;
     }
 
+    // هێنانی وێنە بێ هیچ کێشەیەکی CORS لە Safari و iOS
+    function loadDirectImage(url, timeoutMs = 18000) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            const timer = setTimeout(() => {
+                img.src = "";
+                reject(new Error("timeout"));
+            }, timeoutMs);
+            img.onload = () => {
+                clearTimeout(timer);
+                resolve(url);
+            };
+            img.onerror = () => {
+                clearTimeout(timer);
+                reject(new Error("load_error"));
+            };
+            img.src = url;
+        });
+    }
+
     async function generateAIImage(promptText) {
-        if (Date.now() - lastLiveImageTriggerTime < 4000) return;
+        if (Date.now() - lastLiveImageTriggerTime < 3500) return;
         lastLiveImageTriggerTime = Date.now();
 
         renderMessage("🎨 [RENDER_IMG]: " + promptText, "user");
@@ -590,6 +611,7 @@
 
         const englishPrompt = await translatePromptToEnglish(promptText);
 
+        // ١. تاقیکردنەوەی مۆدێلە فەرمییەکانی Google Gemini
         const imgModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"];
         for (const model of imgModels) {
             try {
@@ -613,24 +635,26 @@
             } catch (e) {}
         }
 
-        try {
-            const seed = Math.floor(Math.random() * 9999999);
-            const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(englishPrompt)}?model=flux&width=1024&height=1024&seed=${seed}&nologo=true&enhance=true`;
-            const imgRes = await fetch(url);
-            if (imgRes.ok) {
-                const blob = await imgRes.blob();
-                const reader = new FileReader();
-                reader.onloadend = () => {
-                    loading.remove();
-                    renderMessage("فەرموو، وێنەکەت ئامادەیە:", "ai", reader.result);
-                };
-                reader.readAsDataURL(blob);
+        // ٢. بارکردنی ڕاستەوخۆی وێنە بێ CORS (بە ٣ هێڵی پشتیوانی خێرا)
+        const seed = Math.floor(Math.random() * 9999999);
+        const encoded = encodeURIComponent(englishPrompt);
+        const directUrls = [
+            `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&seed=${seed}&nologo=true`,
+            `https://image.pollinations.ai/prompt/${encoded}?model=turbo&width=768&height=768&seed=${seed}&nologo=true`,
+            `https://image.pollinations.ai/prompt/${encoded}?model=flux&width=768&height=768&seed=${seed}&nologo=true`
+        ];
+
+        for (const url of directUrls) {
+            try {
+                const loadedUrl = await loadDirectImage(url, 15000);
+                loading.remove();
+                renderMessage("فەرموو، وێنەکەت ئامادەیە:", "ai", loadedUrl);
                 return;
-            }
-        } catch (e) {}
+            } catch (e) {}
+        }
 
         loading.remove();
-        renderMessage("⚠️ ERROR: هێڵی دروستکردنی وێنە وەڵامی نەدایەوە، دووبارە هەوڵ بدە.", "ai");
+        renderMessage("⚠️ ERROR: هێڵی ئینتەرنێت خاو بوو بۆ وێنەکە، تکایە دووبارە داوای بکە.", "ai");
     }
 
     function submitImagePrompt() {
@@ -812,7 +836,6 @@
 
         const source = audioCtx.createBufferSource();
         source.buffer = audioBuffer;
-        // بەستنەوە بە شیکەرەوەی دەنگ بۆ جوڵەی دەمی ڕۆبۆتەکە
         source.connect(outAnalyser);
 
         const now = audioCtx.currentTime;
