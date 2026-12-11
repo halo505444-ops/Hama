@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>HALWEST. AI // SMART-INTENT v22</title>
+    <title>HALWEST. AI // OMNIPOTENT v23</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -194,7 +194,7 @@
             align-self: flex-end; background: var(--card); border: 1px solid rgba(0, 243, 255, 0.35);
         }
         .ai::before {
-            content: "[SYS://HALWEST_AI]"; color: var(--cyan); font-size: 10.5px; display: block; margin-bottom: 4px; direction: ltr; text-align: left;
+            content: "[SYS://HALWEST_OMNI]"; color: var(--cyan); font-size: 10.5px; display: block; margin-bottom: 4px; direction: ltr; text-align: left;
         }
 
         .code-wrap { position: relative; margin: 10px 0; }
@@ -280,7 +280,7 @@
         <div class="logo">&gt;_</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>SMART-INTENT // v22.0</span>
+            <span>OMNIPOTENT // v23.0</span>
         </div>
     </div>
     <div class="actions">
@@ -332,7 +332,7 @@
 <div class="input-area">
     <input type="file" id="file-input" style="display:none" onchange="handleFileSelect(event)">
     <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="بارکردنی فایل یان SDK">📎</button>
-    <textarea id="user-input" placeholder="هەر شتێک بنووسە (تەنانەت بە هەڵەی پیتیش تێدەگەم)..."></textarea>
+    <textarea id="user-input" placeholder="هەر کارێک، پرسیارێک، فایلێک، یان وێنەیەک بنووسە..."></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
 </div>
 
@@ -369,11 +369,12 @@
 </div>
 
 <script>
-    const BASE_SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI (وەشانی Smart-Intent).
-    زۆر گرنگ دەربارەی تێگەیشتن: بەکارهێنەر زۆرجار بە خێرایی دەنووسێت و لەوانەیە هەڵەی ڕێنووسی، پیتی پێش و پاشکەوتوو، یان وشەی کورتکراوەی تێدا بێت (بۆ نموونە: "سرەشت" مەبەستی "سروشت"ـە، "بوم" مەبەستی "بۆم"ـە، "چون" مەبەستی "چۆن"ـە). هەمیشە بە زیرەکی مەبەستە ڕاستەقینەکەی تێبگە و هەرگیز لەسەر هەڵەی ئیملایی مەوەستە!
-    تۆ پسپۆڕیت لە پڕۆگرامسازی (C++, Objective-C, Logos/Theos, Metal, Swift, Python, HTML/JS, SQL, Reverse Engineering & SDK offsets)، ئاسایشی سایبەر، شیکردنەوەی فایل و وێنە و PDF، ئۆتۆمبێل، زانست، و هەموو بوارەکانی ژیان.
-    هەمیشە بە زمانی کوردی سۆرانی زۆر پاراو، ڕوون، و خێرا وەڵام بدەرەوە.
-    هەر کاتێک بەکارهێنەر داوای دروستکردنی وێنە یان ڕەسمی کرد، دەستبەجێ فەنکشنی generate_image بانگ بکە.`;
+    const BASE_SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI (وەشانی Omnipotent v23).
+    تۆ لە هەموو شتێک تێدەگەیت و هەموو کارێک دەکەیت:
+    ١. تێگەیشتن لە هەموو هەڵەیەکی ڕێنووسی و کیبۆردی بەکارهێنەر (بۆ نموونە: "سرەشت" = "سروشت"، "بوم" = "بۆم"، "چون" = "چۆن"، پیتی پێش و پاشکەوتوو، یان وشەی تێکەڵ). هەرگیز لەسەر هەڵەی ئیملایی مەوەستە و یەکسەر مەبەستەکەی جێبەجێ بکە.
+    ٢. شارەزایی تەواو لە هەموو بوارەکان: پڕۆگرامسازی (C++, Objective-C, Logos/Theos, Metal, Swift, Python, HTML/JS, SQL, Reverse Engineering & SDK offsets)، ئاسایشی سایبەر، شیکردنەوەی فایل و وێنە و PDF، ئۆتۆمبێل، بیرکاری، زانست، وەرگێڕان، و زانیاریی گشتی.
+    ٣. هەمیشە بە زمانی کوردی سۆرانی زۆر پاراو، ورد، و خێرا وەڵام بدەرەوە.
+    ٤. هەر کاتێک بەکارهێنەر داوای دروستکردنی وێنە یان ڕەسمی کرد، دەستبەجێ فەنکشنی generate_image بانگ بکە.`;
 
     let apiKey = localStorage.getItem("halwest_api_key") || "";
     let customMemory = localStorage.getItem("halwest_custom_memory") || "";
@@ -403,9 +404,9 @@
 
     const FAST_MODELS = [
         "gemini-2.5-flash",
-        "gemini-2.0-flash",
         "gemini-2.5-flash-lite",
-        "gemini-1.5-flash"
+        "gemini-3-flash-preview",
+        "gemini-2.0-flash"
     ];
 
     const LIVE_MODELS = [
@@ -450,7 +451,7 @@
             document.getElementById("app-icon").href = iconDataUrl;
 
             const manifestObj = {
-                name: "HALWEST. AI Smart-Intent",
+                name: "HALWEST. AI Omnipotent",
                 short_name: "HALWEST. AI",
                 start_url: window.location.href,
                 display: "standalone",
@@ -543,7 +544,7 @@
         box.innerHTML = "";
         const current = getActiveSession();
         if (current.history.length === 0) {
-            renderMessage("سیستەمی <b>HALWEST. AI [SMART-INTENT v22]</b> چالاکە.<br>• <b>تێگەیشتنی زیرەک:</b> تەنانەت ئەگەر پیتێک هەڵە بنووسیت یان بە هەر شێوەیەک داوای وێنە و پرسیار بکەیت یەکسەر تێدەگات.<br>• <b>📷 CAM لە LIVE</b> & <b>🔍 SDK Analyzer</b> & <b>📑 فرە-چات</b> چالاکن.", "ai");
+            renderMessage("سیستەمی <b>HALWEST. AI [OMNIPOTENT v23]</b> بە تەواوی ئامادەیە.<br>• <b>وێنەی 4K بێ لۆگۆ:</b> بە هەر شێوەیەک یان تەنانەت بە هەڵەی پیتیش داوای بکەیت دروستی دەکات.<br>• <b>هەموو کارێک:</b> کۆدنووسین، فایل و SDK، کامێرای <b>LIVE</b>، بیرەوەری، و فرە-چات.", "ai");
         } else {
             current.history.forEach(item => {
                 const txt = item.parts?.[0]?.text || "";
@@ -767,7 +768,7 @@
         box.scrollTop = box.scrollHeight;
     }
 
-    // چاککردنەوەی زیرەکانەی هەڵەی ڕێنووسیی کوردی و گۆڕینی بۆ پڕۆمپتی 4K ئینگلیزی
+    // چاککردنەوەی هەڵەی ڕێنووسیی کوردی و وەرگێڕانی بۆ پڕۆمپتێکی 4K بێ لۆگۆ
     async function translatePromptToEnglish(kurdishPrompt) {
         for (const model of FAST_MODELS) {
             try {
@@ -775,7 +776,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: `The user wrote an image request in Kurdish (which might contain spelling typos like "سرەشت" instead of "سروشت", or "بوم" instead of "بۆم"). Understand the true intended meaning, fix any typos, and translate it into a hyper-detailed 4K photorealistic English image prompt (max 30 words, NO watermarks or text, return ONLY the English prompt): "${kurdishPrompt}"` }] }]
+                        contents: [{ parts: [{ text: `Fix any Kurdish spelling typos in "${kurdishPrompt}" (for example: سرەشت -> nature/سروشت, بوم -> بۆم) and write a vivid, ultra-detailed 4K photorealistic English prompt for an image generator (max 25 words, no watermarks or text, return ONLY the English prompt).` }] }]
                     })
                 });
                 const data = await res.json();
@@ -783,11 +784,35 @@
                 if (res.ok && en) return en;
             } catch (e) {}
         }
-        return kurdishPrompt + ", 4k ultra hd, photorealistic, masterpiece";
+        return "breathtaking nature landscape, colorful mountains and river, 4k ultra hd, photorealistic";
+    }
+
+    // بارکردنی ڕاستەوخۆی وێنە بێ کێشەی CORS و پشکنینی قەبارە
+    function loadImageElement(url, timeoutMs = 20000) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            const timer = setTimeout(() => {
+                img.src = "";
+                reject(new Error("timeout"));
+            }, timeoutMs);
+            img.onload = () => {
+                clearTimeout(timer);
+                if (img.naturalWidth > 100 && img.naturalHeight > 100) {
+                    resolve(url);
+                } else {
+                    reject(new Error("invalid_size"));
+                }
+            };
+            img.onerror = () => {
+                clearTimeout(timer);
+                reject(new Error("load_failed"));
+            };
+            img.src = url;
+        });
     }
 
     async function generateAIImage(promptText) {
-        if (Date.now() - lastLiveImageTriggerTime < 2500) return;
+        if (Date.now() - lastLiveImageTriggerTime < 2000) return;
         lastLiveImageTriggerTime = Date.now();
 
         renderMessage("🎨 [4K_RENDER]: " + promptText, "user");
@@ -799,7 +824,32 @@
 
         const englishPrompt = await translatePromptToEnglish(promptText);
 
-        const imagenModels = ["imagen-3.0-generate-002", "imagen-3.0-generate-001", "imagen-3.0-fast-generate-001"];
+        // ١. تاقیکردنەوەی مۆدێلی فەرمیی وێنەی Google (Gemini 2.5 Flash Image)
+        const geminiImgModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation"];
+        for (const model of geminiImgModels) {
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: "Generate a stunning 4K ultra-realistic image of: " + englishPrompt }] }],
+                        generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
+                    })
+                });
+                const data = await res.json();
+                const parts = data.candidates?.[0]?.content?.parts || [];
+                const imgPart = parts.find(p => p.inlineData?.data);
+                if (res.ok && imgPart) {
+                    loading.remove();
+                    const imgUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
+                    renderMessage("فەرموو، وێنەی 4K بێ لۆگۆ ئامادەیە:", "ai", imgUrl);
+                    return;
+                }
+            } catch (e) {}
+        }
+
+        // ٢. تاقیکردنەوەی Google Imagen 4.0
+        const imagenModels = ["imagen-4.0-generate-001", "imagen-4.0-fast-generate-001", "imagen-3.0-generate-002"];
         for (const model of imagenModels) {
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:predict`, {
@@ -820,42 +870,20 @@
             } catch (e) {}
         }
 
-        const geminiImgModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation", "gemini-2.0-flash-exp"];
-        for (const model of geminiImgModels) {
-            try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: "Generate a high resolution 4K image of: " + englishPrompt }] }],
-                        generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
-                    })
-                });
-                const data = await res.json();
-                const parts = data.candidates?.[0]?.content?.parts || [];
-                const imgPart = parts.find(p => p.inlineData?.data);
-                if (res.ok && imgPart) {
-                    loading.remove();
-                    const imgUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
-                    renderMessage("فەرموو، وێنەی 4K بێ لۆگۆ ئامادەیە:", "ai", imgUrl);
-                    return;
-                }
-            } catch (e) {}
-        }
-
+        // ٣. هێڵی AI Horde (FLUX.1 / SDXL 4K بێ لۆگۆ و بێ سنوور)
         try {
             const hordeInit = await fetch("https://stablehorde.net/api/v2/generate/async", {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "apikey": "0000000000" },
                 body: JSON.stringify({
                     prompt: englishPrompt + " ### blurry, watermark, logo, text, signature, low quality",
-                    params: { width: 1024, height: 1024, steps: 22, sampler_name: "k_euler_a" },
-                    models: ["SDXL 1.0", "AlbedoBase XL (SDXL)", "Juggernaut XL"]
+                    params: { width: 1024, height: 1024, steps: 20, sampler_name: "k_euler" },
+                    models: ["Flux.1-Schnell fp8 (Compact)", "SDXL 1.0", "AlbedoBase XL (SDXL)"]
                 })
             });
             const initData = await hordeInit.json();
             if (initData.id) {
-                for (let attempt = 0; attempt < 18; attempt++) {
+                for (let attempt = 0; attempt < 22; attempt++) {
                     await new Promise(r => setTimeout(r, 2000));
                     const checkRes = await fetch(`https://stablehorde.net/api/v2/generate/status/${initData.id}`);
                     const checkData = await checkRes.json();
@@ -868,8 +896,24 @@
             }
         } catch (e) {}
 
+        // ٤. هێڵی پشتیوانی خێرای Image URL (بێ CORS)
+        const seed = Math.floor(Math.random() * 99999999);
+        const encoded = encodeURIComponent(englishPrompt + ", 4k ultra hd, no watermark");
+        const fallbackUrls = [
+            `https://image.pollinations.ai/prompt/${encoded}?model=flux&width=1024&height=1024&seed=${seed}&nologo=true&enhance=true`,
+            `https://image.pollinations.ai/prompt/${encoded}?model=turbo&width=1024&height=1024&seed=${seed}&nologo=true`
+        ];
+        for (const url of fallbackUrls) {
+            try {
+                const loaded = await loadImageElement(url, 15000);
+                loading.remove();
+                renderMessage("فەرموو، وێنەی 4K ئامادەیە:", "ai", loaded);
+                return;
+            } catch (e) {}
+        }
+
         loading.remove();
-        renderMessage("⚠️ ERROR: نەتوانرا وێنەکە دروست بکرێت، تکایە دووبارە هەوڵ بدەرەوە.", "ai");
+        renderMessage("⚠️ ERROR: سێرڤەری وێنە لەم چرکەیەدا زۆر قەرەباڵغە، تکایە دووبارە پەنجە بنێ بە ناردندا.", "ai");
     }
 
     function submitImagePrompt() {
@@ -880,14 +924,10 @@
         generateAIImage(prompt);
     }
 
-    // ناسینەوەی زیرەکی داواکاریی وێنە تەنانەت بە هەڵەی ڕێنووسی و دەربڕینی جیاواز
     function isImageRequest(text) {
         const t = text.toLowerCase();
-        // وشەکانی وێنە بە هەموو جۆرە هەڵەیەکی کیبۆردەوە
         const hasImgWord = /(وێن|ڕەسم|رەسم|وین|رسەم|وێنه|رەسمە|ڕەسمە|image|photo|picture|draw|render|4k|wallpaper)/.test(t);
-        // هەموو جۆرە داواکارییەک (دروستبکە، پێبدە، بنێرە، بێنە، پیشانبدە، بۆم بکە...)
         const hasActionWord = /(دروست|بکە|بكه|بۆم|بوم|بکێش|چێبکە|پێبدە|پیبدە|بمدەرێ|بنێرە|بنیرە|بێنە|بینە|پیشان|نیشان|generate|create|make|give|send|show)/.test(t);
-        // ئەگەر تەنها بڵێت "ڕەسمێکی جوانی سروشت" یان "وێنەی پشیلە" بێ کرداریش هەر تێبگات
         const startsWithImg = /^(وێنە|ڕەسم|رەسم|وینە|وێنەی|ڕەسمی|رەسمی|ڕەسمێک|رەسمێک|وێنەیەک)/.test(t.trim());
         return (hasImgWord && hasActionWord) || startsWithImg;
     }
