@@ -127,7 +127,7 @@
         <div class="logo">H</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین (v3)</span>
+            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین (v4)</span>
         </div>
     </div>
     <div class="actions">
@@ -177,6 +177,13 @@
     let isCallActive = false;
     let recognition;
 
+    const MODELS = [
+        "gemini-3-flash-preview",
+        "gemini-2.5-flash-lite",
+        "gemini-3.5-flash-lite",
+        "gemma-3-27b-it"
+    ];
+
     if (!apiKey) openSettings();
 
     function openSettings() {
@@ -202,43 +209,39 @@
         if (!apiKey) { openSettings(); return "تکایە سەرەتا کلیلی API دابنێ."; }
         
         const tempHistory = [...chatHistory, { role: "user", parts: [{ text: promptText }] }];
-        const baseUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
-        const bodyData = JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents: tempHistory,
-            tools: [{ googleSearch: {} }]
-        });
+        let lastError = "";
 
-        try {
-            let res = await fetch(baseUrl, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": apiKey
-                },
-                body: bodyData
-            });
+        for (const model of MODELS) {
+            const baseUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+            const isGemma = model.startsWith("gemma");
+            
+            const payload = isGemma
+                ? { contents: [{ role: "user", parts: [{ text: SYSTEM_PROMPT + "\n\nپرسیاری بەکارهێنەر: " + promptText }] }] }
+                : { systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] }, contents: tempHistory };
 
-            if (!res.ok) {
-                res = await fetch(`${baseUrl}?key=${encodeURIComponent(apiKey)}`, {
+            try {
+                const res = await fetch(baseUrl, {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: bodyData
+                    headers: {
+                        "Content-Type": "application/json",
+                        "x-goog-api-key": apiKey
+                    },
+                    body: JSON.stringify(payload)
                 });
-            }
 
-            const data = await res.json();
-            if (data.error) {
-                return `⚠️ هەڵەی سێرڤەر (${data.error.code}): ${data.error.message}`;
+                const data = await res.json();
+                if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+                    const reply = data.candidates[0].content.parts[0].text;
+                    chatHistory.push({ role: "user", parts: [{ text: promptText }] });
+                    chatHistory.push({ role: "model", parts: [{ text: reply }] });
+                    return reply;
+                }
+                lastError = data.error ? `(${data.error.code}): ${data.error.message}` : "وەڵام نەبوو";
+            } catch (e) {
+                lastError = e.message;
             }
-
-            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "ببوورە، هیچ وەڵامێک نەهاتەوە.";
-            chatHistory.push({ role: "user", parts: [{ text: promptText }] });
-            chatHistory.push({ role: "model", parts: [{ text: reply }] });
-            return reply;
-        } catch (e) {
-            return "⚠️ هەڵەی پەیوەندی: " + e.message;
         }
+        return "⚠️ هەڵەی سێرڤەر " + lastError;
     }
 
     async function sendMessage() {
