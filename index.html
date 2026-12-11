@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HALWEST. AI</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --bg: #0b0c10;
+            --card: #161822;
+            --gold: #f5b041;
+            --gold-glow: rgba(245, 176, 65, 0.35);
+            --text: #f0f2f5;
+            --muted: #9aa0a6;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+        
+        header {
+            background: var(--card);
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(245, 176, 65, 0.2);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .logo {
+            width: 38px; height: 38px; border-radius: 12px;
+            background: linear-gradient(135deg, #f5b041, #d68910);
+            color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center;
+            font-size: 18px; box-shadow: 0 0 15px var(--gold-glow);
+        }
+        .brand h1 { font-size: 18px; letter-spacing: 0.5px; color: var(--gold); }
+        .brand span { font-size: 11px; color: var(--muted); display: block; }
+        
+        .actions { display: flex; gap: 8px; }
+        .btn-icon {
+            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text); padding: 8px 12px; border-radius: 12px; cursor: pointer; font-size: 14px;
+        }
+        .btn-call {
+            background: linear-gradient(135deg, #27ae60, #1e8449); border: none;
+            color: white; font-weight: bold; display: flex; align-items: center; gap: 6px;
+            box-shadow: 0 0 15px rgba(39, 174, 96, 0.4);
+        }
+
+        #chat-box {
+            flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px;
+        }
+        .msg {
+            max-width: 86%; padding: 12px 16px; border-radius: 18px; line-height: 1.6; font-size: 15px;
+            word-wrap: break-word; animation: fadeIn 0.25s ease;
+        }
+        .user {
+            align-self: flex-start; background: linear-gradient(135deg, #f5b041, #d68910);
+            color: #0b0c10; font-weight: 500; border-bottom-right-radius: 4px;
+        }
+        .ai {
+            align-self: flex-end; background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+            border-bottom-left-radius: 4px;
+        }
+        .ai pre {
+            background: #050608; padding: 12px; border-radius: 10px; overflow-x: auto;
+            direction: ltr; text-align: left; margin: 8px 0; border: 1px solid #2c3040;
+        }
+        .ai code { font-family: monospace; font-size: 13px; color: #5dade2; }
+
+        .input-area {
+            background: var(--card); padding: 12px; display: flex; gap: 8px; align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        textarea {
+            flex: 1; background: #0b0c10; border: 1px solid rgba(255,255,255,0.15);
+            color: var(--text); padding: 12px; border-radius: 14px; resize: none; height: 46px;
+            font-size: 15px; outline: none;
+        }
+        textarea:focus { border-color: var(--gold); }
+        .send-btn {
+            background: var(--gold); color: #000; border: none; width: 46px; height: 46px;
+            border-radius: 14px; font-weight: bold; font-size: 18px; cursor: pointer;
+        }
+
+        /* شاشەی پەیوەندی تەلەفۆنی ڕاستەوخۆ */
+        #call-overlay {
+            position: fixed; inset: 0; background: radial-gradient(circle at center, #1b1f30 0%, #07080b 100%);
+            display: none; flex-direction: column; justify-content: space-between; align-items: center;
+            padding: 50px 20px; z-index: 100; text-align: center;
+        }
+        .orb {
+            width: 150px; height: 150px; border-radius: 50%;
+            background: radial-gradient(circle, #f5b041, #b7791f);
+            box-shadow: 0 0 50px var(--gold-glow);
+            display: flex; align-items: center; justify-content: center; font-size: 40px;
+            animation: pulse 2s infinite;
+        }
+        .orb.listening { background: radial-gradient(circle, #2ecc71, #1e8449); box-shadow: 0 0 60px rgba(46,204,113,0.6); }
+        .orb.speaking { background: radial-gradient(circle, #3498db, #1f618d); box-shadow: 0 0 60px rgba(52,152,219,0.6); }
+        
+        .end-call {
+            background: #e74c3c; color: white; border: none; padding: 16px 36px;
+            border-radius: 30px; font-size: 17px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 5px 20px rgba(231, 76, 60, 0.5);
+        }
+
+        /* پەنجەرەی دانانی API Key */
+        #modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none;
+            align-items: center; justify-content: center; padding: 20px; z-index: 200;
+        }
+        .modal-box {
+            background: var(--card); padding: 22px; border-radius: 18px; width: 100%; max-width: 400px;
+            border: 1px solid var(--gold);
+        }
+        .modal-box input {
+            width: 100%; padding: 12px; margin: 12px 0; border-radius: 10px;
+            background: #0b0c10; border: 1px solid #333; color: white; direction: ltr;
+        }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="logo">H</div>
+        <div>
+            <h1>HALWEST. AI</h1>
+            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین</span>
+        </div>
+    </div>
+    <div class="actions">
+        <button class="btn-icon btn-call" onclick="startLiveCall()">📞 پەیوەندی</button>
+        <button class="btn-icon" onclick="openSettings()">⚙️</button>
+    </div>
+</header>
+
+<div id="chat-box">
+    <div class="msg ai">سڵاو! بەخێربێیت بۆ **HALWEST. AI**. من یاریدەدەری تایبەتی تۆم بۆ ئۆتۆمبێل، هەواڵ، کەشوهەوا، و کۆدنووسین. دەتوانیت بە چات بنووسیت یان دوگمەی **📞 پەیوەندی** دابگریت بۆ قسەکردنی ڕاستەوخۆ!</div>
+</div>
+
+<div class="input-area">
+    <textarea id="user-input" placeholder="پرسیارەکەت یان کۆدەکەت بنووسە..."></textarea>
+    <button class="send-btn" onclick="sendMessage()">➤</button>
+</div>
+
+<!-- شاشەی پەیوەندی تەلەفۆن -->
+<div id="call-overlay">
+    <div>
+        <h2 style="color: var(--gold);">HALWEST. AI Live</h2>
+        <p id="call-status" style="color: var(--muted); margin-top: 8px;">ئامادەیە بۆ قسەکردن...</p>
+    </div>
+    <div class="orb" id="voice-orb" onclick="listenUser()">🎙️</div>
+    <p id="live-transcript" style="color: #ddd; max-width: 90%; font-size: 15px; min-height: 45px;"></p>
+    <button class="end-call" onclick="endLiveCall()">کۆتاییهێنان بە پەیوەندی ✖</button>
+</div>
+
+<!-- دانانی کلیلی API -->
+<div id="modal">
+    <div class="modal-box">
+        <h3 style="color: var(--gold);">ڕێکخستنی HALWEST. AI</h3>
+        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">کلیلی خۆڕایی Google AI Studio لێرە دابنێ:</p>
+        <input type="password" id="api-key-input" placeholder="AIzaSy...">
+        <button class="send-btn" style="width: 100%; font-size: 15px;" onclick="saveKey()">پاشەکەوتکردن</button>
+    </div>
+</div>
+
+<script>
+    const SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI. 
+    تۆ پسپۆڕی تەواویت لە:
+    ١. هەموو جۆرە ئۆتۆمبێلێک، نرخەکان، کێشە میکانیکی و کارەباییەکان.
+    ٢. کۆدنووسین و پڕۆگرامسازی بە هەموو زمانەکان بە شێوەیەکی زۆر پڕۆفیشناڵ.
+    ٣. هەواڵ و کەشوهەوای کوردستان و جیهان و هەموو پرسیارێکی گشتی.
+    بە کوردییەکی سۆرانی زۆر پاراو و جوان وەڵام بدەرەوە. کاتێک بە پەیوەندی دەنگی قسەت لەگەڵ دەکرێت، وەڵامەکانت کورت و پوخت و سروشتی بن وەک قسەکردنی تەلەفۆن.`;
+
+    let apiKey = localStorage.getItem("halwest_api_key") || "";
+    let chatHistory = [];
+    let isCallActive = false;
+    let recognition;
+
+    if (!apiKey) openSettings();
+
+    function openSettings() {
+        document.getElementById("api-key-input").value = apiKey;
+        document.getElementById("modal").style.display = "flex";
+    }
+    function saveKey() {
+        apiKey = document.getElementById("api-key-input").value.trim();
+        localStorage.setItem("halwest_api_key", apiKey);
+        document.getElementById("modal").style.display = "none";
+    }
+
+    function addMessage(text, sender) {
+        const box = document.getElementById("chat-box");
+        const div = document.createElement("div");
+        div.className = "msg " + sender;
+        div.innerHTML = sender === "ai" ? marked.parse(text) : text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+    }
+
+    async function askGemini(promptText, isVoice = false) {
+        if (!apiKey) { openSettings(); return "تکایە سەرەتا کلیلی API دابنێ."; }
+        
+        chatHistory.push({ role: "user", parts: [{ text: promptText }] });
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+        
+        try {
+            const res = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                    contents: chatHistory,
+                    tools: [{ google_search: {} }]
+                })
+            });
+            const data = await res.json();
+            const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "ببوورە، کێشەیەک ڕوویدا لە پەیوەندیکردن.";
+            chatHistory.push({ role: "model", parts: [{ text: reply }] });
+            return reply;
+        } catch (e) {
+            return "هەڵەیەک لە هێڵی ئینتەرنێت یان کلیلەکەدا هەیە.";
+        }
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById("user-input");
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = "";
+        addMessage(text, "user");
+        
+        const loading = document.createElement("div");
+        loading.className = "msg ai";
+        loading.innerText = "HALWEST. AI بیر دەکاتەوە...";
+        document.getElementById("chat-box").appendChild(loading);
+
+        const reply = await askGemini(text, false);
+        loading.remove();
+        addMessage(reply, "ai");
+    }
+
+    // سیستەمی پەیوەندی دەنگی ڕاستەوخۆ
+    function startLiveCall() {
+        if (!apiKey) { openSettings(); return; }
+        isCallActive = true;
+        document.getElementById("call-overlay").style.display = "flex";
+        listenUser();
+    }
+
+    function endLiveCall() {
+        isCallActive = false;
+        window.speechSynthesis.cancel();
+        if (recognition) recognition.stop();
+        document.getElementById("call-overlay").style.display = "none";
+    }
+
+    function listenUser() {
+        if (!isCallActive) return;
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            document.getElementById("call-status").innerText = "براوزەرەکەت پشتگیری مایکرۆفۆن ناکات.";
+            return;
+        }
+        recognition = new SpeechRecognition();
+        recognition.lang = "ckb-IQ";
+        recognition.interimResults = false;
+
+        const orb = document.getElementById("voice-orb");
+        const status = document.getElementById("call-status");
+
+        recognition.onstart = () => {
+            orb.className = "orb listening";
+            status.innerText = "گوێم لێتە، قسە بکە...";
+        };
+
+        recognition.onresult = async (event) => {
+            const spokenText = event.results[0][0].transcript;
+            document.getElementById("live-transcript").innerText = "تۆ: " + spokenText;
+            orb.className = "orb";
+            status.innerText = "وەڵام ئامادە دەکات...";
+
+            const reply = await askGemini(spokenText, true);
+            const cleanReply = reply.replace(/[*#`]/g, "");
+            document.getElementById("live-transcript").innerText = "HALWEST. AI: " + cleanReply;
+            speakReply(cleanReply);
+        };
+
+        recognition.onerror = () => {
+            if (isCallActive) status.innerText = "دەنگ نەبیسترا، پەنجە بنێ بە بازنەکەدا بۆ قسەکردن.";
+            orb.className = "orb";
+        };
+
+        recognition.start();
+    }
+
+    function speakReply(text) {
+        if (!isCallActive) return;
+        const orb = document.getElementById("voice-orb");
+        const status = document.getElementById("call-status");
+        
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "ar-SA"; // نزیکترین دەنگی خوێندنەوەی ئەلفوبێی عەرەبی/کوردی لە ئایفۆن
+        utterance.rate = 1.05;
+
+        utterance.onstart = () => {
+            orb.className = "orb speaking";
+            status.innerText = "HALWEST. AI قسە دەکات...";
+        };
+        utterance.onend = () => {
+            orb.className = "orb";
+            if (isCallActive) listenUser(); // دوای تەواوبوونی وەڵام، خۆکارانە گوێ دەگرێتەوە!
+        };
+        window.speechSynthesis.speak(utterance);
+    }
+</script>
+</body>
+</html>
