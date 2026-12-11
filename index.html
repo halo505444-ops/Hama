@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>HALWEST. AI // GOD-MODE v21</title>
+    <title>HALWEST. AI // SMART-INTENT v22</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -50,58 +50,28 @@
             z-index: 999;
         }
 
-        /* شاشەی قفڵی ئەمنی PIN */
         #pin-screen {
-            position: fixed;
-            inset: 0;
-            background: #020403;
-            z-index: 500;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
+            position: fixed; inset: 0; background: #020403; z-index: 500;
+            display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
         }
         .pin-box {
-            background: var(--card);
-            border: 1.5px solid var(--neon);
-            box-shadow: 0 0 30px var(--neon-glow);
-            border-radius: 10px;
-            padding: 26px 20px;
-            width: 100%;
-            max-width: 340px;
-            text-align: center;
+            background: var(--card); border: 1.5px solid var(--neon); box-shadow: 0 0 30px var(--neon-glow);
+            border-radius: 10px; padding: 26px 20px; width: 100%; max-width: 340px; text-align: center;
         }
         .pin-box h2 { color: var(--neon); font-size: 17px; margin-bottom: 8px; }
         .pin-box p { color: var(--cyan); font-size: 12px; margin-bottom: 16px; }
         .pin-box input {
-            width: 100%;
-            padding: 12px;
-            text-align: center;
-            font-size: 22px;
-            letter-spacing: 8px;
-            background: #010302;
-            border: 1px solid var(--neon);
-            color: var(--neon);
-            border-radius: 6px;
-            margin-bottom: 14px;
-            outline: none;
+            width: 100%; padding: 12px; text-align: center; font-size: 22px; letter-spacing: 8px;
+            background: #010302; border: 1px solid var(--neon); color: var(--neon); border-radius: 6px; margin-bottom: 14px; outline: none;
         }
 
         header {
-            background: var(--card);
-            padding: 9px 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--neon);
-            box-shadow: 0 0 18px rgba(0, 255, 65, 0.2);
-            z-index: 20;
+            background: var(--card); padding: 9px 12px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--neon); box-shadow: 0 0 18px rgba(0, 255, 65, 0.2); z-index: 20;
         }
         .brand { display: flex; align-items: center; gap: 8px; }
         .logo {
-            width: 34px; height: 34px; border-radius: 6px;
-            background: #020804; border: 1.5px solid var(--neon);
+            width: 34px; height: 34px; border-radius: 6px; background: #020804; border: 1.5px solid var(--neon);
             color: var(--neon); font-weight: 900; display: flex; align-items: center; justify-content: center;
             font-size: 15px; box-shadow: 0 0 12px var(--neon-glow);
         }
@@ -123,91 +93,39 @@
             color: var(--cyan); font-weight: bold;
         }
 
-        /* شریتی فرە-چات (Multi-Chat Tabs) */
         #tabs-bar {
-            background: #050907;
-            border-bottom: 1px solid rgba(0, 255, 65, 0.25);
-            padding: 6px 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            overflow-x: auto;
-            z-index: 18;
+            background: #050907; border-bottom: 1px solid rgba(0, 255, 65, 0.25);
+            padding: 6px 10px; display: flex; align-items: center; gap: 6px; overflow-x: auto; z-index: 18;
         }
         #tabs-bar::-webkit-scrollbar { display: none; }
         .chat-tab {
-            background: #09120d;
-            border: 1px solid rgba(0, 255, 65, 0.3);
-            color: var(--muted);
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-size: 11.5px;
-            cursor: pointer;
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            background: #09120d; border: 1px solid rgba(0, 255, 65, 0.3); color: var(--muted);
+            padding: 5px 10px; border-radius: 5px; font-size: 11.5px; cursor: pointer; white-space: nowrap;
+            display: flex; align-items: center; gap: 6px;
         }
         .chat-tab.active {
-            background: rgba(0, 255, 65, 0.16);
-            border-color: var(--neon);
-            color: var(--neon);
-            font-weight: bold;
-            box-shadow: 0 0 8px rgba(0, 255, 65, 0.2);
+            background: rgba(0, 255, 65, 0.16); border-color: var(--neon); color: var(--neon);
+            font-weight: bold; box-shadow: 0 0 8px rgba(0, 255, 65, 0.2);
         }
-        .tab-close {
-            color: var(--danger);
-            font-weight: bold;
-            padding: 0 2px;
-        }
+        .tab-close { color: var(--danger); font-weight: bold; padding: 0 2px; }
         .new-tab-btn {
-            background: rgba(0, 243, 255, 0.12);
-            border: 1px solid var(--cyan);
-            color: var(--cyan);
-            padding: 5px 9px;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-            flex-shrink: 0;
+            background: rgba(0, 243, 255, 0.12); border: 1px solid var(--cyan); color: var(--cyan);
+            padding: 5px 9px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; flex-shrink: 0;
         }
 
-        /* ڕووخساری ڕۆبۆتی زیندوو + کامێرای Live */
         #robot-stage {
-            display: none;
-            background: radial-gradient(circle at center, #0a1912 0%, #030604 100%);
-            border-bottom: 1.5px solid var(--cyan);
-            padding: 10px 14px;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 8px 25px rgba(0, 243, 255, 0.2);
-            z-index: 15;
-            position: relative;
+            display: none; background: radial-gradient(circle at center, #0a1912 0%, #030604 100%);
+            border-bottom: 1.5px solid var(--cyan); padding: 10px 14px; flex-direction: column;
+            align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(0, 243, 255, 0.2); z-index: 15;
         }
-        .stage-visuals {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            width: 100%;
-        }
+        .stage-visuals { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; }
         #live-video {
-            display: none;
-            width: 110px;
-            height: 86px;
-            object-fit: cover;
-            border-radius: 10px;
-            border: 1.5px solid var(--cyan);
-            box-shadow: 0 0 14px var(--cyan-glow);
-            background: #000;
+            display: none; width: 110px; height: 86px; object-fit: cover; border-radius: 10px;
+            border: 1.5px solid var(--cyan); box-shadow: 0 0 14px var(--cyan-glow); background: #000;
         }
         .robot-head-wrap {
-            will-change: transform;
-            animation: robotFloat 3.2s ease-in-out infinite;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            will-change: transform; animation: robotFloat 3.2s ease-in-out infinite;
+            display: flex; flex-direction: column; align-items: center;
         }
         @keyframes robotFloat {
             0%, 100% { transform: translate3d(0, 0px, 0); }
@@ -215,21 +133,17 @@
         }
         .robot-antenna { width: 3px; height: 10px; background: var(--neon); position: relative; }
         .robot-antenna::before {
-            content: ""; position: absolute; top: -5px; left: -3.5px;
-            width: 9px; height: 9px; border-radius: 50%;
-            background: var(--neon); box-shadow: 0 0 10px var(--neon);
+            content: ""; position: absolute; top: -5px; left: -3.5px; width: 9px; height: 9px;
+            border-radius: 50%; background: var(--neon); box-shadow: 0 0 10px var(--neon);
         }
         .robot-head {
-            width: 118px; height: 80px;
-            background: #040a07; border: 2px solid var(--neon); border-radius: 16px;
+            width: 118px; height: 80px; background: #040a07; border: 2px solid var(--neon); border-radius: 16px;
             box-shadow: 0 0 18px var(--neon-glow), inset 0 0 14px rgba(0, 255, 65, 0.15);
             display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-            padding: 12px 14px 10px 14px; position: relative;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            padding: 12px 14px 10px 14px; position: relative; transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .robot-head.speaking {
-            border-color: var(--cyan);
-            box-shadow: 0 0 22px var(--cyan-glow), inset 0 0 16px rgba(0, 243, 255, 0.2);
+            border-color: var(--cyan); box-shadow: 0 0 22px var(--cyan-glow), inset 0 0 16px rgba(0, 243, 255, 0.2);
         }
         .robot-head.speaking .robot-eye { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
         .robot-head.speaking .mouth-bar { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
@@ -237,22 +151,16 @@
         .robot-eyes { width: 100%; display: flex; justify-content: space-around; align-items: center; }
         .robot-eye {
             width: 22px; height: 15px; background: var(--neon); border-radius: 5px;
-            box-shadow: 0 0 12px var(--neon); will-change: transform;
-            animation: robotBlink 4.5s infinite; transition: background 0.2s ease;
+            box-shadow: 0 0 12px var(--neon); will-change: transform; animation: robotBlink 4.5s infinite;
         }
-        @keyframes robotBlink {
-            0%, 94%, 100% { transform: scaleY(1); }
-            96% { transform: scaleY(0.08); }
-        }
+        @keyframes robotBlink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
 
         .robot-mouth {
-            width: 70px; height: 20px; background: rgba(0, 0, 0, 0.6);
-            border: 1px solid rgba(0, 255, 65, 0.25); border-radius: 5px;
-            display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; direction: ltr;
+            width: 70px; height: 20px; background: rgba(0, 0, 0, 0.6); border: 1px solid rgba(0, 255, 65, 0.25);
+            border-radius: 5px; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; direction: ltr;
         }
         .mouth-bar {
-            width: 5px; height: 4px; background: var(--neon); border-radius: 3px;
-            will-change: transform; transform: scaleY(1); transition: background 0.2s ease;
+            width: 5px; height: 4px; background: var(--neon); border-radius: 3px; will-change: transform; transform: scaleY(1);
         }
 
         .robot-hud-bottom {
@@ -265,9 +173,7 @@
             background: rgba(0, 243, 255, 0.14); color: var(--cyan); border: 1px solid var(--cyan);
             padding: 5px 9px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; flex-shrink: 0;
         }
-        .cam-toggle-btn.active {
-            background: var(--cyan); color: #000;
-        }
+        .cam-toggle-btn.active { background: var(--cyan); color: #000; }
         .end-call-mini {
             background: rgba(255, 42, 85, 0.18); color: var(--danger); border: 1px solid var(--danger);
             padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; flex-shrink: 0;
@@ -288,17 +194,14 @@
             align-self: flex-end; background: var(--card); border: 1px solid rgba(0, 243, 255, 0.35);
         }
         .ai::before {
-            content: "[SYS://HALWEST_GODMODE]"; color: var(--cyan); font-size: 10.5px; display: block; margin-bottom: 4px; direction: ltr; text-align: left;
+            content: "[SYS://HALWEST_AI]"; color: var(--cyan); font-size: 10.5px; display: block; margin-bottom: 4px; direction: ltr; text-align: left;
         }
 
         .code-wrap { position: relative; margin: 10px 0; }
-        .code-toolbar {
-            position: absolute; top: 5px; right: 6px; display: flex; gap: 5px; z-index: 5; direction: ltr;
-        }
+        .code-toolbar { position: absolute; top: 5px; right: 6px; display: flex; gap: 5px; z-index: 5; direction: ltr; }
         .code-action-btn {
-            background: #041208; color: var(--neon);
-            border: 1px solid var(--neon); border-radius: 4px; padding: 3px 7px;
-            font-size: 10.5px; cursor: pointer;
+            background: #041208; color: var(--neon); border: 1px solid var(--neon); border-radius: 4px;
+            padding: 3px 7px; font-size: 10.5px; cursor: pointer;
         }
         .code-action-btn.dl { color: var(--cyan); border-color: var(--cyan); }
         .ai pre {
@@ -353,9 +256,7 @@
             background: var(--card); padding: 20px; border-radius: 8px; width: 100%; max-width: 410px;
             border: 1px solid var(--neon); box-shadow: 0 0 25px var(--neon-glow); max-height: 90dvh; overflow-y: auto;
         }
-        .modal-box label {
-            display: block; font-size: 12px; color: var(--cyan); margin-top: 10px;
-        }
+        .modal-box label { display: block; font-size: 12px; color: var(--cyan); margin-top: 10px; }
         .modal-box input, .modal-box textarea {
             width: 100%; padding: 10px; margin: 5px 0 8px 0; border-radius: 6px;
             background: #020403; border: 1px solid var(--neon); color: var(--neon); font-size: 13.5px;
@@ -365,7 +266,6 @@
 </head>
 <body>
 
-<!-- شاشەی قفڵی ئەمنی PIN -->
 <div id="pin-screen">
     <div class="pin-box">
         <h2>🔐 SYSTEM_LOCKED</h2>
@@ -380,7 +280,7 @@
         <div class="logo">&gt;_</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>GOD-MODE // v21.0 [VISION+SDK]</span>
+            <span>SMART-INTENT // v22.0</span>
         </div>
     </div>
     <div class="actions">
@@ -390,10 +290,8 @@
     </div>
 </header>
 
-<!-- شریتی فرە-چات (Tabs) -->
 <div id="tabs-bar"></div>
 
-<!-- پانێڵی ڕۆبۆت + کامێرای Live -->
 <div id="robot-stage">
     <div class="stage-visuals">
         <div class="robot-head-wrap">
@@ -434,7 +332,7 @@
 <div class="input-area">
     <input type="file" id="file-input" style="display:none" onchange="handleFileSelect(event)">
     <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="بارکردنی فایل یان SDK">📎</button>
-    <textarea id="user-input" placeholder="هەر پرسیارێک، فایلێک، یان فەرمانی وێنەت هەیە بنووسە..."></textarea>
+    <textarea id="user-input" placeholder="هەر شتێک بنووسە (تەنانەت بە هەڵەی پیتیش تێدەگەم)..."></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
 </div>
 
@@ -442,7 +340,7 @@
     <div class="modal-box">
         <h3 style="color: var(--cyan);">[4K_IMG_ENGINE // NO_WATERMARK]</h3>
         <p style="font-size: 12.5px; color: var(--muted); margin-top: 6px;">وەسفی وێنەکە بنووسە (4K کوالێتی بەرز و بێ لۆگۆ):</p>
-        <textarea id="img-prompt-input" style="height: 85px;" placeholder="نموونە: سروشتێکی سەرسوڕهێنەری چیاکانی کوردستان لە کاتی خۆرئاوابووندا..."></textarea>
+        <textarea id="img-prompt-input" style="height: 85px;" placeholder="نموونە: سروشتێکی سەرسوڕهێنەری چیاکانی کوردستان..."></textarea>
         <div style="display:flex; gap:8px;">
             <button class="send-btn" style="flex:1; font-size: 14px;" onclick="submitImagePrompt()">RENDER 4K ⚡</button>
             <button class="btn-icon" style="padding: 0 16px;" onclick="document.getElementById('img-modal').style.display='none'">CANCEL</button>
@@ -450,7 +348,6 @@
     </div>
 </div>
 
-<!-- پەنجەرەی ڕێکخستن + بیرەوەری + PIN -->
 <div id="modal" class="modal">
     <div class="modal-box">
         <h3 style="color: var(--neon);">[SYSTEM_CONFIG // SECURITY]</h3>
@@ -472,17 +369,17 @@
 </div>
 
 <script>
-    const BASE_SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI (وەشانی God-Mode).
-    تۆ پسپۆڕێکی ئاست بەرزیت لە پڕۆگرامسازی (C++, Objective-C, Logos/Theos, Metal, Swift, Python, HTML/JS, SQL, Reverse Engineering & SDK offsets)، ئاسایشی سایبەر، شیکردنەوەی فایل و وێنە و PDF، ئۆتۆمبێل، زانست، و هەموو بوارەکانی ژیان.
+    const BASE_SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI (وەشانی Smart-Intent).
+    زۆر گرنگ دەربارەی تێگەیشتن: بەکارهێنەر زۆرجار بە خێرایی دەنووسێت و لەوانەیە هەڵەی ڕێنووسی، پیتی پێش و پاشکەوتوو، یان وشەی کورتکراوەی تێدا بێت (بۆ نموونە: "سرەشت" مەبەستی "سروشت"ـە، "بوم" مەبەستی "بۆم"ـە، "چون" مەبەستی "چۆن"ـە). هەمیشە بە زیرەکی مەبەستە ڕاستەقینەکەی تێبگە و هەرگیز لەسەر هەڵەی ئیملایی مەوەستە!
+    تۆ پسپۆڕیت لە پڕۆگرامسازی (C++, Objective-C, Logos/Theos, Metal, Swift, Python, HTML/JS, SQL, Reverse Engineering & SDK offsets)، ئاسایشی سایبەر، شیکردنەوەی فایل و وێنە و PDF، ئۆتۆمبێل، زانست، و هەموو بوارەکانی ژیان.
     هەمیشە بە زمانی کوردی سۆرانی زۆر پاراو، ڕوون، و خێرا وەڵام بدەرەوە.
-    زۆر گرنگ: هەر کاتێک بەکارهێنەر داوای دروستکردنی وێنە یان ڕەسمی کرد، دەستبەجێ فەنکشنی generate_image بانگ بکە.`;
+    هەر کاتێک بەکارهێنەر داوای دروستکردنی وێنە یان ڕەسمی کرد، دەستبەجێ فەنکشنی generate_image بانگ بکە.`;
 
     let apiKey = localStorage.getItem("halwest_api_key") || "";
     let customMemory = localStorage.getItem("halwest_custom_memory") || "";
     let appPin = localStorage.getItem("halwest_pin") || "";
     let currentAttachment = null;
 
-    // سیستەمی فرە-چات (Multi-Chat Sessions)
     let sessions = JSON.parse(localStorage.getItem("halwest_sessions") || "null");
     if (!sessions || !Array.isArray(sessions) || sessions.length === 0) {
         sessions = [{ id: "tab_" + Date.now(), title: "چاتی سەرەکی", history: [] }];
@@ -501,16 +398,14 @@
     let lastLiveImageTriggerTime = 0;
     let animFrameId = null;
     let currentMicLevel = 0;
-
-    // کامێرای زیندوو لە کاتی Live
     let camStream = null;
     let camInterval = null;
 
     const FAST_MODELS = [
         "gemini-2.5-flash",
+        "gemini-2.0-flash",
         "gemini-2.5-flash-lite",
-        "gemini-3-flash-preview",
-        "gemini-2.0-flash"
+        "gemini-1.5-flash"
     ];
 
     const LIVE_MODELS = [
@@ -543,28 +438,19 @@
     function setupPWAAssets() {
         try {
             const canvas = document.createElement("canvas");
-            canvas.width = 512;
-            canvas.height = 512;
+            canvas.width = 512; canvas.height = 512;
             const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#030504";
-            ctx.fillRect(0, 0, 512, 512);
-            ctx.strokeStyle = "#00ff41";
-            ctx.lineWidth = 22;
-            ctx.strokeRect(24, 24, 464, 464);
-            ctx.fillStyle = "#00ff41";
-            ctx.font = "bold 200px monospace";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(">_", 256, 235);
-            ctx.fillStyle = "#00f3ff";
-            ctx.font = "bold 46px monospace";
-            ctx.fillText("HALWEST.AI", 256, 395);
+            ctx.fillStyle = "#030504"; ctx.fillRect(0, 0, 512, 512);
+            ctx.strokeStyle = "#00ff41"; ctx.lineWidth = 22; ctx.strokeRect(24, 24, 464, 464);
+            ctx.fillStyle = "#00ff41"; ctx.font = "bold 200px monospace";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(">_", 256, 235);
+            ctx.fillStyle = "#00f3ff"; ctx.font = "bold 46px monospace"; ctx.fillText("HALWEST.AI", 256, 395);
 
             const iconDataUrl = canvas.toDataURL("image/png");
             document.getElementById("app-icon").href = iconDataUrl;
 
             const manifestObj = {
-                name: "HALWEST. AI God-Mode",
+                name: "HALWEST. AI Smart-Intent",
                 short_name: "HALWEST. AI",
                 start_url: window.location.href,
                 display: "standalone",
@@ -590,15 +476,12 @@
 
     window.addEventListener("DOMContentLoaded", () => {
         setupPWAAssets();
-        if (appPin) {
-            document.getElementById("pin-screen").style.display = "flex";
-        }
+        if (appPin) document.getElementById("pin-screen").style.display = "flex";
         if (!apiKey) openSettings();
         renderTabs();
         renderActiveChat();
     });
 
-    // --- بەڕێوەبردنی فرە-چات (Tabs) ---
     function renderTabs() {
         const bar = document.getElementById("tabs-bar");
         bar.innerHTML = "";
@@ -660,7 +543,7 @@
         box.innerHTML = "";
         const current = getActiveSession();
         if (current.history.length === 0) {
-            renderMessage("سیستەمی <b>HALWEST. AI [GOD-MODE v21]</b> چالاکە.<br>• <b>📷 CAM لە LIVE:</b> کامێرا بکەرەوە تا ڕۆبۆتەکە دەوروبەرت ببینێت.<br>• <b>🔍 SDK Analyzer:</b> فایلە گەورەکانی کۆد و ئۆفسێت بپشکنە.<br>• <b>📑 فرە-چات & 🔐 PIN Lock</b> بە تەواوی چالاکن.", "ai");
+            renderMessage("سیستەمی <b>HALWEST. AI [SMART-INTENT v22]</b> چالاکە.<br>• <b>تێگەیشتنی زیرەک:</b> تەنانەت ئەگەر پیتێک هەڵە بنووسیت یان بە هەر شێوەیەک داوای وێنە و پرسیار بکەیت یەکسەر تێدەگات.<br>• <b>📷 CAM لە LIVE</b> & <b>🔍 SDK Analyzer</b> & <b>📑 فرە-چات</b> چالاکن.", "ai");
         } else {
             current.history.forEach(item => {
                 const txt = item.parts?.[0]?.text || "";
@@ -712,16 +595,14 @@
         btnElement.innerText = oldText;
     }
 
-    // پشکنەری زیرەکی فایلە گەورەکانی کۆد (SDK.hpp / dump.cs)
     function extractRelevantCode(fullText, userQuery) {
         if (fullText.length <= 36000) return fullText;
-
         const keywords = (userQuery || "")
             .split(/[\s,.:;()\[\]{}]+/)
             .filter(w => w.length >= 3 && !["ئەمە", "چییە", "بۆم", "بدۆزەرەوە", "شیکار", "بکە", "فایلە", "چۆنە"].includes(w));
 
         if (keywords.length === 0) {
-            return fullText.substring(0, 36000) + "\n\n... [بەشێک لە فایلە گەورەکە بەهۆی قەبارەوە کورتکرایەوە؛ ناوی کڵاس یان ئۆفسێت بنووسە تا ڕاستەوخۆ بیدۆزمەوە] ...";
+            return fullText.substring(0, 36000) + "\n\n... [بەشێک لە فایلە گەورەکە کورتکرایەوە؛ ناوی کڵاس یان ئۆفسێت بنووسە تا ڕاستەوخۆ بیدۆزمەوە] ...";
         }
 
         const lines = fullText.split("\n");
@@ -820,9 +701,7 @@
 
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = fileName;
-        a.click();
+        a.href = url; a.download = fileName; a.click();
         URL.revokeObjectURL(url);
         btn.innerText = "SAVED ✓";
         setTimeout(() => btn.innerText = `💾 .${ext}`, 1800);
@@ -888,6 +767,7 @@
         box.scrollTop = box.scrollHeight;
     }
 
+    // چاککردنەوەی زیرەکانەی هەڵەی ڕێنووسیی کوردی و گۆڕینی بۆ پڕۆمپتی 4K ئینگلیزی
     async function translatePromptToEnglish(kurdishPrompt) {
         for (const model of FAST_MODELS) {
             try {
@@ -895,7 +775,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: `Translate and enhance this image request into a hyper-detailed 4K photorealistic English prompt (max 30 words, NO text or watermarks, return ONLY the English prompt): "${kurdishPrompt}"` }] }]
+                        contents: [{ parts: [{ text: `The user wrote an image request in Kurdish (which might contain spelling typos like "سرەشت" instead of "سروشت", or "بوم" instead of "بۆم"). Understand the true intended meaning, fix any typos, and translate it into a hyper-detailed 4K photorealistic English image prompt (max 30 words, NO watermarks or text, return ONLY the English prompt): "${kurdishPrompt}"` }] }]
                     })
                 });
                 const data = await res.json();
@@ -907,7 +787,7 @@
     }
 
     async function generateAIImage(promptText) {
-        if (Date.now() - lastLiveImageTriggerTime < 3000) return;
+        if (Date.now() - lastLiveImageTriggerTime < 2500) return;
         lastLiveImageTriggerTime = Date.now();
 
         renderMessage("🎨 [4K_RENDER]: " + promptText, "user");
@@ -1000,11 +880,16 @@
         generateAIImage(prompt);
     }
 
+    // ناسینەوەی زیرەکی داواکاریی وێنە تەنانەت بە هەڵەی ڕێنووسی و دەربڕینی جیاواز
     function isImageRequest(text) {
         const t = text.toLowerCase();
-        const hasImgWord = /(وێنە|ڕەسم|رەسم|وینە|وێنه|ڕەسمە|رەسمە|image|photo|picture|draw|4k)/.test(t);
-        const hasActionWord = /(دروست|بکە|بكه|بۆم|بوم|بکێشە|بکیشه|چێبکە|generate|create|make)/.test(t);
-        return hasImgWord && hasActionWord;
+        // وشەکانی وێنە بە هەموو جۆرە هەڵەیەکی کیبۆردەوە
+        const hasImgWord = /(وێن|ڕەسم|رەسم|وین|رسەم|وێنه|رەسمە|ڕەسمە|image|photo|picture|draw|render|4k|wallpaper)/.test(t);
+        // هەموو جۆرە داواکارییەک (دروستبکە، پێبدە، بنێرە، بێنە، پیشانبدە، بۆم بکە...)
+        const hasActionWord = /(دروست|بکە|بكه|بۆم|بوم|بکێش|چێبکە|پێبدە|پیبدە|بمدەرێ|بنێرە|بنیرە|بێنە|بینە|پیشان|نیشان|generate|create|make|give|send|show)/.test(t);
+        // ئەگەر تەنها بڵێت "ڕەسمێکی جوانی سروشت" یان "وێنەی پشیلە" بێ کرداریش هەر تێبگات
+        const startsWithImg = /^(وێنە|ڕەسم|رەسم|وینە|وێنەی|ڕەسمی|رەسمی|ڕەسمێک|رەسمێک|وێنەیەک)/.test(t.trim());
+        return (hasImgWord && hasActionWord) || startsWithImg;
     }
 
     function needsInternetSearch(text) {
@@ -1071,6 +956,7 @@
 
         const tempHistory = [...session.history.slice(-12), { role: "user", parts: userParts }];
         let reply = "";
+        let lastErrorMsg = "";
 
         for (const model of FAST_MODELS) {
             try {
@@ -1088,24 +974,33 @@
                     body: JSON.stringify(bodyPayload)
                 });
                 const data = await res.json();
+                if (!res.ok) {
+                    lastErrorMsg = data.error?.message || ("HTTP " + res.status);
+                    continue;
+                }
                 const parts = data.candidates?.[0]?.content?.parts || [];
                 const visibleText = parts.filter(p => !p.thought && p.text).map(p => p.text).join("\n");
 
-                if (res.ok && visibleText) {
+                if (visibleText) {
                     reply = visibleText;
                     session.history.push({ role: "user", parts: [{ text: historyLabel }] });
                     session.history.push({ role: "model", parts: [{ text: reply }] });
                     saveSessions();
                     break;
                 }
-            } catch (e) {}
+            } catch (e) {
+                lastErrorMsg = e.message;
+            }
         }
 
         loading.remove();
-        renderMessage(reply || "⚠️ ERROR: تکایە دڵنیابە لە هێڵی ئینتەرنێت یان کلیلی API.", "ai");
+        if (reply) {
+            renderMessage(reply, "ai");
+        } else {
+            renderMessage(`⚠️ ERROR: پەیوەندی سەرکەوتوو نەبوو (${lastErrorMsg || "تکایە کلیلی API لە ⚙️ بپشکنە"}).`, "ai");
+        }
     }
 
-    // --- کامێرای زیندوو لە کاتی پەیوەندیی Live ---
     async function toggleLiveCamera() {
         const videoEl = document.getElementById("live-video");
         const camBtn = document.getElementById("cam-btn");
@@ -1127,7 +1022,6 @@
             const canvas = document.getElementById("cam-canvas");
             const ctx = canvas.getContext("2d");
 
-            // ناردنی فرێمێکی وێنە هەر ١.٥ چرکە جارێک بۆ مۆدێلەکە تا بە زیندوویی بیبینێت
             camInterval = setInterval(() => {
                 if (!isCallActive || !liveSocket || liveSocket.readyState !== WebSocket.OPEN || !camStream) return;
                 if (videoEl.videoWidth === 0) return;
@@ -1162,7 +1056,6 @@
         camBtn.innerText = "📷 CAM";
     }
 
-    // --- جوڵەی 60fps بێ لاگ بۆ ڕووخساری ڕۆبۆتەکە ---
     function startRobotLipSyncLoop() {
         const bars = document.querySelectorAll("#robot-mouth .mouth-bar");
         const freqData = new Uint8Array(32);
@@ -1328,7 +1221,7 @@
                     tools: [{
                         functionDeclarations: [{
                             name: "generate_image",
-                            description: "Create or draw an image whenever the user asks to generate, draw, or make an image or picture.",
+                            description: "Create or draw an image whenever the user asks to generate, draw, give, send, or make an image or picture.",
                             parameters: {
                                 type: "OBJECT",
                                 properties: {
