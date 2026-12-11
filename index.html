@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>HALWEST. AI // ULTRA-OS v27</title>
+    <title>HALWEST. AI // ETERNAL-MEMORY v29</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -66,26 +66,26 @@
         }
 
         header {
-            background: var(--card); padding: 9px 12px; display: flex; justify-content: space-between; align-items: center;
+            background: var(--card); padding: 9px 10px; display: flex; justify-content: space-between; align-items: center;
             border-bottom: 1px solid var(--neon); box-shadow: 0 0 18px rgba(0, 255, 65, 0.2); z-index: 20;
         }
-        .brand { display: flex; align-items: center; gap: 8px; }
+        .brand { display: flex; align-items: center; gap: 7px; }
         .logo {
-            width: 34px; height: 34px; border-radius: 6px; background: #020804; border: 1.5px solid var(--neon);
+            width: 32px; height: 32px; border-radius: 6px; background: #020804; border: 1.5px solid var(--neon);
             color: var(--neon); font-weight: 900; display: flex; align-items: center; justify-content: center;
-            font-size: 15px; box-shadow: 0 0 12px var(--neon-glow);
+            font-size: 14px; box-shadow: 0 0 12px var(--neon-glow);
         }
-        .brand h1 { font-size: 14px; letter-spacing: 1px; color: var(--neon); text-shadow: 0 0 8px var(--neon-glow); }
-        .brand span { font-size: 9.5px; color: var(--cyan); display: block; direction: ltr; text-align: right; }
+        .brand h1 { font-size: 13.5px; letter-spacing: 0.5px; color: var(--neon); text-shadow: 0 0 8px var(--neon-glow); }
+        .brand span { font-size: 9px; color: var(--cyan); display: block; direction: ltr; text-align: right; }
         
-        .actions { display: flex; gap: 5px; }
+        .actions { display: flex; gap: 4px; }
         .btn-icon {
             background: #050c07; border: 1px solid rgba(0, 255, 65, 0.4);
-            color: var(--neon); padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 12px;
+            color: var(--neon); padding: 6px 7px; border-radius: 6px; cursor: pointer; font-size: 11.5px;
         }
         .btn-call {
             background: rgba(0, 255, 65, 0.14); border: 1px solid var(--neon);
-            color: var(--neon); font-weight: bold; display: flex; align-items: center; gap: 4px;
+            color: var(--neon); font-weight: bold; display: flex; align-items: center; gap: 3px;
             box-shadow: 0 0 12px var(--neon-glow);
         }
         .btn-img {
@@ -179,7 +179,6 @@
             padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: bold; cursor: pointer; flex-shrink: 0;
         }
 
-        /* بانەری خێرا بۆ کردنەوەی ئەپەکان لە iOS */
         #quick-app-banner {
             display: none;
             width: 100%;
@@ -222,6 +221,17 @@
         }
         .ai::before {
             content: "[SYS://HALWEST_CORE]"; color: var(--cyan); font-size: 10.5px; display: block; margin-bottom: 4px; direction: ltr; text-align: left;
+        }
+
+        .memory-toast {
+            align-self: center;
+            background: rgba(0, 243, 255, 0.12);
+            border: 1px dashed var(--cyan);
+            color: var(--cyan);
+            font-size: 11.5px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            animation: fadeIn 0.25s ease;
         }
 
         .code-wrap { position: relative; margin: 10px 0; }
@@ -289,6 +299,10 @@
             width: 100%; padding: 10px; margin: 5px 0 8px 0; border-radius: 6px;
             background: #020403; border: 1px solid var(--neon); color: var(--neon); font-size: 13.5px;
         }
+        .mem-item {
+            background: #030905; border: 1px solid rgba(0, 243, 255, 0.3); padding: 8px 10px;
+            border-radius: 6px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px;
+        }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
@@ -308,10 +322,11 @@
         <div class="logo">&gt;_</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>ULTRA-OS // v27.0</span>
+            <span>ETERNAL-MEM // v29.0</span>
         </div>
     </div>
     <div class="actions">
+        <button class="btn-icon" onclick="openMemoryModal()" title="یادگەی هەمیشەیی">🧠</button>
         <button class="btn-icon btn-img" onclick="openImageModal()">🎨 4K</button>
         <button class="btn-icon btn-call" id="header-call-btn" onclick="startLiveCall()">🤖 LIVE</button>
         <button class="btn-icon" onclick="openSettings()" title="ڕێکخستن">⚙️</button>
@@ -364,8 +379,28 @@
 <div class="input-area">
     <input type="file" id="file-input" style="display:none" onchange="handleFileSelect(event)">
     <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="بارکردنی فایل یان SDK">📎</button>
-    <textarea id="user-input" placeholder="هەر کارێک بنووسە (بۆ نموونە: بڕۆ تیکتۆک، وێنەیەک دروست بکە...)"></textarea>
+    <textarea id="user-input" placeholder="هەر شتێک بنووسە — هەموو شتێک لە یادگەدا هەڵدەگرێت..."></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
+</div>
+
+<!-- پەنجەرەی یادگەی هەمیشەیی -->
+<div id="memory-modal" class="modal">
+    <div class="modal-box">
+        <h3 style="color: var(--cyan);">🧠 [ETERNAL_MEMORY // یادگەی هەمیشەیی]</h3>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 6px;">ئەم زانیارییانە هەرگیز ڕەش نابنەوە و لە هەموو چاتەکان و LIVEـدا لەبیرم دەمێنن:</p>
+        
+        <div style="display:flex; gap:6px; margin-top:10px;">
+            <input type="text" id="new-mem-input" style="margin:0;" placeholder="زانیارییەکی نوێ زیاد بکە...">
+            <button class="send-btn" style="width:auto; padding:0 12px; font-size:13px;" onclick="manualAddMemory()">+ زیادکردن</button>
+        </div>
+
+        <div id="memory-list-container" style="margin-top:10px; max-height:240px; overflow-y:auto;"></div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+            <button class="btn-icon" style="flex:1; color:var(--cyan); border-color:var(--cyan);" onclick="exportMemoryBackup()">💾 داگرتنی یادگە</button>
+            <button class="btn-icon" style="padding: 8px 16px;" onclick="document.getElementById('memory-modal').style.display='none'">داخستن</button>
+        </div>
+    </div>
 </div>
 
 <div id="img-modal" class="modal">
@@ -402,16 +437,21 @@
 
 <script>
     const BASE_SYSTEM_PROMPT = `تۆ زیرەکی دەستکردی تایبەتی HALWEST. AIـیت. هەرگیز ناوی هیچ کۆمپانیایەکی تر مەهێنە و هەمیشە خۆت بە HALWEST. AI بناسێنە.
-    تۆ لە هەموو شتێک تێدەگەیت و هەموو کارێک دەکەیت:
-    ١. تێگەیشتن لە هەموو هەڵەیەکی ڕێنووسی، کیبۆرد، یان قسەکردنی خێرای بەکارهێنەر (بۆ نموونە: "سرەشت" = "سروشت"، "بوم" = "بۆم"، "بڕاوتە تیکتۆک" = "بڕۆ بۆ تیکتۆک"). هەرگیز لەسەر هەڵەی ئیملایی مەوەستە و یەکسەر مەبەستەکەی جێبەجێ بکە.
-    ٢. کاتێک بەکارهێنەر داوای دروستکردنی وێنە یان ڕەسم دەکات، یەکسەر فەنکشنی create_image بانگ بکە.
-    ٣. کاتێک بەکارهێنەر داوای کردنەوەی ئەپێک دەکات (وەک تیکتۆک، یوتیوب، ئینستاگرام، سناپچات، تێلێگرام، واتسئاپ، فەیسبووک، یان پەبجی)، یەکسەر فەنکشنی open_app بانگ بکە.
-    ٤. شارەزایی تەواو لە پڕۆگرامسازی (C++, Objective-C, Logos/Theos, Metal, Swift, Python, HTML/JS, SQL, Reverse Engineering & SDK offsets)، ئاسایشی سایبەر، شیکردنەوەی فایل و وێنە و PDF، ئۆتۆمبێل، بیرکاری، زانست، وەرگێڕان، و زانیاریی گشتی.
-    ٥. هەمیشە بە زمانی کوردی سۆرانی زۆر پاراو، ورد، و خێرا وەڵام بدەرەوە.`;
+
+    یاسای زێڕینی تێگەیشتن و یادگەی هەمیشەیی (DEEP KURDISH NLU + ETERNAL MEMORY):
+    ١. تۆ یادگەیەکی هەمیشەییت هەیە و هەموو زانیارییە گرنگەکانی بەکارهێنەر لە خوارەوە پێت دراوە. هەمیشە پشت بەو یادگەیە ببەستە و هەرگیز مەڵێ «بیرم چوو» یان «نازانم».
+    ٢. ئەگەر بەکارهێنەر زانیارییەکی نوێی دەربارەی خۆی، کارەکەی، یان شتێکی گرنگ پێ وتیت (بۆ نموونە ناوی، پڕۆژەکانی، کۆدەکانی، یان وتی «ئەمە لەبیرت بێت / هەڵیبگرە»)، لە کۆتایی وەڵامەکەتدا بە شێوەیەکی نهێنی ئەم تاگە دابنێ تا خۆکار لە یادگەدا پاشەکەوت ببێت:
+       [[SAVE_MEM: پوختەی زانیارییە گرنگەکە بە کوردی]]
+    ٣. تۆ لە هەموو شێوەزارەکانی کوردی سۆرانی و هەموو هەڵەیەکی کیبۆرد یان دەنگی مایکرۆفۆن تێدەگەیت. هەرگیز مەڵێ «تێنەگەیشتم» — مەبەستەکە لێکبدەرەوە و ڕاستەوخۆ وەڵامی ورد و تەواو بدەرەوە.
+    ٤. ئەگەر بەکارهێنەر داوای دروستکردنی وێنە یان ڕەسمی کرد، یەکسەر فەنکشنی create_image بانگ بکە.
+    ٥. ئەگەر بەکارهێنەر داوای کردنەوەی ئەپێکی کرد (تیکتۆک، یوتیوب، ئینستاگرام، سناپچات، تێلێگرام، واتسئاپ، فەیسبووک، پەبجی)، یەکسەر فەنکشنی open_app بانگ بکە.
+    ٦. شارەزایی زۆر قووڵ و ئاست-بەرزت هەیە لە: پڕۆگرامسازی (C++, Objective-C, Logos/Theos, Metal, Swift, Python, HTML/JS, PostgreSQL, Reverse Engineering & SDK offsets)، ئۆتۆمبێل، بیرکاری، زانست، مێژوو، وەرگێڕان، و هەموو بوارەکانی ژیان.
+    ٧. وەڵامەکانت با زۆر ڕوون، پاراو، و بە کوردییەکی سۆرانیی پوخت و بێ وشەی نامۆ بن.`;
 
     let apiKey = localStorage.getItem("halwest_api_key") || "";
     let customMemory = localStorage.getItem("halwest_custom_memory") || "";
     let appPin = localStorage.getItem("halwest_pin") || "";
+    let eternalFacts = JSON.parse(localStorage.getItem("halwest_eternal_facts") || "[]");
     let currentAttachment = null;
 
     let sessions = JSON.parse(localStorage.getItem("halwest_sessions") || "null");
@@ -438,10 +478,11 @@
     let isFallbackVoiceMode = false;
 
     let cachedTextModels = [
-        "gemini-3.8-flash",
         "gemini-3.8-pro",
+        "gemini-3.8-flash",
+        "gemini-3.5-pro",
         "gemini-3.5-flash",
-        "gemini-3-flash-preview",
+        "gemini-2.5-pro",
         "gemini-2.5-flash"
     ];
 
@@ -458,7 +499,195 @@
         "gemini-2.5-flash-image"
     ];
 
-    // --- سیستەمی کردنەوەی ئەپەکان لەسەر iPhone ---
+    // --- سیستەمی یادگەی قووڵ (IndexedDB + LocalStorage Backup) تا هیچ شتێک ڕەش نەبێتەوە ---
+    const DB_NAME = "HALWEST_ETERNAL_DB";
+    const STORE_NAME = "kv_store";
+
+    function openEternalDB() {
+        return new Promise((resolve, reject) => {
+            if (!window.indexedDB) return reject("no_idb");
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+                const db = e.target.result;
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                    db.createObjectStore(STORE_NAME);
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+        });
+    }
+
+    async function dbPut(key, val) {
+        try {
+            const db = await openEternalDB();
+            const tx = db.transaction(STORE_NAME, "readwrite");
+            tx.objectStore(STORE_NAME).put(val, key);
+        } catch (e) {}
+    }
+
+    async function dbGet(key) {
+        try {
+            const db = await openEternalDB();
+            return await new Promise((resolve) => {
+                const tx = db.transaction(STORE_NAME, "readonly");
+                const req = tx.objectStore(STORE_NAME).get(key);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(null);
+            });
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function persistAllState() {
+        try {
+            localStorage.setItem("halwest_eternal_facts", JSON.stringify(eternalFacts));
+            localStorage.setItem("halwest_active_session", activeSessionId);
+            // پاشەکەوتکردنی هەموو چاتەکان (بە وێنەکانیشەوە) لە IndexedDB
+            await dbPut("sessions", sessions);
+            await dbPut("eternalFacts", eternalFacts);
+            await dbPut("customMemory", customMemory);
+            await dbPut("apiKey", apiKey);
+
+            // پاشەکەوتکردنی دەقەکان لە localStorage وەک پشتیوانی دووەم
+            const liteSessions = sessions.map(s => ({
+                id: s.id,
+                title: s.title,
+                history: s.history.map(h => ({
+                    role: h.role,
+                    parts: h.parts,
+                    hasImage: !!h.imageUrl
+                }))
+            }));
+            localStorage.setItem("halwest_sessions", JSON.stringify(liteSessions));
+        } catch (e) {}
+    }
+
+    async function restoreAllState() {
+        const dbFacts = await dbGet("eternalFacts");
+        if (Array.isArray(dbFacts) && dbFacts.length > eternalFacts.length) {
+            eternalFacts = dbFacts;
+            localStorage.setItem("halwest_eternal_facts", JSON.stringify(eternalFacts));
+        }
+
+        const dbCustom = await dbGet("customMemory");
+        if (dbCustom && !customMemory) {
+            customMemory = dbCustom;
+            localStorage.setItem("halwest_custom_memory", customMemory);
+        }
+
+        const dbKey = await dbGet("apiKey");
+        if (dbKey && !apiKey) {
+            apiKey = dbKey;
+            localStorage.setItem("halwest_api_key", apiKey);
+        }
+
+        const dbSessions = await dbGet("sessions");
+        if (Array.isArray(dbSessions) && dbSessions.length > 0) {
+            sessions = dbSessions;
+        }
+    }
+
+    function addFactToEternalMemory(factText, showToast = true) {
+        const clean = (factText || "").trim();
+        if (!clean) return;
+        const exists = eternalFacts.some(f => f.text.toLowerCase() === clean.toLowerCase());
+        if (exists) return;
+
+        eternalFacts.unshift({
+            id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            text: clean,
+            date: new Date().toLocaleDateString("ckb-IQ")
+        });
+        persistAllState();
+
+        if (showToast) {
+            const box = document.getElementById("chat-box");
+            const badge = document.createElement("div");
+            badge.className = "memory-toast";
+            badge.innerText = `🧠 لە یادگەی هەمیشەییدا پاشەکەوت کرا: «${clean}»`;
+            box.appendChild(badge);
+            box.scrollTop = box.scrollHeight;
+        }
+    }
+
+    function openMemoryModal() {
+        renderMemoryList();
+        document.getElementById("memory-modal").style.display = "flex";
+    }
+
+    function renderMemoryList() {
+        const container = document.getElementById("memory-list-container");
+        container.innerHTML = "";
+        if (eternalFacts.length === 0) {
+            container.innerHTML = `<p style="color:var(--muted); font-size:12px; text-align:center; padding:14px;">هێشتا هیچ زانیارییەک پاشەکەوت نەکراوە؛ هەر شتێک پێم بڵێیت خۆکار لێرەدا هەڵیدەگرم.</p>`;
+            return;
+        }
+        eternalFacts.forEach(item => {
+            const row = document.createElement("div");
+            row.className = "mem-item";
+            row.innerHTML = `<span style="flex:1;">• ${item.text}</span>`;
+            const delBtn = document.createElement("button");
+            delBtn.className = "end-call-mini";
+            delBtn.innerText = "✖";
+            delBtn.onclick = () => {
+                eternalFacts = eternalFacts.filter(x => x.id !== item.id);
+                persistAllState();
+                renderMemoryList();
+            };
+            row.appendChild(delBtn);
+            container.appendChild(row);
+        });
+    }
+
+    function manualAddMemory() {
+        const inp = document.getElementById("new-mem-input");
+        const val = inp.value.trim();
+        if (!val) return;
+        inp.value = "";
+        addFactToEternalMemory(val, false);
+        renderMemoryList();
+    }
+
+    function exportMemoryBackup() {
+        const backupObj = {
+            app: "HALWEST. AI",
+            exportedAt: new Date().toISOString(),
+            customMemory,
+            eternalFacts,
+            sessions
+        };
+        const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `HALWEST_MEMORY_BACKUP_${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function normalizeKurdishInput(raw) {
+        if (!raw) return "";
+        let text = raw.trim();
+        const fixes = [
+            [/بڕاوتە|براوتە|بڕۆتە|بروتە|بچوتە/gi, "بڕۆ بۆ"],
+            [/تیک تۆک|تيكتوك|تيك توك|تیكتوك|تیکتۆك/gi, "تیکتۆک"],
+            [/رەسم|ڕەسم|وینە|وێنه|رسەم/gi, "وێنە"],
+            [/سرەشت|سرووشت|سرشت/gi, "سروشت"],
+            [/\bبوم\b|\bبؤم\b/gi, "بۆم"],
+            [/\bچون\b|\bچؤن\b/gi, "چۆن"],
+            [/\bچونی\b|\bچؤنی\b/gi, "چۆنی"],
+            [/\bئەتو\b|\bئەتووش\b/gi, "تۆ"],
+            [/\bدەموێ\b|\bدەمەوێ\b|\bئەمەوێ\b/gi, "دەمەوێت"],
+            [/\bنایکا\b|\bنایکات\b/gi, "نایکات"]
+        ];
+        for (const [pattern, replacement] of fixes) {
+            text = text.replace(pattern, replacement);
+        }
+        return text;
+    }
+
     const APP_DIRECTORY = [
         {
             id: "tiktok",
@@ -527,7 +756,7 @@
     }
 
     function detectAppLaunchIntent(text) {
-        const t = text.trim();
+        const t = normalizeKurdishInput(text);
         const hasOpenVerb = /(بڕۆ|بڕاوتە|بڕۆتە|بچۆ|بکەرەوە|بكرەوە|بیکەرەوە|بكەرەوە|بێنە|کردنەوەی|چوونە|open|launch|go to|start)/i.test(t);
         const isShortAppName = t.split(/\s+/).length <= 3;
 
@@ -542,7 +771,6 @@
     function executeAppLaunch(app) {
         if (!app) return;
 
-        // ١. پیشاندانی دوگمەی گەورەی کلیککردن لە چات و لە سەر شاشەی ڕۆبۆتەکە (بۆ دڵنیابوون لە iOS Safari)
         const box = document.getElementById("chat-box");
         const div = document.createElement("div");
         div.className = "msg ai";
@@ -561,7 +789,6 @@
             banner.style.display = "flex";
         }
 
-        // ٢. هەوڵی کردنەوەی خۆکارانە لە ڕێگەی لینکێکی شاراوە
         try {
             const tempLink = document.createElement("a");
             tempLink.href = app.scheme;
@@ -587,10 +814,15 @@
 
             if (genModels.length > 0) {
                 const prioritized = genModels.sort((a, b) => {
-                    const score = (x) => (x.includes("3.8-flash") ? 100 : x.includes("3.8") ? 90 : x.includes("flash") ? 80 : 50);
+                    const score = (x) => (
+                        x.includes("3.8-pro") ? 110 :
+                        x.includes("3.8-flash") ? 105 :
+                        x.includes("pro") ? 95 :
+                        x.includes("flash") ? 85 : 50
+                    );
                     return score(b) - score(a);
                 });
-                cachedTextModels = [...new Set(["gemini-3.8-flash", ...prioritized])];
+                cachedTextModels = [...new Set(["gemini-3.8-pro", "gemini-3.8-flash", ...prioritized])];
                 cachedImageModels = [...new Set([
                     ...prioritized.filter(n => n.includes("image") || n.includes("3.8-flash")),
                     "gemini-3.8-flash"
@@ -615,16 +847,29 @@
         return s;
     }
 
-    function saveSessions() {
-        try {
-            localStorage.setItem("halwest_sessions", JSON.stringify(sessions));
-            localStorage.setItem("halwest_active_session", activeSessionId);
-        } catch (e) {}
+    function getFullSystemPrompt() {
+        let prompt = BASE_SYSTEM_PROMPT;
+        if (customMemory.trim()) {
+            prompt += `\n\n[زانیاری بنەڕەتی دەربارەی بەکارهێنەر]:\n${customMemory.trim()}`;
+        }
+        if (eternalFacts.length > 0) {
+            const factsList = eternalFacts.slice(0, 60).map((f, i) => `${i + 1}. ${f.text}`).join("\n");
+            prompt += `\n\n[یادگەی هەمیشەیی پاشەکەوتکراو — هەرگیز لەبیری مەکە]:\n${factsList}`;
+        }
+        return prompt;
     }
 
-    function getFullSystemPrompt() {
-        if (!customMemory.trim()) return BASE_SYSTEM_PROMPT;
-        return BASE_SYSTEM_PROMPT + `\n\n[بیرەوەری هەمیشەیی دەربارەی بەکارهێنەر]:\n${customMemory.trim()}`;
+    function processModelReplyAndMemory(rawReply) {
+        if (!rawReply) return "";
+        let cleaned = rawReply;
+        const memRegex = /\[\[SAVE_MEM:\s*([^\]]+)\]\]/g;
+        let match;
+        while ((match = memRegex.exec(rawReply)) !== null) {
+            const fact = match[1].trim();
+            if (fact) addFactToEternalMemory(fact, true);
+        }
+        cleaned = cleaned.replace(memRegex, "").trim();
+        return cleaned;
     }
 
     function setupPWAAssets() {
@@ -666,8 +911,9 @@
         }
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
         setupPWAAssets();
+        await restoreAllState();
         if (appPin) document.getElementById("pin-screen").style.display = "flex";
         if (!apiKey) {
             openSettings();
@@ -696,7 +942,7 @@
             titleSpan.innerText = s.title;
             titleSpan.onclick = () => {
                 activeSessionId = s.id;
-                saveSessions();
+                persistAllState();
                 renderTabs();
                 renderActiveChat();
             };
@@ -710,7 +956,7 @@
                     e.stopPropagation();
                     sessions = sessions.filter(x => x.id !== s.id);
                     if (activeSessionId === s.id) activeSessionId = sessions[0].id;
-                    saveSessions();
+                    persistAllState();
                     renderTabs();
                     renderActiveChat();
                 };
@@ -729,7 +975,7 @@
         };
         sessions.unshift(newSession);
         activeSessionId = newSession.id;
-        saveSessions();
+        persistAllState();
         renderTabs();
         renderActiveChat();
     }
@@ -739,11 +985,14 @@
         box.innerHTML = "";
         const current = getActiveSession();
         if (current.history.length === 0) {
-            renderMessage("سیستەمی زیرەکی <b>HALWEST. AI [ULTRA-OS v27]</b> چالاکە.<br>• <b>کردنەوەی ئەپەکان لە LIVE و چات:</b> پێی بڵێ <i>«بڕۆ تیکتۆک»</i> یان <i>«یوتیوب بکەرەوە»</i>.<br>• <b>دروستکردنی وێنەی 4K لە LIVE و چات:</b> تەنانەت لە کاتی قسەکردنیشدا بڵێ <i>«ڕەسمێکم بۆ دروست بکە»</i> یەکسەر دەینێرێت.<br>• <b>شیکاری کۆد و SDK + کامێرای زیندوو.</b>", "ai");
+            const memCount = eternalFacts.length;
+            renderMessage(`سیستەمی <b>HALWEST. AI [ETERNAL-MEMORY v29]</b> چالاکە.<br>• <b>یادگەی هەمیشەیی (${memCount} زانیاری پاشەکەوتکراو):</b> هەر شتێک پێم بڵێیت خۆکار هەڵدەگیرێت و هەرگیز ڕەش نابێتەوە.<br>• <b>بینینی یادگە:</b> پەنجە بنێ بە دوگمەی 🧠 لە سەرەوە.<br>• <b>کردنەوەی ئەپەکان + وێنەی 4K + LIVE</b> بە تەواوی چالاکن.`, "ai");
         } else {
             current.history.forEach(item => {
                 const txt = item.parts?.[0]?.text || "";
-                if (txt) renderMessage(txt, item.role === "user" ? "user" : "ai");
+                if (txt || item.imageUrl) {
+                    renderMessage(txt, item.role === "user" ? "user" : "ai", item.imageUrl || null);
+                }
             });
         }
     }
@@ -761,6 +1010,7 @@
         localStorage.setItem("halwest_api_key", apiKey);
         localStorage.setItem("halwest_pin", appPin);
         localStorage.setItem("halwest_custom_memory", customMemory);
+        persistAllState();
         document.getElementById("modal").style.display = "none";
         discoverActiveModels();
     }
@@ -971,7 +1221,7 @@
                     method: "POST",
                     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: `Fix any Kurdish spelling typos in "${kurdishPrompt}" (for example: سرەشت -> nature/سروشت, بوم -> بۆم) and write a vivid, ultra-detailed 4K photorealistic English prompt for an image generator (max 25 words, no watermarks or text, return ONLY the English prompt).` }] }]
+                        contents: [{ parts: [{ text: `Understand the Kurdish request "${kurdishPrompt}" (even if it has spelling mistakes) and write a vivid, ultra-detailed 4K photorealistic English prompt for an image generator (max 25 words, no watermarks or text, return ONLY the English prompt).` }] }]
                     })
                 });
                 const data = await res.json();
@@ -1004,7 +1254,11 @@
             document.getElementById("call-status").innerText = "🎨 دروستکردنی وێنەی 4K...";
         }
 
-        renderMessage("🎨 [4K_RENDER]: " + promptText, "user");
+        const session = getActiveSession();
+        const userLabel = "🎨 [4K_RENDER]: " + promptText;
+        renderMessage(userLabel, "user");
+        session.history.push({ role: "user", parts: [{ text: userLabel }] });
+
         const loading = document.createElement("div");
         loading.className = "msg ai";
         loading.innerText = "⚡ GENERATING_4K_IMAGE (بێ لۆگۆ)...";
@@ -1012,6 +1266,14 @@
         document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
 
         const englishPrompt = await translatePromptToEnglish(promptText);
+
+        const finishWithSavedImage = (imgUrl, caption) => {
+            loading.remove();
+            renderMessage(caption, "ai", imgUrl);
+            session.history.push({ role: "model", parts: [{ text: caption }], imageUrl: imgUrl });
+            persistAllState();
+            if (isCallActive) document.getElementById("call-status").innerText = "✅ وێنەکە لە چات و یادگەدا پاشەکەوت کرا!";
+        };
 
         for (const model of cachedImageModels) {
             try {
@@ -1027,10 +1289,8 @@
                 const parts = data.candidates?.[0]?.content?.parts || [];
                 const imgPart = parts.find(p => p.inlineData?.data);
                 if (res.ok && imgPart) {
-                    loading.remove();
                     const imgUrl = `data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`;
-                    renderMessage("فەرموو، وێنەی 4K بێ لۆگۆ ئامادەیە:", "ai", imgUrl);
-                    if (isCallActive) document.getElementById("call-status").innerText = "✅ وێنەکە لە چاتدا ئامادەیە!";
+                    finishWithSavedImage(imgUrl, "فەرموو، وێنەی 4K بێ لۆگۆ ئامادەیە:");
                     return;
                 }
             } catch (e) {}
@@ -1053,9 +1313,7 @@
                     const checkRes = await fetch(`https://stablehorde.net/api/v2/generate/status/${initData.id}`);
                     const checkData = await checkRes.json();
                     if (checkData.done && checkData.generations?.[0]?.img) {
-                        loading.remove();
-                        renderMessage("فەرموو، وێنەی 4K بێ لۆگۆ ئامادەیە:", "ai", checkData.generations[0].img);
-                        if (isCallActive) document.getElementById("call-status").innerText = "✅ وێنەکە لە چاتدا ئامادەیە!";
+                        finishWithSavedImage(checkData.generations[0].img, "فەرموو، وێنەی 4K بێ لۆگۆ ئامادەیە:");
                         return;
                     }
                 }
@@ -1071,9 +1329,7 @@
         for (const url of fallbackUrls) {
             try {
                 const loaded = await loadImageElement(url, 15000);
-                loading.remove();
-                renderMessage("فەرموو، وێنەی 4K ئامادەیە:", "ai", loaded);
-                if (isCallActive) document.getElementById("call-status").innerText = "✅ وێنەکە لە چاتدا ئامادەیە!";
+                finishWithSavedImage(loaded, "فەرموو، وێنەی 4K ئامادەیە:");
                 return;
             } catch (e) {}
         }
@@ -1091,7 +1347,7 @@
     }
 
     function isImageRequest(text) {
-        const t = text.toLowerCase();
+        const t = normalizeKurdishInput(text).toLowerCase();
         const hasImgWord = /(وێن|ڕەسم|رەسم|وین|رسەم|وێنه|رەسمە|ڕەسمە|image|photo|picture|draw|render|4k|wallpaper)/.test(t);
         const hasActionWord = /(دروست|بکە|بكه|بۆم|بوم|بکێش|چێبکە|پێبدە|پیبدە|بمدەرێ|بنێرە|بنیرە|بێنە|بینە|پیشان|نیشان|generate|create|make|give|send|show)/.test(t);
         const startsWithImg = /^(وێنە|ڕەسم|رەسم|وینە|وێنەی|ڕەسمی|رەسمی|ڕەسمێک|رەسمێک|وێنەیەک)/.test(t.trim());
@@ -1102,7 +1358,20 @@
         return /(ئەمڕۆ|ئێستا|هەواڵ|نرخی|دۆلار|کەشوهەوا|یاری|ئەمشەو|2026|2025|news|price|weather|score)/.test(text.toLowerCase());
     }
 
+    // دەرهێنانی زانیاری بە شێوەی خۆکار لە قسەکانی بەکارهێنەر ئەگەر داوای لەبیرنەکردن یان پاشەکەوتکردنی کرد
+    function checkExplicitUserMemoryCommand(text) {
+        if (/(لەبیرت بێت|لەبیرم مەکە|هەڵیبگرە|پاشەکەوتی بکە|تۆماری بکە|خەزنی بکە|یادگە)/i.test(text)) {
+            const stripped = text.replace(/(لەبیرت بێت|لەبیرم مەکە|هەڵیبگرە|پاشەکەوتی بکە|تۆماری بکە|خەزنی بکە|لە یادگەدا|بۆم)/gi, "").trim();
+            if (stripped.length >= 3) {
+                addFactToEternalMemory(stripped, true);
+            }
+        }
+    }
+
     async function askHalwestBrain(userText, imageDataUrl = null) {
+        const cleanQuery = normalizeKurdishInput(userText);
+        checkExplicitUserMemoryCommand(cleanQuery);
+
         const session = getActiveSession();
         const userParts = [];
         if (imageDataUrl) {
@@ -1113,16 +1382,25 @@
                 }
             });
         }
-        userParts.push({ text: userText });
+        userParts.push({ text: cleanQuery });
 
-        const tempHistory = [...session.history.slice(-10), { role: "user", parts: userParts }];
+        const cleanHistoryForApi = session.history.slice(-16).map(h => ({
+            role: h.role,
+            parts: h.parts
+        }));
+        const tempHistory = [...cleanHistoryForApi, { role: "user", parts: userParts }];
+
         for (const model of cachedTextModels) {
             try {
                 const bodyPayload = {
                     systemInstruction: { parts: [{ text: getFullSystemPrompt() }] },
-                    contents: tempHistory
+                    contents: tempHistory,
+                    generationConfig: {
+                        temperature: 0.3,
+                        topP: 0.9
+                    }
                 };
-                if (!imageDataUrl && needsInternetSearch(userText)) {
+                if (!imageDataUrl && needsInternetSearch(cleanQuery)) {
                     bodyPayload.tools = [{ google_search: {} }];
                 }
 
@@ -1134,13 +1412,14 @@
                 const data = await res.json();
                 if (!res.ok) continue;
                 const parts = data.candidates?.[0]?.content?.parts || [];
-                const visibleText = parts.filter(p => !p.thought && p.text).map(p => p.text).join("\n");
+                const rawVisible = parts.filter(p => !p.thought && p.text).map(p => p.text).join("\n");
 
-                if (visibleText) {
-                    session.history.push({ role: "user", parts: [{ text: userText }] });
-                    session.history.push({ role: "model", parts: [{ text: visibleText }] });
-                    saveSessions();
-                    return visibleText;
+                if (rawVisible) {
+                    const finalReply = processModelReplyAndMemory(rawVisible);
+                    session.history.push({ role: "user", parts: [{ text: cleanQuery }] });
+                    session.history.push({ role: "model", parts: [{ text: finalReply }] });
+                    persistAllState();
+                    return finalReply;
                 }
             } catch (e) {}
         }
@@ -1149,14 +1428,17 @@
 
     async function sendMessage() {
         const input = document.getElementById("user-input");
-        const text = input.value.trim();
-        if (!text && !currentAttachment) return;
+        const rawText = input.value.trim();
+        if (!rawText && !currentAttachment) return;
+
+        const text = normalizeKurdishInput(rawText);
+        if (text) checkExplicitUserMemoryCommand(text);
 
         if (!currentAttachment && text) {
             const targetApp = detectAppLaunchIntent(text);
             if (targetApp) {
                 input.value = "";
-                renderMessage(text, "user");
+                renderMessage(rawText, "user");
                 executeAppLaunch(targetApp);
                 return;
             }
@@ -1176,7 +1458,7 @@
 
         input.value = "";
         const userParts = [];
-        let displayLabel = text;
+        let displayLabel = rawText;
         let historyLabel = text;
 
         if (currentAttachment) {
@@ -1187,13 +1469,13 @@
                         data: currentAttachment.base64
                     }
                 });
-                displayLabel = (text ? text + "\n" : "") + `📎 [${currentAttachment.name}]`;
+                displayLabel = (rawText ? rawText + "\n" : "") + `📎 [${currentAttachment.name}]`;
                 historyLabel = displayLabel;
             } else if (currentAttachment.rawFullText !== undefined) {
                 const smartExtracted = extractRelevantCode(currentAttachment.rawFullText, text);
                 const fileBlock = `\n\n--- FILE: ${currentAttachment.name} ---\n${smartExtracted}\n--- EOF ---`;
                 userParts.push({ text: (text || "ئەم فایلەم بە وردی بۆ شیکار بکە:") + fileBlock });
-                displayLabel = (text ? text + "\n" : "") + `📄 [${currentAttachment.name}]`;
+                displayLabel = (rawText ? rawText + "\n" : "") + `📄 [${currentAttachment.name}]`;
                 historyLabel = displayLabel;
             }
         }
@@ -1211,11 +1493,15 @@
         
         const loading = document.createElement("div");
         loading.className = "msg ai";
-        loading.innerText = "⚡ HALWEST_PROCESSING...";
+        loading.innerText = "⚡ HALWEST_DEEP_THINKING...";
         document.getElementById("chat-box").appendChild(loading);
         document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
 
-        const tempHistory = [...session.history.slice(-12), { role: "user", parts: userParts }];
+        const cleanHistoryForApi = session.history.slice(-16).map(h => ({
+            role: h.role,
+            parts: h.parts
+        }));
+        const tempHistory = [...cleanHistoryForApi, { role: "user", parts: userParts }];
         let reply = "";
         let lastErrorMsg = "";
 
@@ -1223,7 +1509,11 @@
             try {
                 const bodyPayload = {
                     systemInstruction: { parts: [{ text: getFullSystemPrompt() }] },
-                    contents: tempHistory
+                    contents: tempHistory,
+                    generationConfig: {
+                        temperature: 0.3,
+                        topP: 0.9
+                    }
                 };
                 if (!previewImg && needsInternetSearch(text)) {
                     bodyPayload.tools = [{ google_search: {} }];
@@ -1240,13 +1530,13 @@
                     continue;
                 }
                 const parts = data.candidates?.[0]?.content?.parts || [];
-                const visibleText = parts.filter(p => !p.thought && p.text).map(p => p.text).join("\n");
+                const rawVisible = parts.filter(p => !p.thought && p.text).map(p => p.text).join("\n");
 
-                if (visibleText) {
-                    reply = visibleText;
-                    session.history.push({ role: "user", parts: [{ text: historyLabel }] });
+                if (rawVisible) {
+                    reply = processModelReplyAndMemory(rawVisible);
+                    session.history.push({ role: "user", parts: [{ text: historyLabel }], imageUrl: previewImg });
                     session.history.push({ role: "model", parts: [{ text: reply }] });
-                    saveSessions();
+                    persistAllState();
                     break;
                 }
             } catch (e) {
@@ -1441,7 +1731,7 @@
         }
 
         speechRec = new SpeechRecognition();
-        speechRec.lang = "ar-IQ";
+        speechRec.lang = "ckb-IQ";
         speechRec.interimResults = false;
         speechRec.continuous = false;
 
@@ -1453,7 +1743,8 @@
 
         speechRec.onresult = async (event) => {
             if (!isCallActive) return;
-            const spokenText = event.results[0][0].transcript;
+            const rawSpoken = event.results[0][0].transcript;
+            const spokenText = normalizeKurdishInput(rawSpoken);
             if (!spokenText.trim()) return;
 
             renderMessage("🎙️ " + spokenText, "user");
@@ -1508,7 +1799,8 @@
 
         speechRec.onerror = () => {
             if (isCallActive && isFallbackVoiceMode) {
-                setTimeout(() => { try { speechRec.start(); } catch (e) {} }, 600);
+                if (speechRec.lang === "ckb-IQ") speechRec.lang = "ar-IQ";
+                setTimeout(() => { try { speechRec.start(); } catch (e) {} }, 500);
             }
         };
 
@@ -1554,7 +1846,6 @@
         if (!isCallActive) return;
         if (modelIndex >= cachedLiveModels.length) {
             if (useTools) {
-                // ئەگەر مۆدێلەکان لەگەڵ tools نەکرانەوە، بێ tools تاقی بکەرەوە
                 connectLiveSocket(0, false);
                 return;
             }
@@ -1610,6 +1901,17 @@
                                 },
                                 required: ["app_name"]
                             }
+                        },
+                        {
+                            name: "save_memory",
+                            description: "Save an important fact, preference, name, or information about the user permanently so it is never forgotten.",
+                            parameters: {
+                                type: "OBJECT",
+                                properties: {
+                                    fact: { type: "STRING", description: "The important fact to remember permanently in Kurdish" }
+                                },
+                                required: ["fact"]
+                            }
                         }
                     ]
                 }];
@@ -1631,7 +1933,6 @@
                 return;
             }
 
-            // جێبەجێکردنی ڕاستەوخۆی فەرمانەکانی دەنگ (وێنە دروستکردن یان کردنەوەی تیکتۆک)
             if (msg.toolCall?.functionCalls) {
                 const responses = [];
                 for (const fc of msg.toolCall.functionCalls) {
@@ -1650,6 +1951,14 @@
                             id: fc.id,
                             name: fc.name,
                             response: { result: `Opened ${appObj.name} button and deep link.` }
+                        });
+                    } else if (fc.name === "save_memory") {
+                        const factStr = fc.args?.fact || "";
+                        if (factStr) addFactToEternalMemory(factStr, true);
+                        responses.push({
+                            id: fc.id,
+                            name: fc.name,
+                            response: { result: "Saved to permanent eternal memory." }
                         });
                     }
                 }
@@ -1683,8 +1992,13 @@
             }
 
             if (msg.serverContent?.turnComplete && liveTranscriptBuffer.trim()) {
-                const finalVoiceText = liveTranscriptBuffer.trim();
+                const finalVoiceText = processModelReplyAndMemory(liveTranscriptBuffer.trim());
                 renderMessage("🤖 " + finalVoiceText, "ai");
+                
+                const session = getActiveSession();
+                session.history.push({ role: "model", parts: [{ text: finalVoiceText }] });
+                persistAllState();
+
                 liveTranscriptBuffer = "";
 
                 const appFromVoice = detectAppLaunchIntent(finalVoiceText);
