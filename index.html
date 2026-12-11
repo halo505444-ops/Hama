@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>HALWEST. AI // NEURAL-OS v25</title>
+    <title>HALWEST. AI // ULTRA-OS v26</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -218,6 +218,7 @@
             display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
             background: rgba(0, 255, 65, 0.15); color: var(--neon); border: 1px solid var(--neon);
             padding: 8px 14px; border-radius: 6px; font-size: 12.5px; font-weight: bold; cursor: pointer;
+            text-decoration: none;
         }
 
         #attachment-bar {
@@ -280,7 +281,7 @@
         <div class="logo">&gt;_</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>NEURAL-OS // v25.0</span>
+            <span>ULTRA-OS // v26.0</span>
         </div>
     </div>
     <div class="actions">
@@ -332,7 +333,7 @@
 <div class="input-area">
     <input type="file" id="file-input" style="display:none" onchange="handleFileSelect(event)">
     <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="بارکردنی فایل یان SDK">📎</button>
-    <textarea id="user-input" placeholder="هەر کارێک، پرسیارێک، فایلێک، یان وێنەیەک بنووسە..."></textarea>
+    <textarea id="user-input" placeholder="هەر کارێک بنووسە (بۆ نموونە: بڕۆ تیکتۆک، وێنەیەک دروست بکە...)"></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
 </div>
 
@@ -371,7 +372,7 @@
 <script>
     const BASE_SYSTEM_PROMPT = `تۆ زیرەکی دەستکردی تایبەتی HALWEST. AIـیت. هەرگیز ناوی هیچ کۆمپانیایەکی تر مەهێنە و هەمیشە خۆت بە HALWEST. AI بناسێنە.
     تۆ لە هەموو شتێک تێدەگەیت و هەموو کارێک دەکەیت:
-    ١. تێگەیشتن لە هەموو هەڵەیەکی ڕێنووسی و کیبۆردی بەکارهێنەر (بۆ نموونە: "سرەشت" = "سروشت"، "بوم" = "بۆم"، "چون" = "چۆن"). هەرگیز لەسەر هەڵەی ئیملایی مەوەستە و یەکسەر مەبەستەکەی جێبەجێ بکە.
+    ١. تێگەیشتن لە هەموو هەڵەیەکی ڕێنووسی، کیبۆرد، یان قسەکردنی خێرای بەکارهێنەر (بۆ نموونە: "سرەشت" = "سروشت"، "بوم" = "بۆم"، "بڕاوتە تیکتۆک" = "بڕۆ بۆ تیکتۆک"). هەرگیز لەسەر هەڵەی ئیملایی مەوەستە و یەکسەر مەبەستەکەی جێبەجێ بکە.
     ٢. شارەزایی تەواو لە پڕۆگرامسازی (C++, Objective-C, Logos/Theos, Metal, Swift, Python, HTML/JS, SQL, Reverse Engineering & SDK offsets)، ئاسایشی سایبەر، شیکردنەوەی فایل و وێنە و PDF، ئۆتۆمبێل، بیرکاری، زانست، وەرگێڕان، و زانیاریی گشتی.
     ٣. هەمیشە بە زمانی کوردی سۆرانی زۆر پاراو، ورد، و خێرا وەڵام بدەرەوە.`;
 
@@ -423,6 +424,108 @@
         "gemini-3.8-flash",
         "gemini-2.5-flash-image"
     ];
+
+    // --- سیستەمی کردنەوەی ئەپەکان لەسەر iPhone (TikTok, YouTube, Instagram, Snapchat, Telegram, WhatsApp...) ---
+    const APP_DIRECTORY = [
+        {
+            name: "TikTok (تیکتۆک)",
+            regex: /(تیکتۆک|تیک تۆک|تيكتوك|تيك توك|تیكتوك|tiktok|tik tok)/i,
+            scheme: "snssdk1233://",
+            altScheme: "tiktok://",
+            webUrl: "https://www.tiktok.com"
+        },
+        {
+            name: "YouTube (یوتیوب)",
+            regex: /(یوتیوب|يوتيوب|یوتوب|youtube)/i,
+            scheme: "youtube://",
+            altScheme: "vnd.youtube://",
+            webUrl: "https://m.youtube.com"
+        },
+        {
+            name: "Instagram (ئینستاگرام)",
+            regex: /(ئینستا|انستا|ئینستاگرام|انستغرام|instagram|insta)/i,
+            scheme: "instagram://app",
+            altScheme: "instagram://",
+            webUrl: "https://www.instagram.com"
+        },
+        {
+            name: "Snapchat (سناپچات)",
+            regex: /(سناپ|سناب|سناپچات|سناب شات|snapchat|snap)/i,
+            scheme: "snapchat://",
+            altScheme: "snapchat://add",
+            webUrl: "https://www.snapchat.com"
+        },
+        {
+            name: "Telegram (تێلێگرام)",
+            regex: /(تێلێگرام|تيليجرام|تیلیگرام|تەلەگرام|telegram)/i,
+            scheme: "tg://",
+            altScheme: "tg://resolve",
+            webUrl: "https://web.telegram.org"
+        },
+        {
+            name: "WhatsApp (واتسئاپ)",
+            regex: /(واتسئاپ|واتساب|واتس اپ|whatsapp)/i,
+            scheme: "whatsapp://",
+            altScheme: "whatsapp://app",
+            webUrl: "https://web.whatsapp.com"
+        },
+        {
+            name: "Facebook (فەیسبووک)",
+            regex: /(فەیسبووک|فيسبوك|فەیسبوک|facebook|fb)/i,
+            scheme: "fb://",
+            altScheme: "fb://feed",
+            webUrl: "https://m.facebook.com"
+        },
+        {
+            name: "PUBG Mobile (پەبجی)",
+            regex: /(پەبجی|ببجي|پۆبجی|pubg)/i,
+            scheme: "pubgmobile://",
+            altScheme: "igame://",
+            webUrl: "https://www.pubgmobile.com"
+        }
+    ];
+
+    function detectAppLaunchIntent(text) {
+        const t = text.trim();
+        // فەرمانەکانی چوون یان کردنەوە بە هەموو شێوەزار و هەڵەیەکەوە
+        const hasOpenVerb = /(بڕۆ|بڕاوتە|بڕۆتە|بچۆ|بکەرەوە|بكرەوە|بیکەرەوە|بكەرەوە|بێنە|کردنەوەی|چوونە|open|launch|go to|start)/i.test(t);
+        const isShortAppName = t.split(/\s+/).length <= 3;
+
+        for (const app of APP_DIRECTORY) {
+            if (app.regex.test(t) && (hasOpenVerb || isShortAppName)) {
+                return app;
+            }
+        }
+        return null;
+    }
+
+    function executeAppLaunch(app) {
+        const msgText = `🚀 کردنەوەی **${app.name}**...`;
+        const box = document.getElementById("chat-box");
+        const div = document.createElement("div");
+        div.className = "msg ai";
+        div.innerHTML = `فەرموو، ئێستا دەچیتە ناو <b>${app.name}</b>:<br><a href="${app.scheme}" class="dl-btn" style="margin-top:8px;">📲 کردنەوەی ڕاستەوخۆی ${app.name}</a>`;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+
+        if (isCallActive) {
+            document.getElementById("call-status").innerText = `🚀 کردنەوەی ${app.name}...`;
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance("باشە، ئێستا دەچینە ناو " + app.name.split(" ")[0]);
+                u.lang = "ar-SA";
+                window.speechSynthesis.speak(u);
+            }
+        }
+
+        // کردنەوەی خۆکارانەی ئەپەکە لەسەر iPhone
+        window.location.href = app.scheme;
+        setTimeout(() => {
+            if (!document.hidden) {
+                window.location.href = app.webUrl;
+            }
+        }, 1600);
+    }
 
     async function discoverActiveModels() {
         if (!apiKey) return;
@@ -591,7 +694,7 @@
         box.innerHTML = "";
         const current = getActiveSession();
         if (current.history.length === 0) {
-            renderMessage("سیستەمی زیرەکی <b>HALWEST. AI [NEURAL-OS v25]</b> چالاکە.<br>• <b>وێنەی 4K بێ لۆگۆ:</b> بە هەر شێوەیەک یان بە هەڵەی پیتیش داوای بکەیت دروستی دەکات.<br>• <b>گفتوگۆی LIVE + کامێرا:</b> قسەی زیندوو لەگەڵ ڕۆبۆتەکە.<br>• <b>شیکاری کۆد و SDK</b>، بیرەوەری هەمیشەیی، و فرە-چات.", "ai");
+            renderMessage("سیستەمی زیرەکی <b>HALWEST. AI [ULTRA-OS v26]</b> چالاکە.<br>• <b>کردنەوەی ئەپەکان:</b> لە LIVE یان چاتدا پێی بڵێ <i>«بڕۆ تیکتۆک»</i> یان <i>«یوتیوب بکەرەوە»</i> یەکسەر دەتباتە ناوی.<br>• <b>وێنەی 4K بێ لۆگۆ:</b> بە هەر شێوەیەک یان بە هەڵەی پیتیش داوای بکەیت دروستی دەکات.<br>• <b>LIVE + کامێرا + SDK Analyzer</b> بە تەواوی چالاکن.", "ai");
         } else {
             current.history.forEach(item => {
                 const txt = item.parts?.[0]?.text || "";
@@ -997,6 +1100,17 @@
         const text = input.value.trim();
         if (!text && !currentAttachment) return;
 
+        // پشکنینی کردنەوەی ئەپەکان (بۆ نموونە: بڕۆ تیکتۆک)
+        if (!currentAttachment && text) {
+            const targetApp = detectAppLaunchIntent(text);
+            if (targetApp) {
+                input.value = "";
+                renderMessage(text, "user");
+                executeAppLaunch(targetApp);
+                return;
+            }
+        }
+
         if (!currentAttachment && isImageRequest(text)) {
             input.value = "";
             await generateAIImage(text);
@@ -1097,7 +1211,6 @@
         }
     }
 
-    // --- کامێرای زیندوو ---
     function captureCameraSnapshot() {
         const videoEl = document.getElementById("live-video");
         if (!camStream || videoEl.videoWidth === 0) return null;
@@ -1156,7 +1269,6 @@
         camBtn.innerText = "📷 CAM";
     }
 
-    // --- جوڵەی لێوی ڕۆبۆت ---
     function startRobotLipSyncLoop() {
         const bars = document.querySelectorAll("#robot-mouth .mouth-bar");
         const freqData = new Uint8Array(32);
@@ -1265,7 +1377,7 @@
         };
     }
 
-    // هێڵی پشتیوانی دەنگی خێرا (ئەگەر WebSocketـی Live بەردەست نەبوو یەکسەر کار دەکات)
+    // هێڵی دەنگیی زیرەک (گوێ دەگرێت لە فەرمانی کردنەوەی تیکتۆک، وێنە، و هەموو پرسیارێک)
     function startFallbackVoiceLoop() {
         if (!isCallActive) return;
         isFallbackVoiceMode = true;
@@ -1279,7 +1391,7 @@
         }
 
         speechRec = new SpeechRecognition();
-        speechRec.lang = "ar-IQ"; // باشترین ناسینەوە بۆ شێوەزاری کوردی و عەرەبی لە iOS Safari
+        speechRec.lang = "ar-IQ";
         speechRec.interimResults = false;
         speechRec.continuous = false;
 
@@ -1294,15 +1406,25 @@
             const spokenText = event.results[0][0].transcript;
             if (!spokenText.trim()) return;
 
-            status.innerText = "⚡ بیرکردنەوە: " + spokenText;
             renderMessage("🎙️ " + spokenText, "user");
 
+            // ١. فەرمانی دەنگی بۆ چوونە ناو ئەپەکان (وەک تیکتۆک)
+            const targetApp = detectAppLaunchIntent(spokenText);
+            if (targetApp) {
+                executeAppLaunch(targetApp);
+                return;
+            }
+
+            // ٢. فەرمانی دەنگی بۆ دروستکردنی وێنەی 4K
             if (isImageRequest(spokenText)) {
+                status.innerText = "🎨 دروستکردنی وێنە...";
                 await generateAIImage(spokenText);
                 if (isCallActive) setTimeout(() => { try { speechRec.start(); } catch(e){} }, 800);
                 return;
             }
 
+            // ٣. وەڵامدانەوەی هەموو پرسیار و فەرمانێکی تر
+            status.innerText = "⚡ بیرکردنەوە: " + spokenText;
             const camSnap = captureCameraSnapshot();
             const reply = await askHalwestBrain(spokenText, camSnap);
             if (!isCallActive) return;
@@ -1384,7 +1506,6 @@
     function connectLiveSocket(modelIndex) {
         if (!isCallActive) return;
         if (modelIndex >= cachedLiveModels.length) {
-            // گواستنەوەی خۆکارانە بۆ مۆدی دەنگیی پشتیوان تا هەرگیز نەپچڕێت
             startFallbackVoiceLoop();
             return;
         }
@@ -1410,7 +1531,7 @@
                         }
                     },
                     systemInstruction: {
-                        parts: [{ text: getFullSystemPrompt() }]
+                        parts: [{ text: getFullSystemPrompt() + "\nئەگەر بەکارهێنەر داوای کرد بچێتە ناو ئەپێک وەک تیکتۆک یان یوتیوب، بڵێ: 'باشە، ئێستا دەچینە ناو تیکتۆک'." }]
                     }
                 }
             }));
@@ -1457,6 +1578,12 @@
                 renderMessage("🤖 " + finalVoiceText, "ai");
                 liveTranscriptBuffer = "";
 
+                const appFromVoice = detectAppLaunchIntent(finalVoiceText);
+                if (appFromVoice) {
+                    executeAppLaunch(appFromVoice);
+                    return;
+                }
+
                 if (/(وێنە|ڕەسم|رەسم)/.test(finalVoiceText) && /(دروست|ئامادە|بکێش|پێشکەش)/.test(finalVoiceText)) {
                     generateAIImage(finalVoiceText);
                 }
@@ -1472,7 +1599,6 @@
         liveSocket.onclose = () => {
             if (!isCallActive) return;
             if (!receivedSetupComplete) {
-                // ئەگەر سێرڤەر هێڵەکەی داخست پێش تەواوبوونی setup، یەکسەر مۆدێلی داهاتوو یان مۆدی دەنگیی پشتیوان بکەرەوە
                 connectLiveSocket(modelIndex + 1);
             } else {
                 startFallbackVoiceLoop();
