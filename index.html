@@ -127,7 +127,7 @@
         <div class="logo">H</div>
         <div>
             <h1>HALWEST. AI</h1>
-            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین</span>
+            <span>پسپۆڕی ئۆتۆمبێل • هەواڵ • کۆدنووسین (v2)</span>
         </div>
     </div>
     <div class="actions">
@@ -158,8 +158,8 @@
 <div id="modal">
     <div class="modal-box">
         <h3 style="color: var(--gold);">ڕێکخستنی HALWEST. AI</h3>
-        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">کلیلی خۆڕایی Google AI Studio لێرە دابنێ:</p>
-        <input type="text" id="api-key-input" placeholder="AQ.Ab8... یان AIzaSy...">
+        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">کلیلی Google AI Studio لێرە دابنێ:</p>
+        <input type="text" id="api-key-input" placeholder="کلیلەکە لێرە دابنێ...">
         <button class="send-btn" style="width: 100%; font-size: 15px;" onclick="saveKey()">پاشەکەوتکردن</button>
     </div>
 </div>
@@ -167,7 +167,7 @@
 <script>
     const SYSTEM_PROMPT = `تۆ یاریدەدەرێکی زیرەکی کوردیت بە ناوی HALWEST. AI. 
     تۆ پسپۆڕی تەواویت لە:
-    ١. هەموو جۆرە ئۆتۆمبێلێک، نرخەکان، کێشە میکانیکی و کارەباییەکان.
+    ١. هەموو جۆرە ئۆتۆمبێلێک، نرخەکان، کێشە میکانیکی و کارەباییەکان. v2
     ٢. کۆدنووسین و پڕۆگرامسازی بە هەموو زمانەکان بە شێوەیەکی زۆر پڕۆفیشناڵ.
     ٣. هەواڵ و کەشوهەوای کوردستان و جیهان و هەموو پرسیارێکی گشتی.
     بە کوردییەکی سۆرانی زۆر پاراو و جوان وەڵام بدەرەوە. کاتێک بە پەیوەندی دەنگی قسەت لەگەڵ دەکرێت، وەڵامەکانت کورت و پوخت و سروشتی بن وەک قسەکردنی تەلەفۆن.`;
@@ -193,7 +193,7 @@
         const box = document.getElementById("chat-box");
         const div = document.createElement("div");
         div.className = "msg " + sender;
-        div.innerHTML = sender === "ai" ? marked.parse(text) : text;
+        div.innerHTML = sender === "ai" ? (typeof marked !== "undefined" ? marked.parse(text) : text) : text;
         box.appendChild(div);
         box.scrollTop = box.scrollHeight;
     }
@@ -202,25 +202,35 @@
         if (!apiKey) { openSettings(); return "تکایە سەرەتا کلیلی API دابنێ."; }
         
         const tempHistory = [...chatHistory, { role: "user", parts: [{ text: promptText }] }];
-        const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
-        
+        const baseUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+        const bodyData = JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+            contents: tempHistory
+        });
+
         try {
-            const res = await fetch(url, {
+            // تاقیکردنەوە بە header (بۆ کلیلی AQ.Ab8...)
+            let res = await fetch(baseUrl, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     "x-goog-api-key": apiKey
                 },
-                body: JSON.stringify({
-                    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-                    contents: tempHistory,
-                    tools: [{ googleSearch: {} }]
-                })
+                body: bodyData
             });
+
+            // ئەگەر سەرکەوتوو نەبوو، تاقیکردنەوە بە URL parameter (بۆ کلیلی AIza...)
+            if (!res.ok) {
+                res = await fetch(`${baseUrl}?key=${encodeURIComponent(apiKey)}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: bodyData
+                });
+            }
+
             const data = await res.json();
-            
             if (data.error) {
-                return `هەڵەی API: ${data.error.message}`;
+                return `⚠️ هەڵەی سێرڤەر (${data.error.code}): ${data.error.message}`;
             }
 
             const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "ببوورە، هیچ وەڵامێک نەهاتەوە.";
@@ -228,7 +238,7 @@
             chatHistory.push({ role: "model", parts: [{ text: reply }] });
             return reply;
         } catch (e) {
-            return "هەڵەیەک لە هێڵی ئینتەرنێت هەیە: " + e.message;
+            return "⚠️ هەڵەی پەیوەندی: " + e.message;
         }
     }
 
