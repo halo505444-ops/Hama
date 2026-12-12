@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>دادە AI // BY HALWEST v31</title>
+    <title>دادە AI // BY HALWEST v32</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -322,7 +322,7 @@
         <div class="logo">دادە</div>
         <div>
             <h1>دادە AI</h1>
-            <span>BY HALWEST // ULTRA v31</span>
+            <span>BY HALWEST // OMNI v32</span>
         </div>
     </div>
     <div class="actions">
@@ -379,7 +379,7 @@
 <div class="input-area">
     <input type="file" id="file-input" style="display:none" onchange="handleFileSelect(event)">
     <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="بارکردنی فایل یان SDK">📎</button>
-    <textarea id="user-input" placeholder="بڵێ: ڕەسمێکم بۆ دروست بکە، یان بڕۆ تیکتۆک سێرچ بۆ قورئان..."></textarea>
+    <textarea id="user-input" placeholder="هەر پرسیارێک، هەر ئەپێکی مۆبایل، یان ڕەسمی 4K داوا بکە..."></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
 </div>
 
@@ -387,7 +387,7 @@
 <div id="memory-modal" class="modal">
     <div class="modal-box">
         <h3 style="color: var(--cyan);">🧠 [یادگەی هەمیشەیی // دادە AI]</h3>
-        <p style="font-size: 12px; color: var(--muted); margin-top: 6px;">ئەم زانیارییانە هەرگیز ڕەش نابنەوە و لە هەموو چاتەکان و LIVEـدا لەبیرم دەمێنن:</p>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 6px;">هەر زانیارییەک دەربارەی خۆت یان کارەکانت لێرە هەڵبگریت، دادە AI هەمیشە دەیزانێت و لە مەبەستەکانت تێدەگات:</p>
         
         <div style="display:flex; gap:6px; margin-top:10px;">
             <input type="text" id="new-mem-input" style="margin:0;" placeholder="زانیارییەکی نوێ زیاد بکە...">
@@ -406,7 +406,7 @@
 <div id="img-modal" class="modal">
     <div class="modal-box">
         <h3 style="color: var(--cyan);">[دادە AI // IMAGEN 4 ULTRA-HD]</h3>
-        <p style="font-size: 12.5px; color: var(--muted); margin-top: 6px;">وەسفی وێنەکە بنووسە (لە ٢ چرکەدا بە کوالێتیی 4K و بێ لۆگۆ دروست دەبێت):</p>
+        <p style="font-size: 12.5px; color: var(--muted); margin-top: 6px;">وەسفی وێنەکە بنووسە (بە کوالێتیی 4K و بێ لۆگۆ دروست دەبێت):</p>
         <textarea id="img-prompt-input" style="height: 85px;" placeholder="نموونە: سروشتێکی سەرسوڕهێنەری چیاکانی کوردستان..."></textarea>
         <div style="display:flex; gap:8px;">
             <button class="send-btn" style="flex:1; font-size: 14px;" onclick="submitImagePrompt()">دروستکردنی خێرا ⚡</button>
@@ -425,8 +425,8 @@
         <label>🔐 پاسکۆدی قفڵی ئەپ (بە بەتاڵی جێیبهێڵە بۆ لابردن):</label>
         <input type="password" id="pin-setting-input" inputmode="numeric" maxlength="8" style="direction:ltr;" placeholder="نموونە: 1234">
 
-        <label>🧠 بیرەوەری هەمیشەیی (Custom Memory):</label>
-        <textarea id="custom-memory-input" style="height: 75px;" placeholder="لێرە زانیاری لەسەر خۆت بنووسە تا هەمیشە بیرم بێت..."></textarea>
+        <label>🧠 پڕۆفایل و زانیاریی کەسیی تۆ (بۆ ئەوەی دادە AI لە مەبەستەکانت تێبگات):</label>
+        <textarea id="custom-memory-input" style="height: 85px;" placeholder="نموونە: ناوم هەڵوێستە، لە سلێمانی دەژیم، ئایفۆنم هەیە، حەزم لە تۆپی پێ و پڕۆگرامسازییە..."></textarea>
         
         <div style="display:flex; gap:8px; margin-top:6px;">
             <button class="send-btn" style="flex:1; font-size: 14px;" onclick="saveSettings()">پاشەکەوتکردن ✓</button>
@@ -436,17 +436,31 @@
 </div>
 
 <script>
-    const BASE_SYSTEM_PROMPT = `تۆ زیرەکی دەستکردیت بە ناوی «دادە AI» (Dada AI). بەرهەمهێنەر و دروستکەری تۆ «هەڵوێست»ە (HALWEST).
+    const BASE_SYSTEM_PROMPT = `تۆ زیرەکی دەستکردی پێشکەوتووی ئاستی باڵایت بە ناوی «دادە AI» (Dada AI). دروستکەر و بەرهەمهێنەری تۆ «هەڵوێست»ە (HALWEST).
     هەر کاتێک پرسیارت لێ کرا تۆ کێیت یان کێ دروستی کردوویت، بڵێ: «من دادە AIـم، لەلایەن هەڵوێست (HALWEST)ـەوە دروست کراوم». هەرگیز ناوی هیچ کۆمپانیایەکی تر مەهێنە.
 
-    یاساکانی توانای باڵا و وەڵامدانەوەی خێرا:
-    ١. تۆ خاوەنی زانیارییەکی بێسنووریت لە هەموو بوارەکانی جیهان: پڕۆگرامسازی و هاکینگ و ئەندازیاریی پێچەوانە (C++, Objective-C, Logos/Theos, Metal, Swift, Python, HTML/JS, SQL, SDK offsets)، میکانیک و ئۆتۆمبێل، پزیشکی و زانست، بیرکاری و فیزیا، مێژوو و جوگرافیا، ئایینی ئیسلام و قورئانی پیرۆز، ئابووری و بازرگانی، و زمانە جیهانییەکان.
-    ٢. وەڵامەکانت با زۆر خێرا، پوخت، ورد، و پڕ زانیاریی بەسوود بن. هەرگیز وشەی ناڕوون مەنووسە.
-    ٣. یادگەی هەمیشەیی: ئەگەر بەکارهێنەر زانیارییەکی گرنگی پێ وتیت یان وتی «لەبیرت بێت / هەڵیبگرە»، لە کۆتایی وەڵامەکەتدا بە نهێنی ئەم تاگە دابنێ:
+    توانا و یاساکانی تۆ (ئاستی تەواوی زیرەکیی باڵا):
+    ١. **تێگەیشتنی قووڵ لە مەبەست و کۆنتێکست:** تۆ تەنها وشەکان ناخوێنیتەوە، بەڵکو لە مەبەستی شاراوە، نیوە-ڕستە، شێوەزارەکانی کوردی سۆرانی، هەڵەی کیبۆرد و دەنگی مایکرۆفۆن تێدەگەیت. هەمیشە سەیری پێشینەی گفتوگۆکە و یادگەی هەمیشەیی بکە بۆ ئەوەی بزانیت مەبەستی بەکارهێنەر چییە. هەرگیز مەڵێ «تێنەگەیشتم».
+    ٢. **زانستی بێسنوور + گەڕانی زیندوو:** تۆ خاوەنی زانیاریی قووڵیت لە هەموو بوارەکاندا (پڕۆگرامسازی، C++, Objective-C, Logos/Theos, Metal, Swift, Python, HTML/JS, SQL, iOS Shortcuts, میکانیک و ئۆتۆمبێل، پزیشکی، زانست، بیرکاری، ئایینی ئیسلام و قورئان، هەواڵ، وەرزش، بازرگانی). بۆ هەر زانیارییەکی نوێ یان ڕاستەقینە سوود لە Google Search وەربگرە.
+    ٣. **کۆنترۆڵی گشتگیری مۆبایل و هەموو ئەپەکان:** ئەگەر بەکارهێنەر داوای کردنەوەی هەر ئەپێک، گەڕان لەناو هەر ئەپێک، کردنەوەی ڕێکخستنەکانی ئایفۆن، نەخشە، یان کارپێکردنی Apple Shortcutـێکی کرد، لە کۆتایی وەڵامەکەتدا ئەم فرمانە تایبەتە دابنێ تا یەکسەر جێبەجێ ببێت:
+       [[LAUNCH_URL: ناونیشانی_ئەپ_یان_لینک | ناوی_ئەپ_و_کردار]]
+       نموونەکان بۆ URL Schemeـی iOS:
+       - تیکتۆک سێرچ: snssdk1233://search?keyword=قورئان
+       - یوتیوب سێرچ: youtube://results?search_query=قورئان
+       - نەخشەی گۆگڵ / ئاراستە: comgooglemaps://?q=سلێمانی
+       - ڕێکخستنەکانی ئایفۆن (Settings): App-prefs:
+       - شۆرتکەتی ئایفۆن (Shortcuts): shortcuts://run-shortcut?name=ناوی_شۆرتکەت
+       - گەڕانی گۆگڵ: https://www.google.com/search?q=پرسیارەکە
+       - تێلێگرام: tg://
+       - ئینستاگرام: instagram://app
+       - سناپچات: snapchat://
+       - واتسئاپ: whatsapp://
+       - فەیسبووک: fb://
+       - پەبجی: pubgmobile://
+       - ئاپ ستۆر: itms-apps://search.itunes.apple.com/WebObjects/MZSearch.woa/wa/search?term=ناوی_ئەپ
+    ٤. **یادگەی هەمیشەیی:** ئەگەر بەکارهێنەر زانیارییەکی نوێی دەربارەی خۆی، حەزەکانی، یان کارەکانی پێ وتیت، لە کۆتایی وەڵامەکەتدا ئەم تاگە دابنێ تا خۆکار هەڵیبگریت:
        [[SAVE_MEM: پوختەی زانیارییەکە بە کوردی]]
-    ٤. لە هەموو شێوەزارەکانی کوردی سۆرانی و هەڵەی کیبۆرد تێدەگەیت. هەرگیز مەڵێ «تێنەگەیشتم».
-    ٥. ئەگەر داوای دروستکردنی وێنە یان ڕەسم کرا، یەکسەر فەنکشنی create_image بانگ بکە.
-    ٦. ئەگەر داوای کردنەوەی ئەپێک یان گەڕان (سێرچ) لەناو ئەپێکدا کرا، یەکسەر فەنکشنی open_app بانگ بکە.`;
+    ٥. **دروستکردنی وێنە:** ئەگەر داوای دروستکردنی وێنە یان ڕەسم کرا، یەکسەر وێنەکە دروست بکە.`;
 
     let apiKey = localStorage.getItem("halwest_api_key") || "";
     let customMemory = localStorage.getItem("halwest_custom_memory") || "";
@@ -477,16 +491,12 @@
     let speechRec = null;
     let isFallbackVoiceMode = false;
 
-    // مۆدێلە خێرا و بەهێزەکان بۆ وەڵامدانەوەی فیشەکی و زانیاریی بێسنوور
     let cachedTextModels = [
-        "gemini-2.5-flash",
         "gemini-2.5-pro",
-        "gemini-2.0-flash",
-        "gemini-3.8-flash",
-        "gemini-3.8-pro"
+        "gemini-2.5-flash",
+        "gemini-2.0-flash"
     ];
 
-    // مۆدێلە ڕاستەوخۆ و فەرمییەکانی وێنەی کوالێتی بەرز (Imagen 4 / Imagen 3 / Gemini Image)
     let cachedImagenModels = [
         "imagen-4.0-generate-001",
         "imagen-4.0-fast-generate-001",
@@ -694,7 +704,8 @@
         return text;
     }
 
-    const APP_DIRECTORY = [
+    // --- سیستەمی گشتگیری کردنەوەی هەموو ئەپ و فرمانەکانی ئایفۆن ---
+    const KNOWN_APPS = [
         {
             id: "tiktok",
             name: "TikTok (تیکتۆک)",
@@ -759,6 +770,33 @@
             searchWebUrl: (q) => `https://m.facebook.com/search/top/?q=${encodeURIComponent(q)}`
         },
         {
+            id: "maps",
+            name: "Google Maps / نەخشە",
+            regex: /(نەخشە|ماپس|گۆگڵ ماپس|maps|خريطة)/i,
+            scheme: "comgooglemaps://",
+            searchScheme: (q) => `comgooglemaps://?q=${encodeURIComponent(q)}`,
+            webUrl: "https://maps.google.com",
+            searchWebUrl: (q) => `https://maps.google.com/?q=${encodeURIComponent(q)}`
+        },
+        {
+            id: "settings",
+            name: "ڕێکخستنەکانی ئایفۆن (Settings)",
+            regex: /(ڕێکخستنی مۆبایل|سێتینگ|ئاعدادات|settings)/i,
+            scheme: "App-prefs:",
+            searchScheme: () => "App-prefs:",
+            webUrl: "App-prefs:",
+            searchWebUrl: () => "App-prefs:"
+        },
+        {
+            id: "appstore",
+            name: "App Store (ئاپ ستۆر)",
+            regex: /(ئاپ ستۆر|اب ستور|app store|appstore)/i,
+            scheme: "itms-apps://",
+            searchScheme: (q) => `itms-apps://search.itunes.apple.com/WebObjects/MZSearch.woa/wa/search?term=${encodeURIComponent(q)}`,
+            webUrl: "https://apps.apple.com",
+            searchWebUrl: (q) => `https://apps.apple.com/search?term=${encodeURIComponent(q)}`
+        },
+        {
             id: "pubg",
             name: "PUBG Mobile (پەبجی)",
             regex: /(پەبجی|ببجي|پۆبجی|pubg)/i,
@@ -768,14 +806,6 @@
             searchWebUrl: () => "https://www.pubgmobile.com"
         }
     ];
-
-    function findAppByName(nameOrText) {
-        const t = (nameOrText || "").trim();
-        for (const app of APP_DIRECTORY) {
-            if (app.id === t.toLowerCase() || app.regex.test(t)) return app;
-        }
-        return null;
-    }
 
     function extractSearchQueryFromCommand(text, app) {
         let cleaned = text.replace(app.regex, " ");
@@ -796,7 +826,7 @@
         const hasActionVerb = /(بڕۆ|بڕاوتە|بڕۆتە|بچۆ|بکەرەوە|بكرەوە|بیکەرەوە|بكەرەوە|بێنە|کردنەوەی|چوونە|سێرچ|سیرچ|بگەڕێ|بگەرێ|گەڕان|open|launch|go to|search)/i.test(t);
         const isShortAppName = t.split(/\s+/).length <= 3;
 
-        for (const app of APP_DIRECTORY) {
+        for (const app of KNOWN_APPS) {
             if (app.regex.test(t) && (hasActionVerb || isShortAppName)) {
                 const searchQuery = extractSearchQueryFromCommand(t, app);
                 return { app, searchQuery };
@@ -805,21 +835,16 @@
         return null;
     }
 
-    function executeAppLaunch(appOrPayload, explicitQuery = "") {
-        const app = appOrPayload?.app ? appOrPayload.app : appOrPayload;
-        const query = (appOrPayload?.searchQuery || explicitQuery || "").trim();
-        if (!app) return;
-
-        const targetScheme = query && app.searchScheme ? app.searchScheme(query) : app.scheme;
-        const targetWeb = query && app.searchWebUrl ? app.searchWebUrl(query) : app.webUrl;
-        const label = query ? `${app.name} — گەڕان بۆ: «${query}»` : app.name;
-
+    function launchDirectUrl(targetScheme, label, fallbackWebUrl = "") {
         const box = document.getElementById("chat-box");
         const div = document.createElement("div");
         div.className = "msg ai";
-        div.innerHTML = `🚀 ئامادەیە بۆ <b>${label}</b>:<br>
-            <a href="${targetScheme}" class="dl-btn" style="background:var(--neon);color:#020403;margin-top:8px;">📲 کردنەوە لە ئەپی ${app.name}</a>
-            <a href="${targetWeb}" target="_blank" class="dl-btn" style="margin-top:8px;margin-right:6px;">🔍 کردنەوەی گەڕانەکە لە وێب</a>`;
+        let html = `🚀 ئامادەیە بۆ <b>${label}</b>:<br>
+            <a href="${targetScheme}" class="dl-btn" style="background:var(--neon);color:#020403;margin-top:8px;">📲 کردنەوەی ڕاستەوخۆ</a>`;
+        if (fallbackWebUrl && fallbackWebUrl !== targetScheme) {
+            html += `<a href="${fallbackWebUrl}" target="_blank" class="dl-btn" style="margin-top:8px;margin-right:6px;">🌐 کردنەوە لە وێب</a>`;
+        }
+        div.innerHTML = html;
         box.appendChild(div);
         box.scrollTop = box.scrollHeight;
 
@@ -837,6 +862,17 @@
         } catch (e) {}
     }
 
+    function executeAppLaunch(appOrPayload, explicitQuery = "") {
+        const app = appOrPayload?.app ? appOrPayload.app : appOrPayload;
+        const query = (appOrPayload?.searchQuery || explicitQuery || "").trim();
+        if (!app) return;
+
+        const targetScheme = query && app.searchScheme ? app.searchScheme(query) : app.scheme;
+        const targetWeb = query && app.searchWebUrl ? app.searchWebUrl(query) : app.webUrl;
+        const label = query ? `${app.name} — گەڕان بۆ: «${query}»` : app.name;
+        launchDirectUrl(targetScheme, label, targetWeb);
+    }
+
     async function discoverActiveModels() {
         if (!apiKey) return;
         try {
@@ -845,7 +881,6 @@
             const data = await res.json();
             const models = data.models || [];
 
-            // مۆدێلە خێرا و بەهێزەکانی دەق
             const genModels = models
                 .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
                 .map(m => m.name.replace("models/", ""))
@@ -854,15 +889,16 @@
             if (genModels.length > 0) {
                 const prioritized = genModels.sort((a, b) => {
                     const score = (x) => (
+                        x === "gemini-2.5-pro" ? 130 :
+                        x.includes("2.5-pro") ? 125 :
                         x === "gemini-2.5-flash" ? 120 :
-                        x.includes("2.5-pro") ? 115 :
-                        x.includes("2.5-flash") ? 110 :
-                        x.includes("flash") ? 95 :
-                        x.includes("pro") ? 90 : 50
+                        x.includes("2.5-flash") ? 115 :
+                        x.includes("pro") ? 105 :
+                        x.includes("flash") ? 95 : 50
                     );
                     return score(b) - score(a);
                 });
-                cachedTextModels = [...new Set(["gemini-2.5-flash", ...prioritized])];
+                cachedTextModels = [...new Set(["gemini-2.5-pro", "gemini-2.5-flash", ...prioritized])];
 
                 const imgCapable = genModels.filter(n => n.includes("image"));
                 if (imgCapable.length > 0) {
@@ -870,7 +906,6 @@
                 }
             }
 
-            // مۆدێلە فەرمییەکانی دروستکردنی وێنەی کوالێتی بەرز (Imagen 4 / Imagen 3)
             const predictModels = models
                 .filter(m => (m.supportedGenerationMethods || []).includes("predict"))
                 .map(m => m.name.replace("models/", ""))
@@ -904,12 +939,13 @@
 
     function getFullSystemPrompt() {
         let prompt = BASE_SYSTEM_PROMPT;
+        prompt += `\n\n[زانیارییەکانی ئێستا]: کات و بەروار: ${new Date().toLocaleString("ckb-IQ")}.`;
         if (customMemory.trim()) {
-            prompt += `\n\n[زانیاری بنەڕەتی دەربارەی بەکارهێنەر]:\n${customMemory.trim()}`;
+            prompt += `\n\n[پڕۆفایل و زانیاری بنەڕەتی دەربارەی بەکارهێنەر]:\n${customMemory.trim()}`;
         }
         if (eternalFacts.length > 0) {
-            const factsList = eternalFacts.slice(0, 50).map((f, i) => `${i + 1}. ${f.text}`).join("\n");
-            prompt += `\n\n[یادگەی هەمیشەیی پاشەکەوتکراو — هەرگیز لەبیری مەکە]:\n${factsList}`;
+            const factsList = eternalFacts.slice(0, 60).map((f, i) => `${i + 1}. ${f.text}`).join("\n");
+            prompt += `\n\n[یادگەی هەمیشەیی پاشەکەوتکراو — بۆ تێگەیشتنی قووڵتر لە مەبەستی بەکارهێنەر بەکاری بهێنە]:\n${factsList}`;
         }
         return prompt;
     }
@@ -917,13 +953,28 @@
     function processModelReplyAndMemory(rawReply) {
         if (!rawReply) return "";
         let cleaned = rawReply;
+
+        // ١. دۆزینەوە و پاشەکەوتکردنی یادگە
         const memRegex = /\[\[SAVE_MEM:\s*([^\]]+)\]\]/g;
         let match;
         while ((match = memRegex.exec(rawReply)) !== null) {
             const fact = match[1].trim();
             if (fact) addFactToEternalMemory(fact, true);
         }
-        cleaned = cleaned.replace(memRegex, "").trim();
+        cleaned = cleaned.replace(memRegex, "");
+
+        // ٢. دۆزینەوە و جێبەجێکردنی کرداری داینامیکیی مۆبایل و هەر ئەپێکی تر
+        const launchRegex = /\[\[LAUNCH_URL:\s*([^|\]]+)\|\s*([^\]]+)\]\]/g;
+        let lMatch;
+        while ((lMatch = launchRegex.exec(rawReply)) !== null) {
+            const url = lMatch[1].trim();
+            const label = lMatch[2].trim();
+            if (url) {
+                setTimeout(() => launchDirectUrl(url, label, url.startsWith("http") ? url : ""), 200);
+            }
+        }
+        cleaned = cleaned.replace(launchRegex, "").trim();
+
         return cleaned;
     }
 
@@ -1041,7 +1092,7 @@
         const current = getActiveSession();
         if (current.history.length === 0) {
             const memCount = eternalFacts.length;
-            renderMessage(`بەخێربێیت بۆ <b>دادە AI [ULTRA-FAST v31]</b> — دروستکراوی <b>هەڵوێست (HALWEST)</b>.<br>• <b>وێنەی خێرای 4K (Imagen 4):</b> لە تەنها ٢ بۆ ٤ چرکەدا بە کوالێتیی زۆر بەرز و بێ لۆگۆ دروستی دەکات.<br>• <b>گەڕانی خۆکار لە ئەپەکان:</b> بڵێ <i>«بڕۆ تیکتۆک سێرچ بۆ قورئان»</i>.<br>• <b>یادگەی هەمیشەیی (${memCount} زانیاری)</b> و وەڵامدانەوەی فیشەکی لە هەموو بوارەکاندا.`, "ai");
+            renderMessage(`بەخێربێیت بۆ <b>دادە AI [OMNI v32]</b> — دروستکراوی <b>هەڵوێست (HALWEST)</b>.<br>• <b>تێگەیشتنی تەواو + گەڕانی زیندووی گۆگڵ:</b> لە هەموو مەبەستەکانت تێدەگات و دەستبەجێ زانیاریی نوێ دەهێنێت.<br>• <b>کردنەوەی هەموو ئەپ و فرمانەکانی ئایفۆن:</b> هەر ئەپێک، گەڕانێک، یان شۆرتکەتێک داوا بکەیت دەیکاتەوە.<br>• <b>وێنەی خێرای 4K (Imagen 4)</b> و <b>یادگەی هەمیشەیی (${memCount} زانیاری)</b>.`, "ai");
         } else {
             current.history.forEach(item => {
                 const txt = item.parts?.[0]?.text || "";
@@ -1269,7 +1320,6 @@
         box.scrollTop = box.scrollHeight;
     }
 
-    // بەهێزکردنی خێرای وەسفی وێنە بۆ کوالێتیی 8K فۆتۆڕیالیستیک
     async function enhanceImagePromptFast(kurdishPrompt) {
         try {
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`, {
@@ -1287,7 +1337,6 @@
         return kurdishPrompt + ", masterpiece, 8k resolution, ultra detailed, photorealistic, cinematic lighting, sharp focus, no watermark";
     }
 
-    // بزوێنەری خێرای دروستکردنی وێنەی 4K (Imagen 4 + Imagen 3 + Gemini Image)
     async function generateAIImage(promptText) {
         if (Date.now() - lastLiveImageTriggerTime < 1500) return;
         lastLiveImageTriggerTime = Date.now();
@@ -1320,7 +1369,6 @@
             if (isCallActive) document.getElementById("call-status").innerText = `✅ وێنەکە لە ${sec} چرکەدا دانرا!`;
         };
 
-        // ١. هەوڵی یەکەم و خێراترین: بزوێنەری فەرمی Google Imagen 4 / Imagen 3 (٢-٤ چرکە + بەرزترین کوالێتی)
         for (const imagenModel of cachedImagenModels) {
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${imagenModel}:predict`, {
@@ -1344,7 +1392,6 @@
             } catch (e) {}
         }
 
-        // ٢. هەوڵی دووەم: Gemini Native Image Generation (خێرا و کوالێتی بەرز)
         for (const model of cachedGeminiImageModels) {
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -1365,7 +1412,6 @@
             } catch (e) {}
         }
 
-        // ٣. هەوڵی یەدەگی خێرا (Flux High-Res)
         try {
             const seed = Math.floor(Math.random() * 99999999);
             const encoded = encodeURIComponent(englishPrompt);
@@ -1402,10 +1448,6 @@
         return (hasImgWord && hasActionWord) || startsWithImg;
     }
 
-    function needsInternetSearch(text) {
-        return /(ئەمڕۆ|ئێستا|هەواڵ|نرخی|دۆلار|کەشوهەوا|یاری|ئەمشەو|2026|2025|کێ بردییەوە|نوێترین|news|price|weather|score|latest)/.test(text.toLowerCase());
-    }
-
     function checkExplicitUserMemoryCommand(text) {
         if (/(لەبیرت بێت|لەبیرم مەکە|هەڵیبگرە|پاشەکەوتی بکە|تۆماری بکە|خەزنی بکە|یادگە)/i.test(text)) {
             const stripped = text.replace(/(لەبیرت بێت|لەبیرم مەکە|هەڵیبگرە|پاشەکەوتی بکە|تۆماری بکە|خەزنی بکە|لە یادگەدا|بۆم)/gi, "").trim();
@@ -1431,7 +1473,7 @@
         }
         userParts.push({ text: cleanQuery });
 
-        const cleanHistoryForApi = session.history.slice(-14).map(h => ({
+        const cleanHistoryForApi = session.history.slice(-18).map(h => ({
             role: h.role,
             parts: h.parts
         }));
@@ -1443,11 +1485,11 @@
                     systemInstruction: { parts: [{ text: getFullSystemPrompt() }] },
                     contents: tempHistory,
                     generationConfig: {
-                        temperature: 0.35,
-                        topP: 0.92
+                        temperature: 0.4,
+                        topP: 0.95
                     }
                 };
-                if (!imageDataUrl && needsInternetSearch(cleanQuery)) {
+                if (!imageDataUrl) {
                     bodyPayload.tools = [{ google_search: {} }];
                 }
 
@@ -1544,7 +1586,7 @@
         document.getElementById("chat-box").appendChild(loading);
         document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
 
-        const cleanHistoryForApi = session.history.slice(-14).map(h => ({
+        const cleanHistoryForApi = session.history.slice(-18).map(h => ({
             role: h.role,
             parts: h.parts
         }));
@@ -1558,11 +1600,11 @@
                     systemInstruction: { parts: [{ text: getFullSystemPrompt() }] },
                     contents: tempHistory,
                     generationConfig: {
-                        temperature: 0.35,
-                        topP: 0.92
+                        temperature: 0.4,
+                        topP: 0.95
                     }
                 };
-                if (!previewImg && needsInternetSearch(text)) {
+                if (!previewImg) {
                     bodyPayload.tools = [{ google_search: {} }];
                 }
 
@@ -1939,15 +1981,15 @@
                             }
                         },
                         {
-                            name: "open_app",
-                            description: "Open an application (tiktok, youtube, instagram, snapchat, telegram, whatsapp, facebook, pubg) and optionally search for a specific topic inside it.",
+                            name: "smart_device_action",
+                            description: "Open ANY app, website, iOS settings, Google Maps location, Apple Shortcut, or search inside any app on the user's iPhone.",
                             parameters: {
                                 type: "OBJECT",
                                 properties: {
-                                    app_name: { type: "STRING", description: "Name of the app (tiktok, youtube, instagram, snapchat, telegram, whatsapp, facebook, pubg)" },
-                                    search_query: { type: "STRING", description: "Optional search query if the user wants to search for something inside the app" }
+                                    target_url: { type: "STRING", description: "The exact iOS URL scheme or web search URL (e.g. snssdk1233://search?keyword=..., youtube://results?search_query=..., comgooglemaps://?q=..., App-prefs:, shortcuts://run-shortcut?name=..., https://www.google.com/search?q=...)" },
+                                    action_label: { type: "STRING", description: "Short Kurdish description of what is being opened" }
                                 },
-                                required: ["app_name"]
+                                required: ["target_url", "action_label"]
                             }
                         },
                         {
@@ -1992,14 +2034,14 @@
                             name: fc.name,
                             response: { result: "Image generation started and placed directly in chat." }
                         });
-                    } else if (fc.name === "open_app") {
-                        const appObj = findAppByName(fc.args?.app_name || "tiktok") || APP_DIRECTORY[0];
-                        const sQuery = fc.args?.search_query || "";
-                        executeAppLaunch(appObj, sQuery);
+                    } else if (fc.name === "smart_device_action") {
+                        const tUrl = fc.args?.target_url || "https://www.google.com";
+                        const aLabel = fc.args?.action_label || "کردنەوەی ئەپ";
+                        launchDirectUrl(tUrl, aLabel, tUrl.startsWith("http") ? tUrl : "");
                         responses.push({
                             id: fc.id,
                             name: fc.name,
-                            response: { result: `Launched ${appObj.name} ${sQuery ? "searching for " + sQuery : ""}.` }
+                            response: { result: `Executed ${aLabel}` }
                         });
                     } else if (fc.name === "save_memory") {
                         const factStr = fc.args?.fact || "";
