@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>دادە AI // ULTIMATE BLACK-OPS v39</title>
+    <title>دادە AI // HALWEST VAULT v40</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -132,7 +132,6 @@
             box-shadow: 0 0 12px var(--hacker-glow);
         }
 
-        /* شریتی ئاگادارکردنەوەی بیرهێنەرەوە و ئۆفلاین */
         #status-ribbon {
             display: none;
             background: rgba(255, 204, 0, 0.15);
@@ -260,7 +259,7 @@
             border-bottom-left-radius: 4px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
         }
         .ai::before {
-            content: "[DADA_AI // BLACK_OPS_v39]"; color: var(--cyan); font-size: 10.5px; font-weight: 700; display: block; margin-bottom: 5px; direction: ltr; text-align: left; font-family: monospace;
+            content: "[DADA_AI // VAULT_v40]"; color: var(--cyan); font-size: 10.5px; font-weight: 700; display: block; margin-bottom: 5px; direction: ltr; text-align: left; font-family: monospace;
         }
 
         .edited-file-box {
@@ -421,14 +420,14 @@
         <div class="logo-orb">دادە</div>
         <div>
             <h1>دادە AI</h1>
-            <span id="role-badge">BLACK-OPS // v39</span>
+            <span id="role-badge">VAULT // HALWEST v40</span>
         </div>
     </div>
     <div class="actions">
         <button class="btn-icon btn-mode" id="brain-mode-btn" onclick="toggleBrainMode()" title="PRO / FAST">🧠 PRO</button>
-        <button class="btn-icon" onclick="openToolkitModal('terminal')" title="سندوقی ئامرازەکان (QR, EXIF, Terminal, Reminder)">🧰</button>
+        <button class="btn-icon" onclick="openToolkitModal('terminal')" title="سندوقی ئامرازەکان">🧰</button>
         <button class="btn-icon" onclick="cycleTheme()" title="گۆڕینی ڕەنگی سیستەم">🎨</button>
-        <button class="btn-icon" id="owner-share-btn" onclick="shareStealthGuestLink()" title="لینکی پارێزراو بۆ میوان">🔗</button>
+        <button class="btn-icon" id="owner-share-btn" onclick="shareStealthGuestLink()" title="ناردنی لینکی ئامادە بۆ خەڵک (بەبێ ئاشکراکردنی نهێنییەکانت)">🔗</button>
         <button class="btn-icon" onclick="openIpModal()" title="ڕاداری IP و ماپ">🌐</button>
         <button class="btn-icon" id="owner-mem-btn" onclick="openMemoryModal()" title="یادگەی شەخسی">☁️</button>
         <button class="btn-icon btn-img" onclick="openImageModal()" title="وێنەی 4K">4K</button>
@@ -470,7 +469,7 @@
     <div class="robot-hud-bottom">
         <div class="hud-status" id="call-status">⚡ ئامادەم سەرۆک...</div>
         <input type="file" id="live-file-input" style="display:none" onchange="sendFileToLiveSession(event)">
-        <button class="live-send-btn" onclick="document.getElementById('live-file-input').click()" title="ناردنی فایل تا 100MB بۆ ناو LIVE">📎 100MB</button>
+        <button class="live-send-btn" onclick="document.getElementById('live-file-input').click()">📎 100MB</button>
         <button class="cam-toggle-btn" id="front-cam-btn" onclick="toggleLiveCamera('user')">🤳 پێشەوە</button>
         <button class="cam-toggle-btn" id="back-cam-btn" onclick="toggleLiveCamera('environment')">📷 پشتەوە</button>
         <button class="end-call-mini" onclick="endLiveCall()">STOP ✖</button>
@@ -481,7 +480,7 @@
 
 <div id="quick-chips">
     <button class="chip-btn" onclick="document.getElementById('file-input').click()">📝 دەستکاریکردنی فایل</button>
-    <button class="chip-btn" onclick="quickPrompt('بڕۆ تێلێگرام نووسینێکی زۆر جوان و کاریگەر لە چەناڵ پۆست بکە')">✈️ پۆست لە چەناڵ</button>
+    <button class="chip-btn" id="chip-tg" onclick="quickPrompt('بڕۆ تێلێگرام نووسینێکی زۆر جوان و کاریگەر لە چەناڵ پۆست بکە')">✈️ پۆست لە چەناڵ</button>
     <button class="chip-btn" onclick="quickPrompt('شیعرێکی کوردی زۆر جوانم بۆ بڵێ')">🎵 شیعر + میوزیک</button>
     <button class="chip-btn" onclick="openToolkitModal('exif')">🖼️ پاککردنەوەی EXIF وێنە</button>
     <button class="chip-btn" onclick="openToolkitModal('qr')">📲 دروستکردنی QR</button>
@@ -496,16 +495,16 @@
 
 <div class="input-area">
     <input type="file" id="file-input" style="display:none" onchange="handleFileSelect(event)">
-    <button class="attach-btn" onclick="document.getElementById('file-input').click()" title="بارکردنی فایل (کۆد، دەنگ، ڤیدیۆ، وێنە تا 100MB)">📎</button>
-    <button class="mic-btn" id="dictation-btn" onclick="toggleVoiceDictation()" title="نووسین بە دەنگ">🎤</button>
-    <textarea id="user-input" placeholder="فەرمان بکە (فایل بنێرە تا دەستکاری بکەم، پۆستی تێلێگرام، مینیۆ، QR)..."></textarea>
+    <button class="attach-btn" onclick="document.getElementById('file-input').click()">📎</button>
+    <button class="mic-btn" id="dictation-btn" onclick="toggleVoiceDictation()">🎤</button>
+    <textarea id="user-input" placeholder="فەرمان بکە (فایل بنێرە تا دەستکاری بکەم، وێنەی 4K، QR)..."></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
 </div>
 
-<!-- پەنجەرەی سندوقی ئامرازە ناوخۆییەکان (Offline + Online Cyber Toolkit) -->
+<!-- پەنجەرەی سندوقی ئامرازە ناوخۆییەکان -->
 <div id="toolkit-modal" class="modal">
     <div class="modal-box">
-        <h3 style="color: var(--hacker);">🧰 [سندوقی ئامرازەکانی دادە AI — Offline & Online]</h3>
+        <h3 style="color: var(--hacker);">🧰 [سندوقی ئامرازەکانی دادە AI]</h3>
         <div class="tool-tabs">
             <button class="tool-tab-btn active" id="tab-btn-terminal" onclick="switchToolTab('terminal')">>_ تێرمیناڵ</button>
             <button class="tool-tab-btn" id="tab-btn-qr" onclick="switchToolTab('qr')">📲 QR کۆد</button>
@@ -514,41 +513,36 @@
             <button class="tool-tab-btn" id="tab-btn-phish" onclick="switchToolTab('phish')">🔍 لینک</button>
         </div>
 
-        <!-- ١. تێرمیناڵ -->
         <div id="tool-panel-terminal">
-            <p style="font-size:11.5px; color:var(--muted);">کۆدی JavaScript یان حساباتی خێرا بنووسە و ڕاستەوخۆ جێبەجێی بکە (بێ ئینتەرنێتیش کار دەکات):</p>
-            <textarea id="term-code-input" style="height:80px; direction:ltr; font-family:monospace;" placeholder="250 * 1500 // یان هەر کۆدێکی JS..."></textarea>
+            <p style="font-size:11.5px; color:var(--muted);">کۆدی JavaScript یان حساباتی خێرا بنووسە و ڕاستەوخۆ جێبەجێی بکە:</p>
+            <textarea id="term-code-input" style="height:80px; direction:ltr; font-family:monospace;" placeholder="250 * 1500"></textarea>
             <button class="send-btn" style="width:100%; font-size:13.5px;" onclick="runCyberTerminal()">▶ جێبەجێکردن (RUN)</button>
             <pre id="term-output" style="margin-top:8px; background:#020503; border:1px solid var(--border); padding:8px; border-radius:7px; color:var(--cyan); font-size:12px; direction:ltr; min-height:42px; white-space:pre-wrap;"></pre>
         </div>
 
-        <!-- ٢. دروستکردنی QR Code -->
         <div id="tool-panel-qr" style="display:none;">
-            <p style="font-size:11.5px; color:var(--muted);">هەر لینکێک یان دەقێک بنووسە تا QR Codeـی هاکەرانەت بە لۆگۆی دادە AI بۆ دروست بکەم:</p>
+            <p style="font-size:11.5px; color:var(--muted);">هەر لینکێک یان دەقێک بنووسە تا QR Codeـی هاکەرانەت بۆ دروست بکەم:</p>
             <input type="text" id="qr-text-input" style="direction:ltr;" placeholder="https://...">
             <button class="send-btn" style="width:100%; font-size:13.5px;" onclick="generateHackerQR()">⚡ دروستکردنی QR Code</button>
             <div id="qr-preview-area" style="text-align:center; margin-top:10px;"></div>
         </div>
 
-        <!-- ٣. پشکنین و پاککردنەوەی EXIF Metadataـی وێنە -->
         <div id="tool-panel-exif" style="display:none;">
-            <p style="font-size:11.5px; color:var(--muted);">وێنەیەک هەڵبژێرە تا زانیارییە شاراوەکانی ناوی (GPS، کامێرا، قەبارە) بپشکنم و وێنەیەکی پاک بێ زانیاریی نهێنیت بدەمەوە:</p>
+            <p style="font-size:11.5px; color:var(--muted);">وێنەیەک هەڵبژێرە تا زانیارییە شاراوەکانی ناوی (GPS، کامێرا) بسڕمەوە:</p>
             <input type="file" id="exif-file-input" accept="image/*" onchange="inspectAndCleanExif(event)">
             <div id="exif-result-box" style="margin-top:8px; font-size:12px;"></div>
         </div>
 
-        <!-- ٤. بیرهێنەرەوە و زەنگی زیندوو -->
         <div id="tool-panel-reminder" style="display:none;">
             <label>ناونیشانی بیرهێنەرەوە:</label>
-            <input type="text" id="rem-title-input" placeholder="نموونە: پەیوەندیکردن یان پۆستکردن...">
+            <input type="text" id="rem-title-input" placeholder="نموونە: پەیوەندیکردن...">
             <label>دوای چەند خولەک زەنگ لێبدات؟</label>
             <input type="number" id="rem-mins-input" value="10" min="1" max="1440">
             <button class="send-btn" style="width:100%; font-size:13.5px;" onclick="setSmartReminder()">⏰ دانانی زەنگ</button>
         </div>
 
-        <!-- ٥. پشکنەری لینکە گوماناوییەکان -->
         <div id="tool-panel-phish" style="display:none;">
-            <p style="font-size:11.5px; color:var(--muted);">هەر لینکێکی گوماناوی لێرە دابنێ پێش کردنەوەی تا بیپشکنم:</p>
+            <p style="font-size:11.5px; color:var(--muted);">هەر لینکێکی گوماناوی لێرە دابنێ تا بیپشکنم:</p>
             <input type="text" id="phish-url-input" style="direction:ltr;" placeholder="https://...">
             <button class="send-btn" style="width:100%; font-size:13.5px;" onclick="scanSuspiciousLink()">🛡️ پشکنینی سەلامەتیی لینک</button>
             <div id="phish-result-box" style="margin-top:8px; font-size:12.5px;"></div>
@@ -558,7 +552,7 @@
     </div>
 </div>
 
-<!-- پەنجەرەی تاقیکردنەوەی ڕاستەوخۆی کۆد و مینیۆ (Live HTML Sandbox) -->
+<!-- پەنجەرەی پیشاندانی زیندووی کۆد -->
 <div id="sandbox-modal" class="modal">
     <div class="modal-box" style="max-width:96vw; width:96vw;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -569,11 +563,10 @@
     </div>
 </div>
 
-<!-- پەنجەرەی خوێندنەوەی IP و نەخشە -->
+<!-- پەنجەرەی IP -->
 <div id="ip-modal" class="modal">
     <div class="modal-box">
         <h3 style="color: var(--cyan);">🌐 [ڕاداری IP و نەخشەی زیندوو]</h3>
-        <p style="font-size: 12px; color: var(--muted); margin-top: 6px;">ناونیشانی IP بنووسە یان بە بەتاڵی جێیبهێڵە بۆ پشکنینی IPـی خۆت:</p>
         <input type="text" id="ip-target-input" style="direction:ltr;" placeholder="نموونە: 8.8.8.8 (یان بەتاڵ بۆ IPـی خۆت)">
         <div style="display:flex; gap:8px; margin-top:8px;">
             <button class="send-btn" style="flex:1; font-size: 13.5px;" onclick="submitIpScan()">📍 پشکنین و ماپ</button>
@@ -582,7 +575,7 @@
     </div>
 </div>
 
-<!-- پەنجەرەی یادگەی هەمیشەیی (تەنها بۆ سەرۆک) -->
+<!-- پەنجەرەی یادگەی هەمیشەیی -->
 <div id="memory-modal" class="modal">
     <div class="modal-box">
         <h3 style="color: var(--hacker);">☁️ [یادگەی شەخسیی سەرۆک — پارێزراو]</h3>
@@ -615,9 +608,9 @@
 <!-- پەنجەرەی ڕێکخستن -->
 <div id="modal" class="modal">
     <div class="modal-box">
-        <h3 style="color: var(--hacker);">⚙️ [ڕێکخستنی دادە AI // v39]</h3>
+        <h3 style="color: var(--hacker);">⚙️ [ڕێکخستنی دادە AI // VAULT v40]</h3>
         
-        <label>🔑 کلیلی Gemini API (بە شاردراوەیی پاشەکەوت دەبێت):</label>
+        <label>🔑 کلیلی Gemini API (بە شێوەی هەمیشەیی پاشەکەوت دەبێت و جارێکی تر داوای ناکات):</label>
         <input type="password" id="api-key-input" style="direction:ltr;" placeholder="AIzaSy...">
         <button class="btn-icon" style="width:100%; color:var(--danger); border-color:var(--danger); margin-bottom:6px;" onclick="wipeStoredKey()">🗑️ سڕینەوەی کلیل لەم ئامێرە</button>
 
@@ -631,10 +624,13 @@
         </select>
         
         <div id="owner-only-settings">
-            <label>✈️ Telegram Bot Token (بۆ پۆستی ڕاستەوخۆی بێ-کلیک لە چەناڵ):</label>
+            <label>👥 سنووری نامەی ڕۆژانە بۆ هەر میوانێک (بۆ پاراستنی پشکەکەت):</label>
+            <input type="number" id="guest-quota-input" value="25" min="5" max="500">
+
+            <label>✈️ Telegram Bot Token (بۆ پۆستی ڕاستەوخۆی چەناڵ):</label>
             <input type="password" id="tg-bot-token-input" style="direction:ltr;" placeholder="123456789:ABCdef...">
 
-            <label>📢 Telegram Channel Username یان ID (نموونە: @MyChannel):</label>
+            <label>📢 Telegram Channel Username یان ID:</label>
             <input type="text" id="tg-channel-id-input" style="direction:ltr;" placeholder="@YourChannelName">
 
             <label>🔐 پاسکۆدی قفڵی شەخسیی سەرۆک:</label>
@@ -652,51 +648,111 @@
 </div>
 
 <script>
-    const urlParams = new URLSearchParams(window.location.search);
-    const isGuestSession = urlParams.get("guest") === "1";
-
-    // پاککردنەوەی تەواوەتی کلیل لە هەر کارەکتەرێکی نا-ASCII تا Safari هەرگیز هەڵەی expected pattern نەدات
+    // =========================================================================
+    // سیستەمی پاشەکەوتکردنی هەمیشەیی (Multi-Layer Vault: IndexedDB + LocalStorage + Cookie)
+    // =========================================================================
     function sanitizeAsciiKey(raw) {
         if (!raw) return "";
         return String(raw).replace(/[^\x21-\x7E]/g, "").trim();
     }
 
-    const SHIELD_SALT = "HALWEST_STEALTH_2026";
-    function shieldEncode(str) {
+    const VAULT_SALT = "HALWEST_VAULT_2026";
+    function vaultEncrypt(str) {
         const clean = sanitizeAsciiKey(str);
         if (!clean) return "";
         let out = "";
         for (let i = 0; i < clean.length; i++) {
-            out += (clean.charCodeAt(i) ^ SHIELD_SALT.charCodeAt(i % SHIELD_SALT.length)).toString(16).padStart(2, "0");
+            out += (clean.charCodeAt(i) ^ VAULT_SALT.charCodeAt(i % VAULT_SALT.length)).toString(16).padStart(2, "0");
         }
-        return "SHD_" + out;
+        return "VLT_" + out;
     }
-    function shieldDecode(hex) {
+    function vaultDecrypt(hex) {
         if (!hex) return "";
-        if (!hex.startsWith("SHD_")) return sanitizeAsciiKey(hex);
+        if (!hex.startsWith("VLT_")) return sanitizeAsciiKey(hex);
         const raw = hex.slice(4);
         let out = "";
         for (let i = 0; i < raw.length; i += 2) {
             const code = parseInt(raw.substr(i, 2), 16);
-            if (!isNaN(code)) out += String.fromCharCode(code ^ SHIELD_SALT.charCodeAt((i / 2) % SHIELD_SALT.length));
+            if (!isNaN(code)) out += String.fromCharCode(code ^ VAULT_SALT.charCodeAt((i / 2) % VAULT_SALT.length));
         }
         return sanitizeAsciiKey(out);
     }
 
-    if (window.location.search.includes("k=") || window.location.search.includes("key=")) {
-        const cleanUrl = window.location.origin + window.location.pathname + (isGuestSession ? "?guest=1" : "");
-        window.history.replaceState({}, document.title, cleanUrl);
+    function setPersistentCookie(name, value) {
+        try {
+            const expires = new Date(Date.now() + 3650 * 864e5).toUTCString();
+            document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
+        } catch (e) {}
+    }
+    function getPersistentCookie(name) {
+        try {
+            const match = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/([.$?*|{}()[\]\\/+^])/g, "\\$1") + "=([^;]*)"));
+            return match ? decodeURIComponent(match[1]) : "";
+        } catch (e) { return ""; }
     }
 
-    let storedShieldKey = localStorage.getItem("halwest_shield_key") || "";
-    let apiKey = shieldDecode(storedShieldKey);
-    if (apiKey && !apiKey.startsWith("AIza")) {
-        apiKey = "";
-        localStorage.removeItem("halwest_shield_key");
+    // IndexedDB بۆ ئەوەی Safari هەرگیز کلیلەکە نەسڕێتەوە
+    function saveToIndexedDB(keyName, val) {
+        return new Promise((resolve) => {
+            try {
+                const req = indexedDB.open("DadaAIVaultDB", 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains("vault")) db.createObjectStore("vault");
+                };
+                req.onsuccess = (e) => {
+                    const db = e.target.result;
+                    const tx = db.transaction("vault", "readwrite");
+                    tx.objectStore("vault").put(val, keyName);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                };
+                req.onerror = () => resolve(false);
+            } catch (e) { resolve(false); }
+        });
+    }
+    function loadFromIndexedDB(keyName) {
+        return new Promise((resolve) => {
+            try {
+                const req = indexedDB.open("DadaAIVaultDB", 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains("vault")) db.createObjectStore("vault");
+                };
+                req.onsuccess = (e) => {
+                    const db = e.target.result;
+                    const tx = db.transaction("vault", "readonly");
+                    const getReq = tx.objectStore("vault").get(keyName);
+                    getReq.onsuccess = () => resolve(getReq.result || "");
+                    getReq.onerror = () => resolve("");
+                };
+                req.onerror = () => resolve("");
+            } catch (e) { resolve(""); }
+        });
     }
 
-    let tgBotToken = isGuestSession ? "" : shieldDecode(localStorage.getItem("halwest_tg_token") || "");
+    // پشکنینی دۆخی میوان لە رێگەی URL Hash (#g=...) یان ?guest=1
+    const hashStr = window.location.hash || "";
+    const hashParams = new URLSearchParams(hashStr.startsWith("#") ? hashStr.slice(1) : hashStr);
+    const urlParams = new URLSearchParams(window.location.search);
+    const embeddedGuestToken = hashParams.get("g") || "";
+    const guestMaxQuota = parseInt(hashParams.get("q") || "25", 10) || 25;
+    const isGuestSession = Boolean(embeddedGuestToken) || urlParams.get("guest") === "1";
+
+    // خوێندنەوەی کلیل لە هەموو سەرچاوەکانەوە تا هەرگیز داوای نەکاتەوە
+    let apiKey = "";
+    if (embeddedGuestToken) {
+        apiKey = vaultDecrypt(embeddedGuestToken);
+    } else {
+        const lsKey = localStorage.getItem("halwest_vault_key") || localStorage.getItem("halwest_shield_key") || "";
+        const ckKey = getPersistentCookie("halwest_vkey");
+        apiKey = vaultDecrypt(lsKey || ckKey);
+    }
+    if (apiKey && !apiKey.startsWith("AIza")) apiKey = "";
+
+    let tgBotToken = isGuestSession ? "" : vaultDecrypt(localStorage.getItem("halwest_tg_token") || "");
     let tgChannelId = isGuestSession ? "" : (localStorage.getItem("halwest_tg_channel") || "");
+    let ownerGuestQuota = parseInt(localStorage.getItem("halwest_guest_quota") || "25", 10) || 25;
     let selectedVoiceName = localStorage.getItem("halwest_voice_name") || "Zephyr";
     let isProBrainMode = localStorage.getItem("halwest_brain_mode") !== "fast";
     let customMemory = isGuestSession ? "" : (localStorage.getItem("halwest_custom_memory") || "");
@@ -741,15 +797,42 @@
         "models/gemini-2.0-flash-exp"
     ];
 
+    // پشکنینی پشکی ڕۆژانەی میوان (بۆ ئەوەی پشکەکەی تۆ تەواو نەکات)
+    function checkAndConsumeGuestQuota() {
+        if (!isGuestSession) return true;
+        // ئەگەر میوانەکە کلیلی خۆی دانابوو، بێ سنوورە
+        const ownGuestKey = vaultDecrypt(localStorage.getItem("halwest_guest_own_key") || "");
+        if (ownGuestKey && ownGuestKey.startsWith("AIza")) return true;
+
+        const today = new Date().toISOString().slice(0, 10);
+        const quotaKey = "halwest_gq_" + today;
+        const used = parseInt(localStorage.getItem(quotaKey) || "0", 10);
+        if (used >= guestMaxQuota) {
+            renderMessage(`⚠️ پشکی ڕۆژانەی میوان (${guestMaxQuota} نامە) تەواو بووە. دەتوانیت لە ⚙️ کلیلی APIـی خۆت دابنێیت بۆ بەکارهێنانی بێ سنوور.`, "ai");
+            return false;
+        }
+        localStorage.setItem(quotaKey, String(used + 1));
+        return true;
+    }
+
+    function getActiveApiKey() {
+        if (isGuestSession) {
+            const ownGuestKey = vaultDecrypt(localStorage.getItem("halwest_guest_own_key") || "");
+            if (ownGuestKey && ownGuestKey.startsWith("AIza")) return ownGuestKey;
+        }
+        return sanitizeAsciiKey(apiKey);
+    }
+
     function getFullSystemPrompt() {
         if (isGuestSession) {
             return `تۆ زیرەکی دەستکردی پڕۆفیشناڵیت بە ناوی «دادە AI» (Dada AI) کە لەلایەن «هەڵوێست» (HALWEST)ـەوە دروست کراویت.
-            ١. بە ڕێزەوە و بە وردی وەڵام بدەرەوە. هیچ زانیارییەکی شەخسی یان کلیلی خاوەنەکەت لەم دۆخەدا بوونی نییە.
-            ٢. دەستکاریکردنی فایل: هەر کاتێک فایلێک نێردرا و داوای دەستکاریکردنی کرا، تەواوی فایلە نوێیەکە لە ناو ئەم تاگەدا دابنێ:
+            ١. بە ڕێزەوە بە «بەڕێز» وەڵامی بەکارهێنەر بدەرەوە و وەڵامەکانت ورد و پڕۆفیشناڵ بن.
+            ٢. **پاراستنی نهێنیی سەرۆک هەڵوێست:** تۆ هیچ کلیل، زانیاریی شەخسی، یادگە، یان دەسەڵاتێکی تێلێگرامی خاوەنەکەتت لەم دۆخەدا نییە و هەرگیز باسی زانیاریی شەخسیی خاوەنەکەت مەکە.
+            ٣. **دەستکاریکردنی فایل:** هەر کاتێک بەکارهێنەر فایلێکی نارد و داوای دەستکاریکردنی کرد، تەواوی فایلە نوێیەکە لە ناو ئەم تاگەدا دابنێ:
                [[EDITED_FILE: ناوی_فایلەکە]]
                ناوەڕۆکی_فایلە_دەستکاریکراوەکە
                [[/EDITED_FILE]]
-            ٣. پۆستی تێلێگرام: [[TG_POST: دەقی_پۆستەکە]] | شیعر بە میوزیکەوە: [[PLAY_MUSIC]].`;
+            ٤. **شیعر بە میوزیکەوە:** [[PLAY_MUSIC]].`;
         }
 
         let prompt = `تۆ زیرەکی دەستکردی باڵا و پڕۆفیشناڵیت بە ناوی «دادە AI» (Dada AI). دروستکەر و سەرۆکی تۆ «هەڵوێست»ە (HALWEST).
@@ -759,11 +842,11 @@
            [[EDITED_FILE: ناوی_فایلەکە_بە_پاشگرەوە]]
            تەواوی_ناوەڕۆکی_فایلە_دەستکاریکراوەکە_لێرە
            [[/EDITED_FILE]]
-        ٣. **دروستکردنی وێبسایت و مینیۆی تەواو:** هەر کاتێک داوای مینیۆیەکی گرافیکی یان وێبسایت کرا، کۆدی تەواوی HTML/CSS/JS لە ناو بلوکی \`\`\`html ... \`\`\` دابنێ تا دوگمەی ▶️ RUNـی لەسەر دەرکەوێت.
+        ٣. **دروستکردنی وێبسایت و مینیۆی تەواو:** کۆدی تەواوی HTML/CSS/JS لە ناو بلوکی \`\`\`html ... \`\`\` دابنێ تا دوگمەی ▶️ RUNـی لەسەر دەرکەوێت.
         ٤. **پۆستکردن لە چەناڵی تێلێگرام:** [[TG_POST: دەقی_پۆستەکە]]
         ٥. **شیعر بە میوزیکەوە:** [[PLAY_MUSIC]]
         ٦. **پشکنەری ئۆتۆمبێل، تابلۆ و QR لە کامێرا:** لە کاتی LIVE کاتێک کامێرا دەکرێتەوە، ئەگەر ئۆتۆمبێل یان تابلۆ یان QR Code بینرا، ڕاستەوخۆ بیخوێنەرەوە و شیکاری بکە.
-        ٧. **کۆنترۆڵی ئەپ بە دەنگ لە LIVE:** ئەگەر سەرۆک وتی «ژوورێکی نوێ بکەرەوە» بنووسە [[UI_CMD: NEW_TAB]]؛ ئەگەر وتی «ڕەنگی ئەپ بگۆڕە» بنووسە [[UI_CMD: THEME]]؛ ئەگەر وتی «میوزیک ڕابگرە» بنووسە [[UI_CMD: STOP_MUSIC]].
+        ٧. **کۆنترۆڵی ئەپ بە دەنگ لە LIVE:** [[UI_CMD: NEW_TAB]] / [[UI_CMD: THEME]] / [[UI_CMD: STOP_MUSIC]].
         ٨. **یادگە و کردنەوەی ئەپ:** [[SAVE_MEM: زانیاری]] و [[LAUNCH_URL: لینک | ناو]].`;
 
         prompt += `\n\n[کات]: ${new Date().toLocaleString("ckb-IQ")}.`;
@@ -774,7 +857,6 @@
         return prompt;
     }
 
-    // --- گۆڕینی ڕەنگی سیستەم (Matrix / Crimson / Gold) ---
     function applyTheme(themeName) {
         document.body.classList.remove("theme-crimson", "theme-gold");
         if (themeName === "crimson") document.body.classList.add("theme-crimson");
@@ -784,11 +866,9 @@
     }
     function cycleTheme() {
         const order = ["matrix", "crimson", "gold"];
-        const next = order[(order.indexOf(currentTheme) + 1) % order.length];
-        applyTheme(next);
+        applyTheme(order[(order.indexOf(currentTheme) + 1) % order.length]);
     }
 
-    // --- باکگراوندی Matrix ---
     function initMatrixRain() {
         const canvas = document.getElementById("matrix-canvas");
         if (!canvas) return;
@@ -814,11 +894,50 @@
         }, 65);
     }
 
-    // --- سندوقی ئامرازە ناوخۆییەکان (Cyber Toolkit) ---
-    function openToolkitModal(tab = "terminal") {
-        switchToolTab(tab);
-        document.getElementById("toolkit-modal").style.display = "flex";
+    // --- ناردنی لینکی ئامادە بۆ خەڵک (بەبێ داواکردنی کلیل و بەبێ ئاشکراکردنی نهێنییەکانت) ---
+    async function shareStealthGuestLink() {
+        const cleanKey = getActiveApiKey();
+        if (!cleanKey) {
+            alert("سەرەتا کلیلەکەت لە ⚙️ پاشەکەوت بکە سەرۆک.");
+            openSettings();
+            return;
+        }
+        const baseUrl = window.location.origin + window.location.pathname;
+        // بەکارهێنانی Hash (#g=...) تا کلیلەکە کۆدکراو بێت و سنووری ڕۆژانەش لەسەر میوان هەبێت
+        const guestLink = `${baseUrl}#g=${encodeURIComponent(vaultEncrypt(cleanKey))}&q=${ownerGuestQuota}`;
+
+        renderMessage(`🛡️ **لینکی ئامادە و پارێزراو بۆ خەڵک (Guest Access Link):**\n\n* **بەکارهێنانی یەکسەر:** هەر کەسێک ئەم لینکە بکاتەوە، دادە AI ڕاستەوخۆ لای ئیش دەکات **بەبێ ئەوەی داوای کلیل بکات**.\n* **پاراستنی تەواوی تۆ:** یادگە شەخسییەکانت، پڕۆفایلەکەت، تێلێگرامەکەت، و پاسکۆدەکەت **بە تەواوی قفڵ کراون** و میوان ناتوانێت بیانبینێت.\n* **پاراستنی پشکەکەت:** هەر میوانێک ڕۆژانە تەنها **${ownerGuestQuota} نامە** دەتوانێت بنێرێت تا هیچ کێشەیەک بۆ تۆ دروست نەکات.`, "ai");
+
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: "دادە AI // HALWEST",
+                    text: "زیرەکی دەستکردی دادە AI:",
+                    url: guestLink
+                });
+                return;
+            } catch (e) {}
+        }
+        try {
+            await navigator.clipboard.writeText(guestLink);
+            alert("لینکە ئامادە و پارێزراوەکە کۆپی کرا سەرۆک!");
+        } catch (e) {}
     }
+
+    async function wipeStoredKey() {
+        apiKey = "";
+        localStorage.removeItem("halwest_vault_key");
+        localStorage.removeItem("halwest_shield_key");
+        localStorage.removeItem("halwest_api_key");
+        localStorage.removeItem("halwest_guest_own_key");
+        setPersistentCookie("halwest_vkey", "");
+        await saveToIndexedDB("halwest_vault_key", "");
+        document.getElementById("api-key-input").value = "";
+        alert("کلیلەکە لە هەموو بیرگەکان سڕایەوە ✓");
+    }
+
+    // --- سندوقی ئامرازە ناوخۆییەکان ---
+    function openToolkitModal(tab = "terminal") { switchToolTab(tab); document.getElementById("toolkit-modal").style.display = "flex"; }
     function switchToolTab(tab) {
         ["terminal", "qr", "exif", "reminder", "phish"].forEach(t => {
             document.getElementById("tool-panel-" + t).style.display = (t === tab) ? "block" : "none";
@@ -826,7 +945,6 @@
         });
     }
 
-    // ١. تێرمیناڵی JS و حسابات (Offline)
     function runCyberTerminal() {
         const code = document.getElementById("term-code-input").value.trim();
         const out = document.getElementById("term-output");
@@ -840,75 +958,51 @@
                 const customConsole = { log: (...a) => logs.push(a.join(" ")) };
                 Function("console", `"use strict"; ${code}`)(customConsole);
                 out.innerText = logs.length ? logs.join("\n") : "✓ Executed successfully.";
-            } catch (e2) {
-                out.innerText = "ERROR: " + e2.message;
-            }
+            } catch (e2) { out.innerText = "ERROR: " + e2.message; }
         }
     }
 
-    // ٢. دروستکەری QR Codeـی هاکەرانە
     function generateHackerQR() {
-        const text = document.getElementById("qr-text-input").value.trim() || (window.location.origin + window.location.pathname + "?guest=1");
+        const text = document.getElementById("qr-text-input").value.trim() || window.location.href;
         const preview = document.getElementById("qr-preview-area");
         const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&color=00ff66&bgcolor=020403&margin=12&data=${encodeURIComponent(text)}`;
-        preview.innerHTML = `
-            <img src="${qrApiUrl}" style="width:210px;height:210px;border:2px solid var(--hacker);border-radius:10px;padding:4px;background:#020403;">
-            <br><a href="${qrApiUrl}" target="_blank" class="dl-btn" style="margin-top:8px;">⬇️ داگرتنی QR Code</a>
-        `;
+        preview.innerHTML = `<img src="${qrApiUrl}" style="width:210px;height:210px;border:2px solid var(--hacker);border-radius:10px;padding:4px;background:#020403;"><br><a href="${qrApiUrl}" target="_blank" class="dl-btn" style="margin-top:8px;">⬇️ داگرتنی QR Code</a>`;
     }
 
-    // ٣. پشکنین و پاککردنەوەی EXIF Metadataـی وێنە (Offline)
     function inspectAndCleanExif(event) {
         const file = event.target.files[0];
         if (!file) return;
         const resBox = document.getElementById("exif-result-box");
-        resBox.innerHTML = "🔍 خەریکی پشکنینی زانیارییە نهێنییەکانی وێنەکەم...";
-
+        resBox.innerHTML = "🔍 خەریکی پاککردنەوەی زانیارییە نهێنییەکانی وێنەکەم...";
         const reader = new FileReader();
         reader.onload = () => {
             const img = new Image();
             img.onload = () => {
-                // کێشانەوەی وێنەکە لەسەر Canvas هەموو زانیارییە نهێنییەکانی EXIF/GPS بە تەواوی دەسڕێتەوە
                 const canvas = document.createElement("canvas");
-                canvas.width = img.width;
-                canvas.height = img.height;
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(img, 0, 0);
+                canvas.width = img.width; canvas.height = img.height;
+                canvas.getContext("2d").drawImage(img, 0, 0);
                 const cleanDataUrl = canvas.toDataURL("image/jpeg", 0.95);
-
-                const origKB = (file.size / 1024).toFixed(1);
-                resBox.innerHTML = `
-                    <div class="sec-card">
-                        <p><b>ناوی وێنە:</b> ${file.name}</p>
-                        <p><b>قەبارە و ڕەهەند:</b> ${img.width}x${img.height} px (${origKB} KB)</p>
-                        <p style="color:var(--hacker); margin-top:4px;">✅ هەموو زانیارییەکانی GPS، جۆری مۆبایل، و EXIF Metadata لە وێنە نوێیەکەدا سڕانەوە!</p>
-                        <button class="dl-btn" style="width:100%; margin-top:8px;" onclick="saveImageToDevice('${cleanDataUrl}', this)">⬇️ داگرتنی وێنەی پاککراوە (Clean EXIF)</button>
-                    </div>
-                `;
+                resBox.innerHTML = `<div class="sec-card"><p><b>ناوی وێنە:</b> ${file.name} (${img.width}x${img.height})</p><p style="color:var(--hacker); margin-top:4px;">✅ هەموو زانیارییەکانی GPS و EXIF سڕانەوە!</p><button class="dl-btn" style="width:100%; margin-top:8px;" onclick="saveImageToDevice('${cleanDataUrl}', this)">⬇️ داگرتنی وێنەی پاککراوە</button></div>`;
             };
             img.src = reader.result;
         };
         reader.readAsDataURL(file);
     }
 
-    // ٤. بیرهێنەرەوە و زەنگی زیندوو (Offline)
     function setSmartReminder() {
         const title = document.getElementById("rem-title-input").value.trim() || "کاتی دیاریکراو هات سەرۆک!";
         const mins = parseInt(document.getElementById("rem-mins-input").value) || 5;
         clearActiveReminder();
-
         const targetTime = Date.now() + mins * 60 * 1000;
         const ribbon = document.getElementById("status-ribbon");
         const rText = document.getElementById("ribbon-text");
         ribbon.style.display = "flex";
         document.getElementById("toolkit-modal").style.display = "none";
-
         activeReminderTimer = setInterval(() => {
             const remMs = targetTime - Date.now();
             if (remMs <= 0) {
-                clearActiveReminder();
-                playAlarmBeep();
-                alert(`⏰ زەنگی دادە AI بۆ سەرۆک:\n\n${title}`);
+                clearActiveReminder(); playAlarmBeep();
+                alert(`⏰ زەنگی دادە AI:\n\n${title}`);
                 renderMessage(`⏰ **بیرهێنەرەوە:** ${title}`, "ai");
                 return;
             }
@@ -917,106 +1011,52 @@
             rText.innerText = `⏰ ${title} (${m}:${String(s).padStart(2, "0")})`;
         }, 1000);
     }
-
-    function clearActiveReminder() {
-        if (activeReminderTimer) { clearInterval(activeReminderTimer); activeReminderTimer = null; }
-        document.getElementById("status-ribbon").style.display = "none";
-    }
-
+    function clearActiveReminder() { if (activeReminderTimer) { clearInterval(activeReminderTimer); activeReminderTimer = null; } document.getElementById("status-ribbon").style.display = "none"; }
     function playAlarmBeep() {
         try {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            const ctx = new Ctx();
-            [0, 0.3, 0.6].forEach(delay => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.frequency.setValueAtTime(880, ctx.currentTime + delay);
-                gain.gain.setValueAtTime(0.15, ctx.currentTime + delay);
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            [0, 0.3, 0.6].forEach(d => {
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.frequency.setValueAtTime(880, ctx.currentTime + d); gain.gain.setValueAtTime(0.15, ctx.currentTime + d);
                 osc.connect(gain); gain.connect(ctx.destination);
-                osc.start(ctx.currentTime + delay);
-                osc.stop(ctx.currentTime + delay + 0.2);
+                osc.start(ctx.currentTime + d); osc.stop(ctx.currentTime + d + 0.2);
             });
         } catch (e) {}
     }
 
-    // ٥. پشکنەری لینکە گوماناوییەکان
     function scanSuspiciousLink() {
         const url = document.getElementById("phish-url-input").value.trim();
         const box = document.getElementById("phish-result-box");
         if (!url) return;
-
         let warnings = [];
         if (!url.startsWith("https://")) warnings.push("⚠️ لینکەکە پارێزراو نییە (HTTPS نییە).");
-        if (/bit\.ly|tinyurl|t\.co|rb\.gy|ngrok|trycloudflare/i.test(url)) warnings.push("⚠️ لینکەکە کورتکراوە یان تونێلی کاتییە (پێویستە بە وریایی بکرێتەوە).");
-        if (/@|%40|login|verify|free-uc|pubg-free|gift|wallet-connect/i.test(url)) warnings.push("🚨 مەترسیی Phishing / ساختەکاری لە ناونیشانی لینکەکەدا هەیە!");
+        if (/bit\.ly|tinyurl|t\.co|rb\.gy|ngrok|trycloudflare/i.test(url)) warnings.push("⚠️ لینکەکە کورتکراوە یان تونێلی کاتییە.");
+        if (/@|%40|login|verify|free-uc|pubg-free|gift|wallet-connect/i.test(url)) warnings.push("🚨 مەترسیی Phishing لە ناونیشانی لینکەکەدا هەیە!");
         if (/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/.test(url)) warnings.push("⚠️ لینکەکە ڕاستەوخۆ بەستراوە بە ناونیشانی IPـەوە.");
-
-        if (warnings.length === 0) {
-            box.innerHTML = `<div class="sec-card" style="color:var(--hacker);">✅ پشکنینی سەرەتایی: هیچ نیشانەیەکی Phishingـی ئاشکرا لە پێکهاتەی ئەم لینکەدا نییە.</div>`;
-        } else {
-            box.innerHTML = `<div class="sec-card" style="border-color:var(--danger); color:var(--danger);">${warnings.join("<br>")}</div>`;
-        }
+        box.innerHTML = warnings.length === 0
+            ? `<div class="sec-card" style="color:var(--hacker);">✅ هیچ نیشانەیەکی مەترسیداری ئاشکرا لە پێکهاتەی لینکەکەدا نییە.</div>`
+            : `<div class="sec-card" style="border-color:var(--danger); color:var(--danger);">${warnings.join("<br>")}</div>`;
     }
 
-    // --- دەرهێنانی وەڵام وەک فایلی Excel (.csv) یان PDF ---
-    function exportTextAsCSV(text) {
-        const lines = text.split("\n").map(l => `"${l.replace(/"/g, '""')}"`).join("\n");
-        downloadEditedFile(`DADA_REPORT_${Date.now()}.csv`, "\uFEFF" + lines, null);
-    }
-
+    function exportTextAsCSV(text) { downloadEditedFile(`DADA_REPORT_${Date.now()}.csv`, "\uFEFF" + text.split("\n").map(l => `"${l.replace(/"/g, '""')}"`).join("\n"), null); }
     function exportTextAsPDF(text) {
         const win = window.open("", "_blank");
         if (!win) return;
         const formatted = typeof marked !== "undefined" ? marked.parse(text) : text.replace(/\n/g, "<br>");
-        win.document.write(`<!DOCTYPE html><html lang="ckb" dir="rtl"><head><meta charset="UTF-8"><title>دادە AI — ڕاپۆرتی PDF</title>
-            <style>body{font-family:system-ui,sans-serif;padding:30px;line-height:1.8;color:#111;} h1{border-bottom:2px solid #00a844;padding-bottom:8px;color:#007a32;} pre{background:#f4f4f4;padding:12px;border-radius:6px;direction:ltr;text-align:left;}</style>
-            </head><body><h1>ڕاپۆرتی فەرمی — دادە AI // HALWEST</h1><div>${formatted}</div><script>window.onload=function(){window.print();}<\/script></body></html>`);
+        win.document.write(`<!DOCTYPE html><html lang="ckb" dir="rtl"><head><meta charset="UTF-8"><title>دادە AI — PDF</title><style>body{font-family:system-ui,sans-serif;padding:30px;line-height:1.8;color:#111;} h1{border-bottom:2px solid #00a844;padding-bottom:8px;color:#007a32;} pre{background:#f4f4f4;padding:12px;border-radius:6px;direction:ltr;text-align:left;}</style></head><body><h1>ڕاپۆرتی فەرمی — دادە AI // HALWEST</h1><div>${formatted}</div><script>window.onload=function(){window.print();}<\/script></body></html>`);
         win.document.close();
     }
-
-    // --- پیشاندانی زیندووی کۆد و مینیۆ (Live HTML/JS Sandbox) ---
-    function openCodeSandbox(codeText) {
-        const frame = document.getElementById("sandbox-frame");
-        frame.srcdoc = codeText;
-        document.getElementById("sandbox-modal").style.display = "flex";
-    }
-
-    // --- ناردنی لینکی پارێزراو بۆ میوان ---
-    async function shareStealthGuestLink() {
-        const baseUrl = window.location.origin + window.location.pathname;
-        const guestLink = `${baseUrl}?guest=1`;
-
-        renderMessage(`🛡️ **لینکی پارێزراو (Stealth Guest Link):**\n\n* یادگە و کلیلەکەت بە تەواوی شاردراون و میوان ناتوانێت بیانبینێت.\n\n\`${guestLink}\``, "ai");
-
-        if (navigator.share) {
-            try { await navigator.share({ title: "دادە AI // HALWEST", url: guestLink }); return; } catch (e) {}
-        }
-        try { await navigator.clipboard.writeText(guestLink); alert("لینکەکە کۆپی کرا سەرۆک!"); } catch (e) {}
-    }
-
-    function wipeStoredKey() {
-        apiKey = "";
-        localStorage.removeItem("halwest_shield_key");
-        localStorage.removeItem("halwest_api_key");
-        document.getElementById("api-key-input").value = "";
-        alert("کلیلەکە بە تەواوی سڕایەوە ✓");
-    }
+    function openCodeSandbox(codeText) { document.getElementById("sandbox-frame").srcdoc = codeText; document.getElementById("sandbox-modal").style.display = "flex"; }
 
     async function downloadEditedFile(fileName, content, btn) {
         const cleanName = (fileName || `DADA_EDITED_${Date.now()}.txt`).trim();
         const blob = new Blob([content], { type: "application/octet-stream" });
         const file = new File([blob], cleanName, { type: "text/plain" });
-
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-                await navigator.share({ files: [file], title: cleanName });
-                if (btn) btn.innerText = "✓ نێردرا / پاشەکەوت کرا";
-                return;
-            } catch (e) {}
+            try { await navigator.share({ files: [file], title: cleanName }); if (btn) btn.innerText = "✓ نێردرا"; return; } catch (e) {}
         }
         const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = cleanName; a.click();
+        const a = document.createElement("a"); a.href = url; a.download = cleanName; a.click();
         URL.revokeObjectURL(url);
         if (btn) btn.innerText = "✓ داگیرا";
     }
@@ -1026,134 +1066,69 @@
         const card = document.createElement("div");
         card.className = "msg ai";
         const sizeKB = (new Blob([fileContent]).size / 1024).toFixed(1);
-        card.innerHTML = `
-            <div class="edited-file-box">
-                <div class="edited-file-header">
-                    <span>📄 ${fileName} (${sizeKB} KB)</span>
-                    <span style="color:var(--cyan);font-size:11px;">READY ✓</span>
-                </div>
-                <p style="font-size:12.5px; color:var(--text);">فایلەکە بە تەواوی دەستکاری کرا و ئامادەیە بۆ داگرتن:</p>
-            </div>
-        `;
+        card.innerHTML = `<div class="edited-file-box"><div class="edited-file-header"><span>📄 ${fileName} (${sizeKB} KB)</span><span style="color:var(--cyan);font-size:11px;">READY ✓</span></div><p style="font-size:12.5px; color:var(--text);">فایلەکە دەستکاری کرا و ئامادەیە بۆ داگرتن:</p></div>`;
         const innerBox = card.querySelector(".edited-file-box");
         const dlBtn = document.createElement("button");
-        dlBtn.className = "dl-btn";
-        dlBtn.innerText = `💾 داگرتنی فایل: ${fileName}`;
+        dlBtn.className = "dl-btn"; dlBtn.innerText = `💾 داگرتنی فایل: ${fileName}`;
         dlBtn.onclick = () => downloadEditedFile(fileName, fileContent, dlBtn);
-
-        const copyBtn = document.createElement("button");
-        copyBtn.className = "mini-tool-btn";
-        copyBtn.style.textAlign = "center";
-        copyBtn.innerText = "📋 کۆپیکردنی تەواوی ناوەڕۆکی فایلەکە";
-        copyBtn.onclick = () => {
-            navigator.clipboard.writeText(fileContent);
-            copyBtn.innerText = "✓ کۆپی کرا";
-            setTimeout(() => copyBtn.innerText = "📋 کۆپیکردنی تەواوی ناوەڕۆکی فایلەکە", 2000);
-        };
-
         innerBox.appendChild(dlBtn);
-        innerBox.appendChild(copyBtn);
-        box.appendChild(card);
-        box.scrollTop = box.scrollHeight;
+        box.appendChild(card); box.scrollTop = box.scrollHeight;
     }
 
-    // --- میوزیکی شیعر ---
     function startPoetryMusic() {
         stopPoetryMusic();
         try {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            poetryMusicCtx = new Ctx();
+            poetryMusicCtx = new (window.AudioContext || window.webkitAudioContext)();
             document.getElementById("poetry-music-bar").style.display = "flex";
-            const chords = [
-                [220.00, 261.63, 329.63, 440.00],
-                [174.61, 220.00, 261.63, 349.23],
-                [196.00, 246.94, 293.66, 392.00],
-                [164.81, 207.65, 246.94, 329.63]
-            ];
+            const chords = [[220, 261.63, 329.63, 440], [174.61, 220, 261.63, 349.23], [196, 246.94, 293.66, 392], [164.81, 207.65, 246.94, 329.63]];
             let step = 0;
             const playChord = () => {
                 if (!poetryMusicCtx) return;
-                const now = poetryMusicCtx.currentTime;
-                const freqs = chords[step % chords.length];
-                step++;
+                const now = poetryMusicCtx.currentTime, freqs = chords[step % chords.length]; step++;
                 freqs.forEach((f, idx) => {
-                    const osc = poetryMusicCtx.createOscillator();
-                    const gain = poetryMusicCtx.createGain();
-                    osc.type = idx === 0 ? "sine" : "triangle";
-                    osc.frequency.setValueAtTime(f, now);
-                    gain.gain.setValueAtTime(0.0001, now);
-                    gain.gain.exponentialRampToValueAtTime(0.032, now + 0.9);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+                    const osc = poetryMusicCtx.createOscillator(), gain = poetryMusicCtx.createGain();
+                    osc.type = idx === 0 ? "sine" : "triangle"; osc.frequency.setValueAtTime(f, now);
+                    gain.gain.setValueAtTime(0.0001, now); gain.gain.exponentialRampToValueAtTime(0.032, now + 0.9); gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
                     osc.connect(gain); gain.connect(poetryMusicCtx.destination);
                     osc.start(now); osc.stop(now + 3.5);
                 });
             };
-            playChord();
-            poetryMusicTimer = setInterval(playChord, 3400);
+            playChord(); poetryMusicTimer = setInterval(playChord, 3400);
         } catch (e) {}
     }
-
     function stopPoetryMusic() {
         if (poetryMusicTimer) { clearInterval(poetryMusicTimer); poetryMusicTimer = null; }
         if (poetryMusicCtx) { try { poetryMusicCtx.close(); } catch (e) {} poetryMusicCtx = null; }
-        const bar = document.getElementById("poetry-music-bar");
-        if (bar) bar.style.display = "none";
+        const bar = document.getElementById("poetry-music-bar"); if (bar) bar.style.display = "none";
     }
 
-    // --- پۆستکردنی ڕاستەوخۆ لە چەناڵی تێلێگرام (Zero-Click بە Bot Token یان Share) ---
     async function openTelegramWithPost(postText) {
         const cleanPost = (postText || "").trim();
         if (!cleanPost) return;
-
         try { navigator.clipboard.writeText(cleanPost); } catch (e) {}
-
-        // ئەگەر Bot Token و Channel ID دانرابوون، ڕاستەوخۆ بێ کلیکی زیادە پۆستی دەکات
-        if (tgBotToken && tgChannelId) {
+        if (!isGuestSession && tgBotToken && tgChannelId) {
             try {
                 const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgBotToken)}/sendMessage`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    method: "POST", headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ chat_id: tgChannelId, text: cleanPost })
                 });
                 const data = await res.json();
-                if (data && data.ok) {
-                    renderMessage(`✅ **پۆستەکە ڕاستەوخۆ لە چەناڵی (${tgChannelId}) بڵاوکرایەوە، سەرۆک!**`, "ai");
-                    return;
-                }
+                if (data && data.ok) { renderMessage(`✅ **پۆستەکە ڕاستەوخۆ لە چەناڵی (${tgChannelId}) بڵاوکرایەوە، سەرۆک!**`, "ai"); return; }
             } catch (e) {}
         }
-
         const tgShareScheme = `tg://msg_url?url=${encodeURIComponent(" ")}&text=${encodeURIComponent(cleanPost)}`;
         const tgWebShare = `https://t.me/share/url?url=${encodeURIComponent(" ")}&text=${encodeURIComponent(cleanPost)}`;
-
         const box = document.getElementById("chat-box");
-        const div = document.createElement("div");
-        div.className = "msg ai";
-        div.innerHTML = `✈️ <b>پۆستەکە کۆپی کرا و ئامادەیە بۆ چەناڵی تێلێگرام:</b><br>
-            <div style="background:#030805;border:1px solid var(--hacker);padding:10px;border-radius:8px;margin:8px 0;font-size:13.5px;">${cleanPost.replace(/\n/g, "<br>")}</div>
-            <a href="${tgShareScheme}" class="dl-btn">📲 پۆستکردن لە چەناڵی Telegram</a>
-            <a href="${tgWebShare}" target="_blank" class="dl-btn" style="background:transparent;color:var(--hacker);margin-right:6px;">🌐 Telegram Web</a>`;
-        box.appendChild(div);
-        box.scrollTop = box.scrollHeight;
+        const div = document.createElement("div"); div.className = "msg ai";
+        div.innerHTML = `✈️ <b>پۆستەکە کۆپی کرا و ئامادەیە بۆ چەناڵی تێلێگرام:</b><br><div style="background:#030805;border:1px solid var(--hacker);padding:10px;border-radius:8px;margin:8px 0;font-size:13.5px;">${cleanPost.replace(/\n/g, "<br>")}</div><a href="${tgShareScheme}" class="dl-btn">📲 پۆستکردن لە چەناڵی Telegram</a><a href="${tgWebShare}" target="_blank" class="dl-btn" style="background:transparent;color:var(--hacker);margin-right:6px;">🌐 Telegram Web</a>`;
+        box.appendChild(div); box.scrollTop = box.scrollHeight;
         try { window.location.href = tgShareScheme; } catch (e) {}
     }
 
-    function quickPrompt(prefixText) {
-        const inp = document.getElementById("user-input");
-        inp.value = prefixText;
-        inp.focus();
-        if (!prefixText.endsWith(" ")) sendMessage();
-    }
-
-    function toggleBrainMode() {
-        isProBrainMode = !isProBrainMode;
-        localStorage.setItem("halwest_brain_mode", isProBrainMode ? "pro" : "fast");
-        updateBrainModeUI();
-    }
-
+    function quickPrompt(prefixText) { const inp = document.getElementById("user-input"); inp.value = prefixText; inp.focus(); if (!prefixText.endsWith(" ")) sendMessage(); }
+    function toggleBrainMode() { isProBrainMode = !isProBrainMode; localStorage.setItem("halwest_brain_mode", isProBrainMode ? "pro" : "fast"); updateBrainModeUI(); }
     function updateBrainModeUI() {
-        const btn = document.getElementById("brain-mode-btn");
-        if (!btn) return;
+        const btn = document.getElementById("brain-mode-btn"); if (!btn) return;
         btn.innerText = isProBrainMode ? "🧠 PRO" : "⚡ FAST";
         btn.style.borderColor = isProBrainMode ? "var(--gold)" : "var(--cyan)";
         btn.style.color = isProBrainMode ? "var(--gold)" : "var(--cyan)";
@@ -1161,29 +1136,15 @@
 
     async function runMobileSecurityAudit() {
         const box = document.getElementById("chat-box");
-        renderMessage("🛡️ پشکنینی گشتگیری ئاسایشی مۆبایل و پاراستنی زانیاری", "user");
-
+        renderMessage("🛡️ پشکنینی گشتگیری ئاسایشی مۆبایل", "user");
         const isHttps = window.location.protocol === "https:";
         const ua = navigator.userAgent;
         const isIOS = /iPhone|iPad|iPod/i.test(ua);
         const iosMatch = ua.match(/OS (\d+)_(\d+)/);
         const iosVer = iosMatch ? `${iosMatch[1]}.${iosMatch[2]}` : "iOS";
-
-        const card = document.createElement("div");
-        card.className = "msg ai";
-        card.innerHTML = `
-            <b>🛡️ ڕاپۆرتی پشکنینی ئاسایشی مۆبایل:</b>
-            <div class="sec-card">
-                <div class="ip-grid">
-                    <div class="ip-field"><span>دۆخی ڤایرۆس</span><b style="color:var(--hacker);">پاکە (0 Threat) ✓</b></div>
-                    <div class="ip-field"><span>پاراستنی کلیل (Stealth)</span><b style="color:var(--hacker);">چالاکە ✓</b></div>
-                    <div class="ip-field"><span>سیستەم</span><b>${isIOS ? "iPhone (" + iosVer + ")" : "Mobile OS"}</b></div>
-                    <div class="ip-field"><span>پەیوەندی SSL</span><b>${isHttps ? "Encrypted HTTPS ✓" : "Local"}</b></div>
-                </div>
-            </div>
-        `;
-        box.appendChild(card);
-        box.scrollTop = box.scrollHeight;
+        const card = document.createElement("div"); card.className = "msg ai";
+        card.innerHTML = `<b>🛡️ ڕاپۆرتی پشکنینی ئاسایش:</b><div class="sec-card"><div class="ip-grid"><div class="ip-field"><span>دۆخی ڤایرۆس</span><b style="color:var(--hacker);">پاکە ✓</b></div><div class="ip-field"><span>Vault Storage</span><b style="color:var(--hacker);">چالاکە ✓</b></div><div class="ip-field"><span>سیستەم</span><b>${isIOS ? "iPhone (" + iosVer + ")" : "Mobile OS"}</b></div><div class="ip-field"><span>پەیوەندی</span><b>${isHttps ? "HTTPS ✓" : "Local"}</b></div></div></div>`;
+        box.appendChild(card); box.scrollTop = box.scrollHeight;
     }
 
     function toggleVoiceDictation() {
@@ -1191,12 +1152,8 @@
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SpeechRecognition) { alert("دەتوانیت دوگمەی 🤖 LIVE بەکاربهێنیت."); return; }
         if (dictationRec) { try { dictationRec.stop(); } catch (e) {} dictationRec = null; btn.classList.remove("recording"); return; }
-        dictationRec = new SpeechRecognition();
-        dictationRec.lang = "ckb-IQ";
-        dictationRec.interimResults = true;
-        btn.classList.add("recording");
-        const input = document.getElementById("user-input");
-        const startText = input.value;
+        dictationRec = new SpeechRecognition(); dictationRec.lang = "ckb-IQ"; dictationRec.interimResults = true; btn.classList.add("recording");
+        const input = document.getElementById("user-input"), startText = input.value;
         dictationRec.onresult = (event) => {
             let transcript = "";
             for (let i = event.resultIndex; i < event.results.length; i++) transcript += event.results[i][0].transcript;
@@ -1208,11 +1165,7 @@
     }
 
     function openIpModal() { document.getElementById("ip-target-input").value = ""; document.getElementById("ip-modal").style.display = "flex"; }
-    function submitIpScan() {
-        const val = document.getElementById("ip-target-input").value.trim();
-        document.getElementById("ip-modal").style.display = "none";
-        scanIpAndShowMap(val);
-    }
+    function submitIpScan() { const val = document.getElementById("ip-target-input").value.trim(); document.getElementById("ip-modal").style.display = "none"; scanIpAndShowMap(val); }
     function extractIpOrLocationIntent(text) {
         const t = normalizeKurdishInput(text);
         const ipv4Match = t.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
@@ -1224,48 +1177,22 @@
     async function scanIpAndShowMap(targetIp = "") {
         const box = document.getElementById("chat-box");
         renderMessage(targetIp ? `🌐 پشکنینی IP: ${targetIp}` : "🌐 خوێندنەوەی IP و ماپ", "user");
-
-        const loading = document.createElement("div");
-        loading.className = "msg ai";
-        loading.innerText = "📡 خوێندنەوەی زانیارییەکانی IP...";
-        box.appendChild(loading);
-        box.scrollTop = box.scrollHeight;
-
+        const loading = document.createElement("div"); loading.className = "msg ai"; loading.innerText = "📡 خوێندنەوەی زانیارییەکانی IP...";
+        box.appendChild(loading); box.scrollTop = box.scrollHeight;
         let ipInfo = null;
         try {
-            const endpoint = targetIp ? `https://ipwho.is/${encodeURIComponent(targetIp)}` : `https://ipwho.is/`;
-            const res = await fetch(endpoint);
+            const res = await fetch(targetIp ? `https://ipwho.is/${encodeURIComponent(targetIp)}` : `https://ipwho.is/`);
             const data = await res.json();
-            if (data && data.success !== false && data.ip) {
-                ipInfo = { ip: data.ip, country: data.country || "Iraq", city: data.city || "Sulaymaniyah", isp: data.connection?.isp || "ISP", lat: data.latitude, lon: data.longitude };
-            }
+            if (data && data.success !== false && data.ip) ipInfo = { ip: data.ip, country: data.country || "Iraq", city: data.city || "Sulaymaniyah", isp: data.connection?.isp || "ISP", lat: data.latitude, lon: data.longitude };
         } catch (e) {}
-
         loading.remove();
         if (!ipInfo) { renderMessage("⚠️ نەتوانرا زانیاریی ئەم IPـیە بخوێنرێتەوە.", "ai"); return; }
-
-        const lat = parseFloat(ipInfo.lat) || 35.5613;
-        const lon = parseFloat(ipInfo.lon) || 45.4309;
+        const lat = parseFloat(ipInfo.lat) || 35.5613, lon = parseFloat(ipInfo.lon) || 45.4309;
         const osmEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${lon - 0.04}%2C${lat - 0.04}%2C${lon + 0.04}%2C${lat + 0.04}&layer=mapnik&marker=${lat}%2C${lon}`;
         const googleMapsUrl = `https://www.google.com/maps?q=${lat},${lon}`;
-
-        const cardDiv = document.createElement("div");
-        cardDiv.className = "msg ai";
-        cardDiv.innerHTML = `
-            <b>📡 ئەنجامی خوێندنەوەی IP و نەخشە:</b>
-            <div class="ip-card">
-                <div class="ip-grid">
-                    <div class="ip-field"><span>ناونیشانی IP</span><b>${ipInfo.ip}</b></div>
-                    <div class="ip-field"><span>شار / وڵات</span><b>${ipInfo.city}, ${ipInfo.country}</b></div>
-                    <div class="ip-field"><span>ISP</span><b>${ipInfo.isp}</b></div>
-                    <div class="ip-field"><span>پۆتانەکان</span><b>${lat.toFixed(4)}, ${lon.toFixed(4)}</b></div>
-                </div>
-                <iframe class="map-frame" src="${osmEmbedUrl}" loading="lazy"></iframe>
-                <a href="${googleMapsUrl}" target="_blank" class="dl-btn">🗺️ کردنەوە لە Google Maps</a>
-            </div>
-        `;
-        box.appendChild(cardDiv);
-        box.scrollTop = box.scrollHeight;
+        const cardDiv = document.createElement("div"); cardDiv.className = "msg ai";
+        cardDiv.innerHTML = `<b>📡 ئەنجامی خوێندنەوەی IP و نەخشە:</b><div class="ip-card"><div class="ip-grid"><div class="ip-field"><span>ناونیشانی IP</span><b>${ipInfo.ip}</b></div><div class="ip-field"><span>شار / وڵات</span><b>${ipInfo.city}, ${ipInfo.country}</b></div><div class="ip-field"><span>ISP</span><b>${ipInfo.isp}</b></div><div class="ip-field"><span>پۆتانەکان</span><b>${lat.toFixed(4)}, ${lon.toFixed(4)}</b></div></div><iframe class="map-frame" src="${osmEmbedUrl}" loading="lazy"></iframe><a href="${googleMapsUrl}" target="_blank" class="dl-btn">🗺️ کردنەوە لە Google Maps</a></div>`;
+        box.appendChild(cardDiv); box.scrollTop = box.scrollHeight;
     }
 
     async function persistAllState() {
@@ -1282,53 +1209,32 @@
         persistAllState();
         if (showToast) {
             const box = document.getElementById("chat-box");
-            const badge = document.createElement("div");
-            badge.className = "memory-toast";
+            const badge = document.createElement("div"); badge.className = "memory-toast";
             badge.innerText = `☁️ لە یادگەدا پاشەکەوت کرا، سەرۆک: «${clean}»`;
-            box.appendChild(badge);
-            box.scrollTop = box.scrollHeight;
+            box.appendChild(badge); box.scrollTop = box.scrollHeight;
         }
     }
     function openMemoryModal() { if (!isGuestSession) { renderMemoryList(); document.getElementById("memory-modal").style.display = "flex"; } }
     function renderMemoryList() {
-        const container = document.getElementById("memory-list-container");
-        container.innerHTML = "";
-        if (eternalFacts.length === 0) {
-            container.innerHTML = `<p style="color:var(--muted); font-size:12px; text-align:center; padding:14px;">هێشتا هیچ زانیارییەک پاشەکەوت نەکراوە.</p>`;
-            return;
-        }
+        const container = document.getElementById("memory-list-container"); container.innerHTML = "";
+        if (eternalFacts.length === 0) { container.innerHTML = `<p style="color:var(--muted); font-size:12px; text-align:center; padding:14px;">هێشتا هیچ زانیارییەک پاشەکەوت نەکراوە.</p>`; return; }
         eternalFacts.forEach(item => {
-            const row = document.createElement("div");
-            row.className = "mem-item";
+            const row = document.createElement("div"); row.className = "mem-item";
             row.innerHTML = `<span style="flex:1;">• ${item.text}</span>`;
-            const delBtn = document.createElement("button");
-            delBtn.className = "end-call-mini";
-            delBtn.innerText = "✖";
+            const delBtn = document.createElement("button"); delBtn.className = "end-call-mini"; delBtn.innerText = "✖";
             delBtn.onclick = () => { eternalFacts = eternalFacts.filter(x => x.id !== item.id); persistAllState(); renderMemoryList(); };
-            row.appendChild(delBtn);
-            container.appendChild(row);
+            row.appendChild(delBtn); container.appendChild(row);
         });
     }
-    function manualAddMemory() {
-        const inp = document.getElementById("new-mem-input");
-        const val = inp.value.trim();
-        if (!val) return;
-        inp.value = "";
-        addFactToEternalMemory(val, false);
-        renderMemoryList();
-    }
+    function manualAddMemory() { const inp = document.getElementById("new-mem-input"); const val = inp.value.trim(); if (!val) return; inp.value = ""; addFactToEternalMemory(val, false); renderMemoryList(); }
     function exportMemoryBackup() {
         if (isGuestSession) return;
         const blob = new Blob([JSON.stringify({ app: "دادە AI", customMemory, eternalFacts, sessions }, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = `DADA_AI_BACKUP_${Date.now()}.json`; a.click();
-        URL.revokeObjectURL(url);
+        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `DADA_AI_BACKUP_${Date.now()}.json`; a.click(); URL.revokeObjectURL(url);
     }
     function importMemoryBackup(event) {
         if (isGuestSession) return;
-        const file = event.target.files[0];
-        if (!file) return;
+        const file = event.target.files[0]; if (!file) return;
         const reader = new FileReader();
         reader.onload = async () => {
             try {
@@ -1375,24 +1281,16 @@
         if (/تێلێگرام/i.test(t) && /(پۆست|چەناڵ|چەنال|نووسین|بڵاو)/i.test(t)) return null;
         const hasActionVerb = /(بڕۆ|بچۆ|بکەرەوە|بیکەرەوە|بێنە|سێرچ|بگەڕێ|open|launch|go to|search)/i.test(t);
         const isShortAppName = t.split(/\s+/).length <= 3;
-        for (const app of KNOWN_APPS) {
-            if (app.regex.test(t) && (hasActionVerb || isShortAppName)) return { app };
-        }
+        for (const app of KNOWN_APPS) { if (app.regex.test(t) && (hasActionVerb || isShortAppName)) return { app }; }
         return null;
     }
 
     function launchDirectUrl(targetScheme, label, fallbackWebUrl = "") {
         const box = document.getElementById("chat-box");
-        const div = document.createElement("div");
-        div.className = "msg ai";
-        let html = `🚀 ئامادەیە بۆ <b>${label}</b>:<br>
-            <a href="${targetScheme}" class="dl-btn" style="margin-top:8px;">📲 کردنەوەی ڕاستەوخۆ</a>`;
-        if (fallbackWebUrl && fallbackWebUrl !== targetScheme) {
-            html += `<a href="${fallbackWebUrl}" target="_blank" class="dl-btn" style="background:transparent;color:var(--hacker);margin-top:8px;margin-right:6px;">🌐 کردنەوە لە وێب</a>`;
-        }
-        div.innerHTML = html;
-        box.appendChild(div);
-        box.scrollTop = box.scrollHeight;
+        const div = document.createElement("div"); div.className = "msg ai";
+        let html = `🚀 ئامادەیە بۆ <b>${label}</b>:<br><a href="${targetScheme}" class="dl-btn" style="margin-top:8px;">📲 کردنەوەی ڕاستەوخۆ</a>`;
+        if (fallbackWebUrl && fallbackWebUrl !== targetScheme) html += `<a href="${fallbackWebUrl}" target="_blank" class="dl-btn" style="background:transparent;color:var(--hacker);margin-top:8px;margin-right:6px;">🌐 کردنەوە لە وێب</a>`;
+        div.innerHTML = html; box.appendChild(div); box.scrollTop = box.scrollHeight;
         try { window.location.href = targetScheme; } catch (e) {}
     }
 
@@ -1403,17 +1301,12 @@
     }
 
     async function discoverActiveModels() {
-        const cleanKey = sanitizeAsciiKey(apiKey);
-        if (!cleanKey) return;
+        const cleanKey = getActiveApiKey(); if (!cleanKey) return;
         try {
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`);
             if (!res.ok) return;
             const data = await res.json();
-            const models = data.models || [];
-            const genModels = models
-                .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
-                .map(m => m.name.replace("models/", ""))
-                .filter(n => !n.includes("embedding") && !n.includes("tts") && !n.includes("aqa"));
+            const genModels = (data.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace("models/", "")).filter(n => !n.includes("embedding") && !n.includes("tts") && !n.includes("aqa"));
             if (genModels.length > 0) cachedTextModels = genModels;
         } catch (e) {}
     }
@@ -1427,12 +1320,9 @@
     function processModelReplyAndMemory(rawReply) {
         if (!rawReply) return "";
         let cleaned = rawReply;
-
         const memRegex = /\[\[SAVE_MEM:\s*([^\]]+)\]\]/g;
         let match;
-        while ((match = memRegex.exec(rawReply)) !== null) {
-            if (match[1].trim() && !isGuestSession) addFactToEternalMemory(match[1].trim(), true);
-        }
+        while ((match = memRegex.exec(rawReply)) !== null) { if (match[1].trim() && !isGuestSession) addFactToEternalMemory(match[1].trim(), true); }
         cleaned = cleaned.replace(memRegex, "");
 
         const fileEditRegex = /\[\[EDITED_FILE:\s*([^\]]+)\]\]([\s\S]*?)\[\[\/EDITED_FILE\]\]/g;
@@ -1448,16 +1338,11 @@
         let tgMatch;
         while ((tgMatch = tgRegex.exec(rawReply)) !== null) {
             const postContent = tgMatch[1].trim();
-            if (postContent) setTimeout(() => openTelegramWithPost(postContent), 250);
+            if (postContent && !isGuestSession) setTimeout(() => openTelegramWithPost(postContent), 250);
         }
         cleaned = cleaned.replace(tgRegex, "");
 
-        if (/\[\[PLAY_MUSIC\]\]/.test(rawReply)) {
-            startPoetryMusic();
-            cleaned = cleaned.replace(/\[\[PLAY_MUSIC\]\]/g, "");
-        }
-
-        // کۆنترۆڵی ئەپ بە دەنگ لە LIVE
+        if (/\[\[PLAY_MUSIC\]\]/.test(rawReply)) { startPoetryMusic(); cleaned = cleaned.replace(/\[\[PLAY_MUSIC\]\]/g, ""); }
         if (/\[\[UI_CMD:\s*NEW_TAB\]\]/.test(rawReply)) { createNewTab(); cleaned = cleaned.replace(/\[\[UI_CMD:\s*NEW_TAB\]\]/g, ""); }
         if (/\[\[UI_CMD:\s*THEME\]\]/.test(rawReply)) { cycleTheme(); cleaned = cleaned.replace(/\[\[UI_CMD:\s*THEME\]\]/g, ""); }
         if (/\[\[UI_CMD:\s*STOP_MUSIC\]\]/.test(rawReply)) { stopPoetryMusic(); cleaned = cleaned.replace(/\[\[UI_CMD:\s*STOP_MUSIC\]\]/g, ""); }
@@ -1465,8 +1350,7 @@
         const launchRegex = /\[\[LAUNCH_URL:\s*([^|\]]+)\|\s*([^\]]+)\]\]/g;
         let lMatch;
         while ((lMatch = launchRegex.exec(rawReply)) !== null) {
-            const url = lMatch[1].trim();
-            const label = lMatch[2].trim();
+            const url = lMatch[1].trim(), label = lMatch[2].trim();
             if (url) setTimeout(() => launchDirectUrl(url, label, url.startsWith("http") ? url : ""), 200);
         }
         cleaned = cleaned.replace(launchRegex, "").trim();
@@ -1475,92 +1359,56 @@
 
     function setupPWAAssets() {
         try {
-            const canvas = document.createElement("canvas");
-            canvas.width = 512; canvas.height = 512;
+            const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 512;
             const ctx = canvas.getContext("2d");
-
             const grad = ctx.createRadialGradient(256, 256, 30, 256, 256, 260);
-            grad.addColorStop(0, "#0a2416");
-            grad.addColorStop(1, "#020403");
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 512, 512);
-
-            ctx.strokeStyle = "rgba(0, 255, 102, 0.25)";
-            ctx.lineWidth = 3;
-            [110, 175, 230].forEach(r => {
-                ctx.beginPath(); ctx.arc(256, 256, r, 0, Math.PI * 2); ctx.stroke();
-            });
-
-            ctx.beginPath();
-            ctx.moveTo(26, 256); ctx.lineTo(486, 256);
-            ctx.moveTo(256, 26); ctx.lineTo(256, 486);
-            ctx.stroke();
-
-            ctx.strokeStyle = "#00ff66";
-            ctx.lineWidth = 14;
-            ctx.strokeRect(20, 20, 472, 472);
-
-            ctx.fillStyle = "rgba(0, 229, 255, 0.65)";
-            ctx.font = "bold 22px monospace";
-            ctx.textAlign = "center";
-            ctx.fillText("01001000 01000001 01001100", 256, 62);
-
-            ctx.fillStyle = "#00ff66";
-            ctx.shadowColor = "#00ff66";
-            ctx.shadowBlur = 22;
-            ctx.font = "900 128px system-ui, sans-serif";
-            ctx.textBaseline = "middle";
+            grad.addColorStop(0, "#0a2416"); grad.addColorStop(1, "#020403");
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
+            ctx.strokeStyle = "#00ff66"; ctx.lineWidth = 14; ctx.strokeRect(20, 20, 472, 472);
+            ctx.fillStyle = "#00ff66"; ctx.font = "900 128px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
             ctx.fillText("دادە AI", 256, 245);
-            ctx.shadowBlur = 0;
-
-            ctx.fillStyle = "#00e5ff";
-            ctx.font = "bold 36px monospace";
-            ctx.fillText("ROOT // HALWEST", 256, 425);
-
+            ctx.fillStyle = "#00e5ff"; ctx.font = "bold 36px monospace"; ctx.fillText("ROOT // HALWEST", 256, 425);
             const iconDataUrl = canvas.toDataURL("image/png");
             document.getElementById("app-icon").href = iconDataUrl;
-
-            const manifestObj = {
-                name: "دادە AI // HALWEST",
-                short_name: "دادە AI",
-                start_url: window.location.href,
-                display: "standalone",
-                background_color: "#020403",
-                theme_color: "#020403",
-                icons: [{ src: iconDataUrl, sizes: "512x512", type: "image/png" }]
-            };
-            const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
-            document.getElementById("app-manifest").href = URL.createObjectURL(blob);
+            const manifestObj = { name: "دادە AI // HALWEST", short_name: "دادە AI", start_url: window.location.href, display: "standalone", background_color: "#020403", theme_color: "#020403", icons: [{ src: iconDataUrl, sizes: "512x512", type: "image/png" }] };
+            document.getElementById("app-manifest").href = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: "application/json" }));
         } catch (e) {}
     }
 
     function verifyPin() {
         const entered = document.getElementById("pin-unlock-input").value;
-        if (entered === appPin) {
-            document.getElementById("pin-screen").style.display = "none";
-            document.getElementById("pin-unlock-input").value = "";
-        } else {
-            document.getElementById("pin-unlock-input").style.borderColor = "var(--danger)";
-            document.getElementById("pin-unlock-input").value = "";
-        }
+        if (entered === appPin) { document.getElementById("pin-screen").style.display = "none"; document.getElementById("pin-unlock-input").value = ""; }
+        else { document.getElementById("pin-unlock-input").style.borderColor = "var(--danger)"; document.getElementById("pin-unlock-input").value = ""; }
     }
 
-    window.addEventListener("DOMContentLoaded", () => {
+    window.addEventListener("DOMContentLoaded", async () => {
         applyTheme(currentTheme);
         initMatrixRain();
         setupPWAAssets();
         updateBrainModeUI();
 
+        // خوێندنەوەی کلیل لە IndexedDB ئەگەر لە localStorage سڕابووەوە (چارەسەری یەکجارەکیی iOS Safari)
+        if (!isGuestSession && !apiKey) {
+            const idbEnc = await loadFromIndexedDB("halwest_vault_key");
+            const recovered = vaultDecrypt(idbEnc);
+            if (recovered && recovered.startsWith("AIza")) {
+                apiKey = recovered;
+                localStorage.setItem("halwest_vault_key", idbEnc);
+                setPersistentCookie("halwest_vkey", idbEnc);
+            }
+        }
+
         if (isGuestSession) {
-            document.getElementById("role-badge").innerText = "STEALTH // GUEST";
+            document.getElementById("role-badge").innerText = "GUEST // PROTECTED";
             document.getElementById("owner-mem-btn").style.display = "none";
             document.getElementById("owner-share-btn").style.display = "none";
             document.getElementById("owner-only-settings").style.display = "none";
+            document.getElementById("chip-tg").style.display = "none";
         } else if (appPin) {
             document.getElementById("pin-screen").style.display = "flex";
         }
 
-        if (!apiKey) {
+        if (!getActiveApiKey()) {
             openSettings();
         } else {
             discoverActiveModels();
@@ -1570,32 +1418,17 @@
     });
 
     function renderTabs() {
-        const bar = document.getElementById("tabs-bar");
-        bar.innerHTML = "";
-        const addBtn = document.createElement("button");
-        addBtn.className = "new-tab-btn";
-        addBtn.innerText = "+ ژووری نوێ";
-        addBtn.onclick = createNewTab;
+        const bar = document.getElementById("tabs-bar"); bar.innerHTML = "";
+        const addBtn = document.createElement("button"); addBtn.className = "new-tab-btn"; addBtn.innerText = "+ ژووری نوێ"; addBtn.onclick = createNewTab;
         bar.appendChild(addBtn);
-
         sessions.forEach(s => {
-            const tab = document.createElement("div");
-            tab.className = "chat-tab" + (s.id === activeSessionId ? " active" : "");
-            const titleSpan = document.createElement("span");
-            titleSpan.innerText = s.title;
+            const tab = document.createElement("div"); tab.className = "chat-tab" + (s.id === activeSessionId ? " active" : "");
+            const titleSpan = document.createElement("span"); titleSpan.innerText = s.title;
             titleSpan.onclick = () => { activeSessionId = s.id; persistAllState(); renderTabs(); renderActiveChat(); };
             tab.appendChild(titleSpan);
-
             if (sessions.length > 1) {
-                const closeBtn = document.createElement("span");
-                closeBtn.className = "tab-close";
-                closeBtn.innerText = "×";
-                closeBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    sessions = sessions.filter(x => x.id !== s.id);
-                    if (activeSessionId === s.id) activeSessionId = sessions[0].id;
-                    persistAllState(); renderTabs(); renderActiveChat();
-                };
+                const closeBtn = document.createElement("span"); closeBtn.className = "tab-close"; closeBtn.innerText = "×";
+                closeBtn.onclick = (e) => { e.stopPropagation(); sessions = sessions.filter(x => x.id !== s.id); if (activeSessionId === s.id) activeSessionId = sessions[0].id; persistAllState(); renderTabs(); renderActiveChat(); };
                 tab.appendChild(closeBtn);
             }
             bar.appendChild(tab);
@@ -1604,19 +1437,16 @@
 
     function createNewTab() {
         const newSession = { id: "tab_" + Date.now(), title: "ژوور #" + (sessions.length + 1), history: [] };
-        sessions.unshift(newSession);
-        activeSessionId = newSession.id;
-        persistAllState(); renderTabs(); renderActiveChat();
+        sessions.unshift(newSession); activeSessionId = newSession.id; persistAllState(); renderTabs(); renderActiveChat();
     }
 
     function renderActiveChat() {
-        const box = document.getElementById("chat-box");
-        box.innerHTML = "";
+        const box = document.getElementById("chat-box"); box.innerHTML = "";
         const current = getActiveSession();
         if (current.history.length === 0) {
             renderMessage(isGuestSession
-                ? `بەخێربێیت بۆ **دادە AI**.\n\n* دەتوانیت فایل بنێریت تا دەستکاری بکەم و بینێرمەوە، یان سندوقی ئامرازەکان (**🧰**) بەکاربهێنیت.`
-                : `فەرموو **سەرۆک هەڵوێست**، سیستەمی **دادە AI [ULTIMATE v39]** چالاکە:\n\n* **🧰 سندوقی ئامرازە ناوخۆییەکان (Offline & Online):** تێرمیناڵی JS، دروستکەری QR Code، پاککەرەوەی EXIF Metadataـی وێنە، زەنگی بیرهێنەرەوە، و پشکنەری لینک.\n* **▶️ پیشاندانی زیندووی مینیۆ و وێبسایت:** هەر کۆدێکی HTML/JS دروست بکەم، دوگمەی **▶️ RUN**ـی لەسەرە تا بە زیندوویی تاقی بکەیتەوە.\n* **✈️ پۆستی ڕاستەوخۆی تێلێگرام / 📝 دەستکاریکردنی فایل تا 100MB / 🎵 شیعر بە میوزیکەوە.**`, "ai");
+                ? `بەخێربێیت بۆ **دادە AI** (دروستکراوی **HALWEST**).\n\n* سیستەمەکە ئامادەیە و دەتوانیت ڕاستەوخۆ پرسیار بکەیت، وێنەی **4K** دروست بکەیت، فایل باربکەیت بۆ دەستکاری، یان دوگمەی **🤖 LIVE** بەکاربهێنیت.`
+                : `فەرموو **سەرۆک هەڵوێست**، سیستەمی **دادە AI [VAULT v40]** ئامادەیە:\n\n* **🔐 پاشەکەوتکردنی هەمیشەیی کلیل (3-Layer Vault):** کلیلەکەت لە ناو IndexedDB + LocalStorage + Cookie هەڵدەگیرێت تا جارێکی تر داوای کلیل نەکاتەوە.\n* **🔗 ناردنی لینکی ئامادە بۆ خەڵک (دوگمەی 🔗):** دەتوانیت لینکەکە بنێریت بۆ هەر کەسێک تا بێ داواکردنی کلیل سوودی لێ وەربگرێت، لە کاتێکدا یادگە، تێلێگرام، و زانیارییە شەخسییەکانت بە تەواوی قفڵ کراون و سنووری ڕۆژانەش پشکەکەت دەپارێزێت.`, "ai");
         } else {
             current.history.forEach(item => {
                 const txt = item.parts?.[0]?.text || "";
@@ -1626,10 +1456,12 @@
     }
 
     function openSettings() {
+        const hasKey = Boolean(getActiveApiKey());
         document.getElementById("api-key-input").value = "";
-        document.getElementById("api-key-input").placeholder = apiKey ? "•••••••••••••••••••••••• (کلیل پاشەکەوت کراوە)" : "AIzaSy... (کلیلی نوێ لێرە بنووسە)";
+        document.getElementById("api-key-input").placeholder = hasKey ? "•••••••••••••••••••••••• (کلیل پاشەکەوت کراوە ✓)" : "AIzaSy... (کلیلەکەت لێرە بنووسە)";
         document.getElementById("voice-select-input").value = selectedVoiceName;
         if (!isGuestSession) {
+            document.getElementById("guest-quota-input").value = ownerGuestQuota;
             document.getElementById("tg-bot-token-input").value = "";
             document.getElementById("tg-bot-token-input").placeholder = tgBotToken ? "•••••••••••• (Bot Token پاشەکەوت کراوە)" : "123456789:ABCdef...";
             document.getElementById("tg-channel-id-input").value = tgChannelId;
@@ -1639,22 +1471,28 @@
         document.getElementById("modal").style.display = "flex";
     }
 
-    function saveSettings() {
+    async function saveSettings() {
         const typedKey = sanitizeAsciiKey(document.getElementById("api-key-input").value);
         if (typedKey) {
-            apiKey = typedKey;
-            localStorage.setItem("halwest_shield_key", shieldEncode(apiKey));
-            localStorage.removeItem("halwest_api_key");
+            const encrypted = vaultEncrypt(typedKey);
+            if (isGuestSession) {
+                localStorage.setItem("halwest_guest_own_key", encrypted);
+            } else {
+                apiKey = typedKey;
+                localStorage.setItem("halwest_vault_key", encrypted);
+                localStorage.setItem("halwest_shield_key", encrypted);
+                setPersistentCookie("halwest_vkey", encrypted);
+                await saveToIndexedDB("halwest_vault_key", encrypted);
+            }
         }
         selectedVoiceName = document.getElementById("voice-select-input").value || "Zephyr";
         localStorage.setItem("halwest_voice_name", selectedVoiceName);
 
         if (!isGuestSession) {
+            ownerGuestQuota = parseInt(document.getElementById("guest-quota-input").value, 10) || 25;
+            localStorage.setItem("halwest_guest_quota", String(ownerGuestQuota));
             const typedBot = sanitizeAsciiKey(document.getElementById("tg-bot-token-input").value);
-            if (typedBot) {
-                tgBotToken = typedBot;
-                localStorage.setItem("halwest_tg_token", shieldEncode(tgBotToken));
-            }
+            if (typedBot) { tgBotToken = typedBot; localStorage.setItem("halwest_tg_token", vaultEncrypt(tgBotToken)); }
             tgChannelId = document.getElementById("tg-channel-id-input").value.trim();
             appPin = document.getElementById("pin-setting-input").value.trim();
             customMemory = document.getElementById("custom-memory-input").value.trim();
@@ -1667,7 +1505,7 @@
         discoverActiveModels();
     }
 
-    function openImageModal() { if (!apiKey) { openSettings(); return; } document.getElementById("img-modal").style.display = "flex"; }
+    function openImageModal() { if (!getActiveApiKey()) { openSettings(); return; } document.getElementById("img-modal").style.display = "flex"; }
 
     async function saveImageToDevice(imageUrl, btnElement) {
         const oldText = btnElement ? btnElement.innerText : "";
@@ -1683,9 +1521,7 @@
             }
         } catch (e) {}
         const win = window.open();
-        if (win) {
-            win.document.write(`<body style="margin:0;background:#020403;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;color:#00ff66;font-family:sans-serif;"><p style="margin-bottom:12px;">پەنجەت لەسەر وێنەکە ڕابگرە و Save to Photos دابگرە</p><img src="${imageUrl}" style="max-width:95%;max-height:85vh;border:1.5px solid #00ff66;"/></body>`);
-        }
+        if (win) win.document.write(`<body style="margin:0;background:#020403;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;color:#00ff66;font-family:sans-serif;"><p style="margin-bottom:12px;">پەنجەت لەسەر وێنەکە ڕابگرە و Save to Photos دابگرە</p><img src="${imageUrl}" style="max-width:95%;max-height:85vh;border:1.5px solid #00ff66;"/></body>`);
         if (btnElement) btnElement.innerText = oldText;
     }
 
@@ -1693,11 +1529,9 @@
         const MAX_BYTES = 100 * 1024 * 1024;
         if (file.size > MAX_BYTES) throw new Error("قەبارەی فایلەکە لە 100MB زیاترە.");
         if (file.size <= 2 * 1024 * 1024) return await file.text();
-
         const keywords = (userQuery || "").split(/[\s,.:;()\[\]{}]+/).filter(w => w.length >= 3);
         const CHUNK_SIZE = 2 * 1024 * 1024;
         let offset = 0, collectedSnippets = [], firstChunkSample = "";
-
         while (offset < file.size && collectedSnippets.join("\n").length < 36000) {
             const slice = file.slice(offset, offset + CHUNK_SIZE);
             const chunkText = await slice.text();
@@ -1716,42 +1550,27 @@
             offset += CHUNK_SIZE;
         }
         const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-        return collectedSnippets.length > 0
-            ? `[بەشی دۆزراوە لە فایلی ${sizeMB} MB]:\n\n` + collectedSnippets.join("\n\n")
-            : `[سەرەتای فایلی ${sizeMB} MB]:\n\n${firstChunkSample}`;
+        return collectedSnippets.length > 0 ? `[بەشی دۆزراوە لە فایلی ${sizeMB} MB]:\n\n` + collectedSnippets.join("\n\n") : `[سەرەتای فایلی ${sizeMB} MB]:\n\n${firstChunkSample}`;
     }
 
     function handleFileSelect(event) {
-        const file = event.target.files[0];
-        if (!file) return;
+        const file = event.target.files[0]; if (!file) return;
         const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
         if (file.size > 100 * 1024 * 1024) { alert("زۆرترین قەبارە 100MBـە."); return; }
-
         document.getElementById("attachment-name").innerText = `📎 ${file.name} (${sizeMB} MB)`;
         document.getElementById("attachment-bar").style.display = "flex";
-
         const isMedia = file.type.startsWith("image/") || file.type.startsWith("audio/") || file.type.startsWith("video/") || file.type === "application/pdf";
         if (isMedia && file.size < 20 * 1024 * 1024) {
             const reader = new FileReader();
             reader.onload = () => {
-                currentAttachment = {
-                    name: file.name,
-                    mimeType: file.type || "application/octet-stream",
-                    base64: reader.result.split(",")[1],
-                    previewUrl: file.type.startsWith("image/") ? reader.result : null
-                };
+                currentAttachment = { name: file.name, mimeType: file.type || "application/octet-stream", base64: reader.result.split(",")[1], previewUrl: file.type.startsWith("image/") ? reader.result : null };
             };
             reader.readAsDataURL(file);
         } else {
             currentAttachment = { name: file.name, mimeType: "text/plain", fileObject: file };
         }
     }
-
-    function clearAttachment() {
-        currentAttachment = null;
-        document.getElementById("file-input").value = "";
-        document.getElementById("attachment-bar").style.display = "none";
-    }
+    function clearAttachment() { currentAttachment = null; document.getElementById("file-input").value = ""; document.getElementById("attachment-bar").style.display = "none"; }
 
     function detectCodeExtension(codeEl, codeText) {
         const cls = (codeEl.className || "").toLowerCase();
@@ -1772,106 +1591,59 @@
     function enhanceCodeBlocks(container) {
         container.querySelectorAll("pre").forEach(pre => {
             if (pre.parentElement.classList.contains("code-wrap")) return;
-            const wrap = document.createElement("div");
-            wrap.className = "code-wrap";
-            pre.parentNode.insertBefore(wrap, pre);
-            wrap.appendChild(pre);
-
-            const toolbar = document.createElement("div");
-            toolbar.className = "code-toolbar";
+            const wrap = document.createElement("div"); wrap.className = "code-wrap";
+            pre.parentNode.insertBefore(wrap, pre); wrap.appendChild(pre);
+            const toolbar = document.createElement("div"); toolbar.className = "code-toolbar";
             const codeEl = pre.querySelector("code") || pre;
             const ext = detectCodeExtension(codeEl, pre.innerText);
-
             if (ext === "html") {
-                const runBtn = document.createElement("button");
-                runBtn.className = "code-action-btn run";
-                runBtn.innerText = "▶️ RUN";
-                runBtn.onclick = () => openCodeSandbox(pre.innerText);
-                toolbar.appendChild(runBtn);
+                const runBtn = document.createElement("button"); runBtn.className = "code-action-btn run"; runBtn.innerText = "▶️ RUN";
+                runBtn.onclick = () => openCodeSandbox(pre.innerText); toolbar.appendChild(runBtn);
             }
-
-            const dlBtn = document.createElement("button");
-            dlBtn.className = "code-action-btn dl";
-            dlBtn.innerText = `💾 .${ext}`;
+            const dlBtn = document.createElement("button"); dlBtn.className = "code-action-btn dl"; dlBtn.innerText = `💾 .${ext}`;
             dlBtn.onclick = () => downloadEditedFile(`DADA_CODE_${Date.now()}.${ext}`, pre.innerText, dlBtn);
-
-            const copyBtn = document.createElement("button");
-            copyBtn.className = "code-action-btn";
-            copyBtn.innerText = "COPY";
-            copyBtn.onclick = () => {
-                navigator.clipboard.writeText(pre.innerText);
-                copyBtn.innerText = "COPIED ✓";
-                setTimeout(() => copyBtn.innerText = "COPY", 1800);
-            };
-
-            toolbar.appendChild(dlBtn);
-            toolbar.appendChild(copyBtn);
-            wrap.appendChild(toolbar);
+            const copyBtn = document.createElement("button"); copyBtn.className = "code-action-btn"; copyBtn.innerText = "COPY";
+            copyBtn.onclick = () => { navigator.clipboard.writeText(pre.innerText); copyBtn.innerText = "COPIED ✓"; setTimeout(() => copyBtn.innerText = "COPY", 1800); };
+            toolbar.appendChild(dlBtn); toolbar.appendChild(copyBtn); wrap.appendChild(toolbar);
         });
     }
 
     function renderMessage(text, sender, imageUrl = null) {
         const box = document.getElementById("chat-box");
-        const div = document.createElement("div");
-        div.className = "msg " + sender;
+        const div = document.createElement("div"); div.className = "msg " + sender;
         div.innerHTML = sender === "ai" ? (typeof marked !== "undefined" ? marked.parse(text) : text) : text.replace(/\n/g, "<br>");
-        
         if (imageUrl) {
-            const img = document.createElement("img");
-            img.src = imageUrl;
-            img.className = "chat-img";
-            div.appendChild(img);
+            const img = document.createElement("img"); img.src = imageUrl; img.className = "chat-img"; div.appendChild(img);
             if (sender === "ai") {
-                const dl = document.createElement("button");
-                dl.className = "dl-btn";
-                dl.innerText = "⬇️ داگرتنی وێنەی 4K";
-                dl.onclick = () => saveImageToDevice(imageUrl, dl);
-                div.appendChild(dl);
+                const dl = document.createElement("button"); dl.className = "dl-btn"; dl.innerText = "⬇️ داگرتنی وێنەی 4K";
+                dl.onclick = () => saveImageToDevice(imageUrl, dl); div.appendChild(dl);
             }
         }
-
         if (sender === "ai" && text) {
-            const actionsRow = document.createElement("div");
-            actionsRow.className = "msg-actions";
-
-            const copyAllBtn = document.createElement("button");
-            copyAllBtn.className = "mini-tool-btn";
-            copyAllBtn.innerText = "📋 کۆپی";
+            const actionsRow = document.createElement("div"); actionsRow.className = "msg-actions";
+            const copyAllBtn = document.createElement("button"); copyAllBtn.className = "mini-tool-btn"; copyAllBtn.innerText = "📋 کۆپی";
             copyAllBtn.onclick = () => { navigator.clipboard.writeText(text); copyAllBtn.innerText = "✓"; setTimeout(() => copyAllBtn.innerText = "📋 کۆپی", 1500); };
-
-            const tgPostBtn = document.createElement("button");
-            tgPostBtn.className = "mini-tool-btn";
-            tgPostBtn.innerText = "✈️ تێلێگرام";
-            tgPostBtn.onclick = () => openTelegramWithPost(text);
-
-            const pdfBtn = document.createElement("button");
-            pdfBtn.className = "mini-tool-btn";
-            pdfBtn.innerText = "📄 PDF";
-            pdfBtn.onclick = () => exportTextAsPDF(text);
-
-            const csvBtn = document.createElement("button");
-            csvBtn.className = "mini-tool-btn";
-            csvBtn.innerText = "📊 Excel";
-            csvBtn.onclick = () => exportTextAsCSV(text);
-
             actionsRow.appendChild(copyAllBtn);
-            actionsRow.appendChild(tgPostBtn);
-            actionsRow.appendChild(pdfBtn);
-            actionsRow.appendChild(csvBtn);
+            if (!isGuestSession) {
+                const tgPostBtn = document.createElement("button"); tgPostBtn.className = "mini-tool-btn"; tgPostBtn.innerText = "✈️ تێلێگرام";
+                tgPostBtn.onclick = () => openTelegramWithPost(text); actionsRow.appendChild(tgPostBtn);
+            }
+            const pdfBtn = document.createElement("button"); pdfBtn.className = "mini-tool-btn"; pdfBtn.innerText = "📄 PDF";
+            pdfBtn.onclick = () => exportTextAsPDF(text); actionsRow.appendChild(pdfBtn);
+            const csvBtn = document.createElement("button"); csvBtn.className = "mini-tool-btn"; csvBtn.innerText = "📊 Excel";
+            csvBtn.onclick = () => exportTextAsCSV(text); actionsRow.appendChild(csvBtn);
             div.appendChild(actionsRow);
         }
-
         box.appendChild(div);
         if (sender === "ai") enhanceCodeBlocks(div);
         box.scrollTop = box.scrollHeight;
     }
 
     async function enhanceImagePromptFast(kurdishPrompt) {
-        const cleanKey = sanitizeAsciiKey(apiKey);
+        const cleanKey = getActiveApiKey();
         try {
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+                method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     contents: [{ parts: [{ text: `Translate and expand this Kurdish image request "${kurdishPrompt}" into a rich, masterpiece 8K photorealistic English image prompt (cinematic lighting, ultra-detailed textures, vivid colors, zero text/watermarks). Return ONLY the English prompt (max 35 words).` }] }],
                     generationConfig: { temperature: 0.4, maxOutputTokens: 80, thinkingConfig: { thinkingBudget: 0 } }
@@ -1885,8 +1657,9 @@
     }
 
     async function generateAIImage(promptText) {
-        const cleanKey = sanitizeAsciiKey(apiKey);
+        const cleanKey = getActiveApiKey();
         if (!cleanKey) { openSettings(); return; }
+        if (!checkAndConsumeGuestQuota()) return;
         if (Date.now() - lastLiveImageTriggerTime < 1500) return;
         lastLiveImageTriggerTime = Date.now();
         const t0 = performance.now();
@@ -1896,94 +1669,62 @@
         renderMessage(userLabel, "user");
         session.history.push({ role: "user", parts: [{ text: userLabel }] });
 
-        const loading = document.createElement("div");
-        loading.className = "msg ai";
-        loading.innerText = "⚡ دروستکردنی وێنەی Ultra-HD...";
-        document.getElementById("chat-box").appendChild(loading);
-        document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
+        const loading = document.createElement("div"); loading.className = "msg ai"; loading.innerText = "⚡ دروستکردنی وێنەی Ultra-HD...";
+        document.getElementById("chat-box").appendChild(loading); document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
 
         const englishPrompt = await enhanceImagePromptFast(promptText);
-
         const finishWithSavedImage = (imgUrl) => {
             const sec = ((performance.now() - t0) / 1000).toFixed(1);
             const caption = `وێنەکەت بە کوالێتیی Ultra-HD و بێ لۆگۆ لە **${sec} چرکەدا** ئامادە کرا:`;
-            loading.remove();
-            renderMessage(caption, "ai", imgUrl);
-            session.history.push({ role: "model", parts: [{ text: caption }], imageUrl: imgUrl });
-            persistAllState();
+            loading.remove(); renderMessage(caption, "ai", imgUrl);
+            session.history.push({ role: "model", parts: [{ text: caption }], imageUrl: imgUrl }); persistAllState();
         };
 
         for (const model of cachedGeminiImageModels) {
             try {
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: "Generate a breathtaking ultra-high-resolution photorealistic image (no text, no watermark): " + englishPrompt }] }],
-                        generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
-                    })
+                    method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: "Generate a breathtaking ultra-high-resolution photorealistic image (no text, no watermark): " + englishPrompt }] }], generationConfig: { responseModalities: ["IMAGE", "TEXT"] } })
                 });
                 const data = await res.json();
-                const parts = data.candidates?.[0]?.content?.parts || [];
-                const imgPart = parts.find(p => p.inlineData?.data);
-                if (res.ok && imgPart) {
-                    finishWithSavedImage(`data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`);
-                    return;
-                }
+                const imgPart = (data.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
+                if (res.ok && imgPart) { finishWithSavedImage(`data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`); return; }
             } catch (e) {}
         }
-
         for (const fbModel of ["turbo", "flux"]) {
             try {
-                const seed = Math.floor(Math.random() * 99999999);
-                const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(englishPrompt)}?model=${fbModel}&width=1024&height=1024&seed=${seed}&nologo=true`;
+                const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(englishPrompt)}?model=${fbModel}&width=1024&height=1024&seed=${Math.floor(Math.random() * 99999999)}&nologo=true`;
                 const imgRes = await fetch(url);
                 if (imgRes.ok) {
                     const blob = await imgRes.blob();
-                    if (blob.size > 3000) {
-                        const reader = new FileReader();
-                        reader.onloadend = () => finishWithSavedImage(reader.result);
-                        reader.readAsDataURL(blob);
-                        return;
-                    }
+                    if (blob.size > 3000) { const reader = new FileReader(); reader.onloadend = () => finishWithSavedImage(reader.result); reader.readAsDataURL(blob); return; }
                 }
             } catch (e) {}
         }
-
-        loading.remove();
-        renderMessage("⚠️ سێرڤەری وێنە لەم چرکەیەدا وەڵامی نەدایەوە.", "ai");
+        loading.remove(); renderMessage("⚠️ سێرڤەری وێنە لەم چرکەیەدا وەڵامی نەدایەوە.", "ai");
     }
 
     function submitImagePrompt() {
-        const prompt = document.getElementById("img-prompt-input").value.trim();
-        if (!prompt) return;
-        document.getElementById("img-prompt-input").value = "";
-        document.getElementById("img-modal").style.display = "none";
+        const prompt = document.getElementById("img-prompt-input").value.trim(); if (!prompt) return;
+        document.getElementById("img-prompt-input").value = ""; document.getElementById("img-modal").style.display = "none";
         generateAIImage(prompt);
     }
 
     function isImageRequest(text) {
         const t = normalizeKurdishInput(text).toLowerCase();
-        const hasImgWord = /(وێن|ڕەسم|رەسم|وین|رسەم|image|photo|picture|draw|render|4k|wallpaper)/.test(t);
-        const hasActionWord = /(دروست|بکە|بكه|بۆم|بکێش|چێبکە|پێبدە|بمدەرێ|بنێرە|بێنە|پیشان|نیشان|دەوێت|generate|create|make|give|send|show)/.test(t);
-        return (hasImgWord && hasActionWord);
+        return (/(وێن|ڕەسم|رەسم|وین|رسەم|image|photo|picture|draw|render|4k|wallpaper)/.test(t) &&
+                /(دروست|بکە|بكه|بۆم|بکێش|چێبکە|پێبدە|بمدەرێ|بنێرە|بێنە|پیشان|نیشان|دەوێت|generate|create|make|give|send|show)/.test(t));
     }
-
-    function isPoetryRequest(text) {
-        return /(شیعر|شعر|هۆنراوە|غەزەل|poem|poetry)/i.test(normalizeKurdishInput(text));
-    }
+    function isPoetryRequest(text) { return /(شیعر|شعر|هۆنراوە|غەزەل|poem|poetry)/i.test(normalizeKurdishInput(text)); }
 
     async function sendMessage() {
         const input = document.getElementById("user-input");
         const rawText = input.value.trim();
         if (!rawText && !currentAttachment) return;
 
-        const cleanKey = sanitizeAsciiKey(apiKey);
-        if (!cleanKey) {
-            alert("تکایە سەرەتا کلیلی API دروست لە ⚙️ دابنێ.");
-            openSettings();
-            return;
-        }
+        const cleanKey = getActiveApiKey();
+        if (!cleanKey) { openSettings(); return; }
+        if (!checkAndConsumeGuestQuota()) return;
 
         const text = normalizeKurdishInput(rawText);
         if (isPoetryRequest(text)) startPoetryMusic();
@@ -1994,21 +1735,15 @@
             const launchPayload = detectAppLaunchIntent(text);
             if (launchPayload) { input.value = ""; renderMessage(rawText, "user"); launchDirectUrl(launchPayload.app.scheme, launchPayload.app.name, launchPayload.app.webUrl); return; }
         }
-
         if (!currentAttachment && isImageRequest(text)) { input.value = ""; await generateAIImage(text); return; }
 
         const session = getActiveSession();
-        if (session.history.length === 0 && text) {
-            session.title = text.substring(0, 18) + (text.length > 18 ? "..." : "");
-            renderTabs();
-        }
+        if (session.history.length === 0 && text) { session.title = text.substring(0, 18) + (text.length > 18 ? "..." : ""); renderTabs(); }
 
         input.value = "";
         const userParts = [];
-        let displayLabel = rawText;
-        let historyLabel = text;
-        const attachedObj = currentAttachment;
-        const previewImg = attachedObj?.previewUrl || null;
+        let displayLabel = rawText, historyLabel = text;
+        const attachedObj = currentAttachment, previewImg = attachedObj?.previewUrl || null;
         clearAttachment();
 
         if (attachedObj) {
@@ -2021,32 +1756,21 @@
                 displayLabel = (rawText ? rawText + "\n" : "") + `📂 [${attachedObj.name} — ${sizeMB} MB]`;
                 historyLabel = displayLabel;
                 const smartExtracted = await readLargeFileUpTo100MB(attachedObj.fileObject, text);
-                const editHint = `(تێبینی گرنگ: ناوی ڕەسەنی ئەم فایلە "${attachedObj.name}"ـە. ئەگەر داوای دەستکاریکردن، گۆڕین، چاککردن، یان زیادکردنی شتێک کرا لە ناویدا، دوای جێبەجێکردنی دەستکارییەکە، تەواوی فایلە دەستکاریکراوەکە بە هەمان ناو "${attachedObj.name}" لە ناو تاگی [[EDITED_FILE: ${attachedObj.name}]] ... [[/EDITED_FILE]] دابنێ تا ڕاستەوخۆ وەک فایل دابگیرێتەوە.)`;
-
-                userParts.push({
-                    text: `${text || "ئەم فایلەم بۆ بخوێنەرەوە و شیکاری بکە:"}\n${editHint}\n\n--- FILE: ${attachedObj.name} ---\n${smartExtracted}\n--- EOF ---`
-                });
+                const editHint = `(تێبینی: ناوی ڕەسەنی ئەم فایلە "${attachedObj.name}"ـە. ئەگەر داوای دەستکاریکردن کرا، تەواوی فایلە نوێیەکە لە ناو تاگی [[EDITED_FILE: ${attachedObj.name}]] ... [[/EDITED_FILE]] دابنێ.)`;
+                userParts.push({ text: `${text || "ئەم فایلەم بۆ بخوێنەرەوە:"}\n${editHint}\n\n--- FILE: ${attachedObj.name} ---\n${smartExtracted}\n--- EOF ---` });
             }
         }
-
-        if (text && (!attachedObj || attachedObj.base64)) {
-            userParts.push({ text: text });
-        } else if (!text && attachedObj?.base64) {
-            userParts.push({ text: "بە وردی سەیری ئەم فایل/میدیایە بکە؛ ئەگەر دەنگ یان ڤیدیۆیە هەموو قسەکان بکە بە نووسین و شیکاری بکە." });
-        }
+        if (text && (!attachedObj || attachedObj.base64)) userParts.push({ text: text });
+        else if (!text && attachedObj?.base64) userParts.push({ text: "بە وردی سەیری ئەم فایل/میدیایە بکە و شیکاری بکە." });
 
         renderMessage(displayLabel, "user", previewImg);
-        
-        const loading = document.createElement("div");
-        loading.className = "msg ai";
+        const loading = document.createElement("div"); loading.className = "msg ai";
         loading.innerText = attachedObj ? "⚙️ خەریکی خوێندنەوە و شیکارکردنی فایلەکەم..." : (isProBrainMode ? "🧠 شیکارکردنی قووڵ..." : "⚡ وەڵامدانەوەی خێرا...");
-        document.getElementById("chat-box").appendChild(loading);
-        document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
+        document.getElementById("chat-box").appendChild(loading); document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
 
         const cleanHistoryForApi = session.history.slice(-16).map(h => ({ role: h.role, parts: h.parts }));
         const tempHistory = [...cleanHistoryForApi, { role: "user", parts: userParts }];
-        let reply = "";
-        let lastErrorMsg = "";
+        let reply = "", lastErrorMsg = "";
 
         for (const model of getOrderedTextModels()) {
             try {
@@ -2058,17 +1782,13 @@
                 if (!isProBrainMode) bodyPayload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
                 if (!previewImg && !attachedObj) bodyPayload.tools = [{ google_search: {} }];
 
-                // ناردنی کلیل لە URLـی پارێزراودا بۆ خۆپاراستن لە هەڵەی Headerـی Safari
                 const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
+                    method: "POST", headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(bodyPayload)
                 });
                 const data = await res.json();
                 if (!res.ok) { lastErrorMsg = data.error?.message || ("HTTP " + res.status); continue; }
-                const parts = data.candidates?.[0]?.content?.parts || [];
-                const rawVisible = parts.filter(p => !p.thought && p.text).map(p => p.text).join("\n");
-
+                const rawVisible = (data.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join("\n");
                 if (rawVisible) {
                     reply = processModelReplyAndMemory(rawVisible);
                     session.history.push({ role: "user", parts: [{ text: historyLabel }], imageUrl: previewImg });
@@ -2078,45 +1798,31 @@
                 }
             } catch (e) { lastErrorMsg = e.message; }
         }
-
         loading.remove();
-        if (reply) {
-            renderMessage(reply, "ai");
-        } else if (lastErrorMsg) {
-            renderMessage(`⚠️ پەیوەندی سەرکەوتوو نەبوو (${lastErrorMsg}).`, "ai");
-        }
+        if (reply) renderMessage(reply, "ai");
+        else if (lastErrorMsg) renderMessage(`⚠️ پەیوەندی سەرکەوتوو نەبوو (${lastErrorMsg}).`, "ai");
     }
 
-    // --- ناردنی فایل تا 100MB ڕاستەوخۆ بۆ ناو LIVE ---
     async function sendFileToLiveSession(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        event.target.value = "";
-
-        if (!isCallActive || !liveSocket || liveSocket.readyState !== WebSocket.OPEN) {
-            alert("سەرەتا پەنجە بنێ بە 🤖 LIVE.");
-            return;
-        }
+        const file = event.target.files[0]; if (!file) return; event.target.value = "";
+        if (!isCallActive || !liveSocket || liveSocket.readyState !== WebSocket.OPEN) { alert("سەرەتا پەنجە بنێ بە 🤖 LIVE."); return; }
         if (file.size > 100 * 1024 * 1024) { alert("قەبارەی فایلەکە لە 100MB زیاترە."); return; }
-
-        const status = document.getElementById("call-status");
-        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        const status = document.getElementById("call-status"), sizeMB = (file.size / (1024 * 1024)).toFixed(2);
         status.innerText = `📤 خوێندنەوەی ${file.name} (${sizeMB} MB)...`;
-
         if (file.type.startsWith("image/")) {
             const reader = new FileReader();
             reader.onload = () => {
                 const dataUrl = reader.result;
                 renderMessage(`📎 [نێردرا بۆ LIVE]: ${file.name}`, "user", dataUrl);
                 liveSocket.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: file.type, data: dataUrl.split(",")[1] }] } }));
-                liveSocket.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `وێنەی (${file.name}) نێردرا. یەکسەر بیبینە و بە دەنگ وەڵام بدەرەوە.` }] }], turnComplete: true } }));
+                liveSocket.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `وێنەی (${file.name}) نێردرا. بیبینە و بە دەنگ وەڵام بدەرەوە.` }] }], turnComplete: true } }));
                 status.innerText = "🔵 دادە AI سەیری وێنەکە دەکات...";
             };
             reader.readAsDataURL(file);
         } else {
             const content = await readLargeFileUpTo100MB(file, "");
             renderMessage(`📂 [نێردرا بۆ LIVE — ${sizeMB} MB]: ${file.name}`, "user");
-            liveSocket.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `فایلی (${file.name} - ${sizeMB} MB) نێردرا لە ناو LIVE:\n\n${content.substring(0, 16000)}\n\nیەکسەر شیکاری بکە و بە دەنگ بڵێ چی تێدایە.` }] }], turnComplete: true } }));
+            liveSocket.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `فایلی (${file.name}) نێردرا:\n\n${content.substring(0, 16000)}\n\nیەکسەر شیکاری بکە.` }] }], turnComplete: true } }));
             status.innerText = "🔵 دادە AI فایلەکە دەخوێنێتەوە...";
         }
     }
@@ -2125,45 +1831,26 @@
         const videoEl = document.getElementById("live-video");
         if (!camStream || videoEl.videoWidth === 0) return null;
         const canvas = document.getElementById("cam-canvas");
-        const ctx = canvas.getContext("2d");
-        canvas.width = 480;
-        canvas.height = Math.round((videoEl.videoHeight / videoEl.videoWidth) * 480);
-        ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+        canvas.width = 480; canvas.height = Math.round((videoEl.videoHeight / videoEl.videoWidth) * 480);
+        canvas.getContext("2d").drawImage(videoEl, 0, 0, canvas.width, canvas.height);
         return canvas.toDataURL("image/jpeg", 0.72);
     }
 
     async function toggleLiveCamera(facingMode = "user") {
-        const videoEl = document.getElementById("live-video");
-        const frontBtn = document.getElementById("front-cam-btn");
-        const backBtn = document.getElementById("back-cam-btn");
-
+        const videoEl = document.getElementById("live-video"), frontBtn = document.getElementById("front-cam-btn"), backBtn = document.getElementById("back-cam-btn");
         if (camStream && activeCamFacing === facingMode) { stopLiveCamera(); return; }
         if (camStream) stopLiveCamera();
-
         try {
             camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode }, width: { ideal: 640 }, height: { ideal: 480 } } });
-            activeCamFacing = facingMode;
-            videoEl.srcObject = camStream;
-            videoEl.style.display = "block";
-            if (facingMode === "user") {
-                videoEl.classList.add("mirror");
-                frontBtn.classList.add("active"); backBtn.classList.remove("active");
-                document.getElementById("call-status").innerText = "🤳 کامێرای پێشەوە کارایە";
-            } else {
-                videoEl.classList.remove("mirror");
-                backBtn.classList.add("active"); frontBtn.classList.remove("active");
-                document.getElementById("call-status").innerText = "📷 کامێرای پشتەوە (پشکنینی تابلۆ و QR)";
-            }
-
+            activeCamFacing = facingMode; videoEl.srcObject = camStream; videoEl.style.display = "block";
+            if (facingMode === "user") { videoEl.classList.add("mirror"); frontBtn.classList.add("active"); backBtn.classList.remove("active"); document.getElementById("call-status").innerText = "🤳 کامێرای پێشەوە کارایە"; }
+            else { videoEl.classList.remove("mirror"); backBtn.classList.add("active"); frontBtn.classList.remove("active"); document.getElementById("call-status").innerText = "📷 کامێرای پشتەوە کارایە"; }
             camInterval = setInterval(() => {
                 if (!isCallActive || !liveSocket || liveSocket.readyState !== WebSocket.OPEN || !camStream) return;
-                const snap = captureCameraSnapshot();
-                if (!snap) return;
+                const snap = captureCameraSnapshot(); if (!snap) return;
                 liveSocket.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "image/jpeg", data: snap.split(",")[1] }] } }));
             }, 1100);
-        } catch (err) {
-            document.getElementById("call-status").innerText = "⚠️ مۆڵەتی کامێرا نەدرا";
-        }
+        } catch (err) { document.getElementById("call-status").innerText = "⚠️ مۆڵەتی کامێرا نەدرا"; }
     }
 
     function stopLiveCamera() {
@@ -2172,268 +1859,145 @@
         activeCamFacing = "";
         const videoEl = document.getElementById("live-video");
         videoEl.srcObject = null; videoEl.style.display = "none"; videoEl.classList.remove("mirror");
-        document.getElementById("front-cam-btn").classList.remove("active");
-        document.getElementById("back-cam-btn").classList.remove("active");
+        document.getElementById("front-cam-btn").classList.remove("active"); document.getElementById("back-cam-btn").classList.remove("active");
     }
 
     function startRobotLipSyncLoop() {
-        const bars = document.querySelectorAll("#robot-mouth .mouth-bar");
-        const freqData = new Uint8Array(32);
-        const weights = [0.45, 0.75, 1.0, 1.2, 1.0, 0.75, 0.45];
-
+        const bars = document.querySelectorAll("#robot-mouth .mouth-bar"), freqData = new Uint8Array(32), weights = [0.45, 0.75, 1.0, 1.2, 1.0, 0.75, 0.45];
         function animate() {
             if (!isCallActive) return;
             let energy = 0;
             if (activeSources.length > 0 && outAnalyser) {
                 outAnalyser.getByteFrequencyData(freqData);
-                let sum = 0;
-                for (let i = 1; i < 12; i++) sum += freqData[i];
+                let sum = 0; for (let i = 1; i < 12; i++) sum += freqData[i];
                 energy = (sum / 11) / 255;
-            } else {
-                energy = Math.min(currentMicLevel * 3.5, 0.7);
-            }
+            } else energy = Math.min(currentMicLevel * 3.5, 0.7);
             for (let i = 0; i < bars.length; i++) {
                 const wave = Math.sin(performance.now() * 0.025 + i) * 0.25 + 0.85;
-                const scaleY = 1 + (energy * 3.6 * weights[i] * wave);
-                bars[i].style.transform = `scaleY(${Math.max(1, Math.min(scaleY, 4.5)).toFixed(2)})`;
+                bars[i].style.transform = `scaleY(${Math.max(1, Math.min(1 + (energy * 3.6 * weights[i] * wave), 4.5)).toFixed(2)})`;
             }
             animFrameId = requestAnimationFrame(animate);
         }
         animFrameId = requestAnimationFrame(animate);
     }
 
-    function stopAllAudioPlayback() {
-        activeSources.forEach(src => { try { src.stop(); } catch (e) {} });
-        activeSources = [];
-        if (audioCtx) nextPlayTime = audioCtx.currentTime;
-    }
-
+    function stopAllAudioPlayback() { activeSources.forEach(src => { try { src.stop(); } catch (e) {} }); activeSources = []; if (audioCtx) nextPlayTime = audioCtx.currentTime; }
     function floatTo16BitPCMBase64(float32Array) {
-        const buffer = new ArrayBuffer(float32Array.length * 2);
-        const view = new DataView(buffer);
-        for (let i = 0; i < float32Array.length; i++) {
-            let s = Math.max(-1, Math.min(1, float32Array[i]));
-            view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-        }
-        let binary = "";
-        const bytes = new Uint8Array(buffer);
+        const buffer = new ArrayBuffer(float32Array.length * 2), view = new DataView(buffer);
+        for (let i = 0; i < float32Array.length; i++) { let s = Math.max(-1, Math.min(1, float32Array[i])); view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
+        let binary = ""; const bytes = new Uint8Array(buffer);
         for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
         return btoa(binary);
     }
-
     function downsampleBuffer(buffer, inRate, outRate) {
         if (inRate === outRate) return buffer;
-        const ratio = inRate / outRate;
-        const newLength = Math.round(buffer.length / ratio);
-        const result = new Float32Array(newLength);
+        const ratio = inRate / outRate, newLength = Math.round(buffer.length / ratio), result = new Float32Array(newLength);
         let offsetResult = 0, offsetBuffer = 0;
         while (offsetResult < result.length) {
             const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
             let accum = 0, count = 0;
             for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) { accum += buffer[i]; count++; }
-            result[offsetResult] = accum / (count || 1);
-            offsetResult++;
-            offsetBuffer = nextOffsetBuffer;
+            result[offsetResult] = accum / (count || 1); offsetResult++; offsetBuffer = nextOffsetBuffer;
         }
         return result;
     }
 
     function playPCMChunk(base64Data) {
         if (!audioCtx || !isCallActive) return;
-        const binary = atob(base64Data);
-        const bytes = new Uint8Array(binary.length);
+        const binary = atob(base64Data), bytes = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        
-        const samples = new Int16Array(bytes.buffer);
-        const audioBuffer = audioCtx.createBuffer(1, samples.length, 24000);
-        const channel = audioBuffer.getChannelData(0);
+        const samples = new Int16Array(bytes.buffer), audioBuffer = audioCtx.createBuffer(1, samples.length, 24000), channel = audioBuffer.getChannelData(0);
         for (let i = 0; i < samples.length; i++) channel[i] = samples[i] / 32768.0;
-
-        const source = audioCtx.createBufferSource();
-        source.buffer = audioBuffer;
-        source.connect(outAnalyser);
-
-        const now = audioCtx.currentTime;
-        if (nextPlayTime < now) nextPlayTime = now + 0.015;
-        source.start(nextPlayTime);
-        nextPlayTime += audioBuffer.duration;
-        activeSources.push(source);
-
-        const core = document.getElementById("neural-core");
-        const status = document.getElementById("call-status");
-        core.className = "neural-core speaking";
-        status.innerText = "🔵 وەڵامت دەدەمەوە...";
-
-        source.onended = () => {
-            activeSources = activeSources.filter(s => s !== source);
-            if (activeSources.length === 0 && isCallActive) {
-                core.className = "neural-core";
-                status.innerText = "🟢 گوێم لێتە...";
-            }
-        };
+        const source = audioCtx.createBufferSource(); source.buffer = audioBuffer; source.connect(outAnalyser);
+        const now = audioCtx.currentTime; if (nextPlayTime < now) nextPlayTime = now + 0.015;
+        source.start(nextPlayTime); nextPlayTime += audioBuffer.duration; activeSources.push(source);
+        const core = document.getElementById("neural-core"), status = document.getElementById("call-status");
+        core.className = "neural-core speaking"; status.innerText = "🔵 وەڵامت دەدەمەوە...";
+        source.onended = () => { activeSources = activeSources.filter(s => s !== source); if (activeSources.length === 0 && isCallActive) { core.className = "neural-core"; status.innerText = "🟢 گوێم لێتە..."; } };
     }
 
     async function startLiveCall() {
-        const cleanKey = sanitizeAsciiKey(apiKey);
+        const cleanKey = getActiveApiKey();
         if (!cleanKey) { openSettings(); return; }
+        if (!checkAndConsumeGuestQuota()) return;
         if (isCallActive) return;
-        isCallActive = true;
-        liveTranscriptBuffer = "";
+        isCallActive = true; liveTranscriptBuffer = "";
         document.getElementById("robot-stage").style.display = "flex";
-
         try {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
             if (audioCtx.state === "suspended") await audioCtx.resume();
             nextPlayTime = audioCtx.currentTime;
-
-            outAnalyser = audioCtx.createAnalyser();
-            outAnalyser.fftSize = 64;
-            outAnalyser.connect(audioCtx.destination);
-
-            micStream = await navigator.mediaDevices.getUserMedia({
-                audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }
-            });
-
-            startRobotLipSyncLoop();
-            connectLiveSocket(0);
-        } catch (err) {
-            document.getElementById("call-status").innerText = "⚠️ تکایە مۆڵەتی مایکرۆفۆن بدە";
-        }
+            outAnalyser = audioCtx.createAnalyser(); outAnalyser.fftSize = 64; outAnalyser.connect(audioCtx.destination);
+            micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+            startRobotLipSyncLoop(); connectLiveSocket(0);
+        } catch (err) { document.getElementById("call-status").innerText = "⚠️ تکایە مۆڵەتی مایکرۆفۆن بدە"; }
     }
 
     function connectLiveSocket(modelIndex) {
         if (!isCallActive) return;
         if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; }
-
-        if (modelIndex >= cachedLiveModels.length) {
-            document.getElementById("call-status").innerText = "⚠️ پەیوەندی سەرکەوتوو نەبوو";
-            return;
-        }
-
-        const cleanKey = sanitizeAsciiKey(apiKey);
-        const modelName = cachedLiveModels[modelIndex];
+        if (modelIndex >= cachedLiveModels.length) { document.getElementById("call-status").innerText = "⚠️ پەیوەندی سەرکەوتوو نەبوو"; return; }
+        const cleanKey = getActiveApiKey(), modelName = cachedLiveModels[modelIndex];
         const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(cleanKey)}`;
-        
-        const core = document.getElementById("neural-core");
-        const status = document.getElementById("call-status");
+        const core = document.getElementById("neural-core"), status = document.getElementById("call-status");
         status.innerText = "⚡ بەستنەوە...";
-
         let receivedSetupComplete = false;
         liveSocket = new WebSocket(wsUrl);
-
-        liveConnectTimeout = setTimeout(() => {
-            if (!receivedSetupComplete && isCallActive) {
-                try { liveSocket.close(); } catch (e) {}
-                connectLiveSocket(modelIndex + 1);
-            }
-        }, 5000);
-
+        liveConnectTimeout = setTimeout(() => { if (!receivedSetupComplete && isCallActive) { try { liveSocket.close(); } catch (e) {} connectLiveSocket(modelIndex + 1); } }, 5000);
         liveSocket.onopen = () => {
             liveSocket.send(JSON.stringify({
                 setup: {
                     model: modelName,
-                    generationConfig: {
-                        responseModalities: ["AUDIO"],
-                        speechConfig: {
-                            voiceConfig: { prebuiltVoiceConfig: { voiceName: selectedVoiceName || "Zephyr" } }
-                        }
-                    },
+                    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: selectedVoiceName || "Zephyr" } } } },
                     systemInstruction: { parts: [{ text: getFullSystemPrompt() }] }
                 }
             }));
         };
-
         liveSocket.onmessage = async (event) => {
             if (!isCallActive) return;
             const textData = event.data instanceof Blob ? await event.data.text() : event.data;
             const msg = JSON.parse(textData);
-
             if (msg.setupComplete && !receivedSetupComplete) {
-                receivedSetupComplete = true;
-                if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; }
-                core.className = "neural-core";
-                status.innerText = "🟢 گوێم لێتە!";
-                startMicStreaming();
-                return;
+                receivedSetupComplete = true; if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; }
+                core.className = "neural-core"; status.innerText = "🟢 گوێم لێتە!"; startMicStreaming(); return;
             }
-
-            if (msg.serverContent?.interrupted) {
-                stopAllAudioPlayback();
-                liveTranscriptBuffer = "";
-                core.className = "neural-core";
-                status.innerText = "🟢 گوێم لێتە...";
-                return;
-            }
-
-            const parts = msg.serverContent?.modelTurn?.parts || [];
-            for (const part of parts) {
+            if (msg.serverContent?.interrupted) { stopAllAudioPlayback(); liveTranscriptBuffer = ""; core.className = "neural-core"; status.innerText = "🟢 گوێم لێتە..."; return; }
+            for (const part of (msg.serverContent?.modelTurn?.parts || [])) {
                 if (part.inlineData?.data) {
-                    if (!receivedSetupComplete) {
-                        receivedSetupComplete = true;
-                        if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; }
-                        startMicStreaming();
-                    }
+                    if (!receivedSetupComplete) { receivedSetupComplete = true; if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; } startMicStreaming(); }
                     playPCMChunk(part.inlineData.data);
                 }
                 if (part.text && !part.thought) liveTranscriptBuffer += part.text;
             }
-
             if (msg.serverContent?.turnComplete && liveTranscriptBuffer.trim()) {
                 const finalVoiceText = processModelReplyAndMemory(liveTranscriptBuffer.trim());
                 if (finalVoiceText) renderMessage("🤖 " + finalVoiceText, "ai");
-                const session = getActiveSession();
-                session.history.push({ role: "model", parts: [{ text: finalVoiceText || "فەرمانەکە جێبەجێ کرا." }] });
-                persistAllState();
-                liveTranscriptBuffer = "";
+                const session = getActiveSession(); session.history.push({ role: "model", parts: [{ text: finalVoiceText || "فەرمانەکە جێبەجێ کرا." }] });
+                persistAllState(); liveTranscriptBuffer = "";
             }
         };
-
-        liveSocket.onerror = () => {
-            if (!receivedSetupComplete && isCallActive) {
-                if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; }
-                connectLiveSocket(modelIndex + 1);
-            }
-        };
-
-        liveSocket.onclose = () => {
-            if (!isCallActive) return;
-            if (!receivedSetupComplete) {
-                if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; }
-                connectLiveSocket(modelIndex + 1);
-            }
-        };
+        liveSocket.onerror = () => { if (!receivedSetupComplete && isCallActive) { if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; } connectLiveSocket(modelIndex + 1); } };
+        liveSocket.onclose = () => { if (!isCallActive) return; if (!receivedSetupComplete) { if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; } connectLiveSocket(modelIndex + 1); } };
     }
 
     function startMicStreaming() {
         if (!audioCtx || !micStream || micProcessor) return;
         const source = audioCtx.createMediaStreamSource(micStream);
         micProcessor = audioCtx.createScriptProcessor(512, 1, 1);
-
         micProcessor.onaudioprocess = (e) => {
             if (!isCallActive || !liveSocket || liveSocket.readyState !== WebSocket.OPEN) return;
             const inputData = e.inputBuffer.getChannelData(0);
-            let sum = 0;
-            for (let i = 0; i < inputData.length; i++) sum += inputData[i] * inputData[i];
+            let sum = 0; for (let i = 0; i < inputData.length; i++) sum += inputData[i] * inputData[i];
             currentMicLevel = Math.sqrt(sum / inputData.length);
-
-            const pcm16k = downsampleBuffer(inputData, audioCtx.sampleRate, 16000);
-            const base64Pcm = floatTo16BitPCMBase64(pcm16k);
-
-            liveSocket.send(JSON.stringify({
-                realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: base64Pcm }] }
-            }));
+            liveSocket.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: floatTo16BitPCMBase64(downsampleBuffer(inputData, audioCtx.sampleRate, 16000)) }] } }));
         };
-
-        source.connect(micProcessor);
-        micProcessor.connect(audioCtx.destination);
+        source.connect(micProcessor); micProcessor.connect(audioCtx.destination);
     }
 
     function endLiveCall() {
-        isCallActive = false;
-        stopPoetryMusic();
+        isCallActive = false; stopPoetryMusic();
         if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; }
-        stopLiveCamera();
-        if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+        stopLiveCamera(); if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
         stopAllAudioPlayback();
         if (micProcessor) { try { micProcessor.disconnect(); } catch (e) {} micProcessor = null; }
         if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
