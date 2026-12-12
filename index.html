@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>دادە AI // HALWEST VAULT v40</title>
+    <title>دادە AI // HALWEST VAULT v42</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -259,7 +259,7 @@
             border-bottom-left-radius: 4px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
         }
         .ai::before {
-            content: "[DADA_AI // VAULT_v40]"; color: var(--cyan); font-size: 10.5px; font-weight: 700; display: block; margin-bottom: 5px; direction: ltr; text-align: left; font-family: monospace;
+            content: "[DADA_AI // VAULT_v42]"; color: var(--cyan); font-size: 10.5px; font-weight: 700; display: block; margin-bottom: 5px; direction: ltr; text-align: left; font-family: monospace;
         }
 
         .edited-file-box {
@@ -420,14 +420,14 @@
         <div class="logo-orb">دادە</div>
         <div>
             <h1>دادە AI</h1>
-            <span id="role-badge">VAULT // HALWEST v40</span>
+            <span id="role-badge">VAULT // HALWEST v42</span>
         </div>
     </div>
     <div class="actions">
         <button class="btn-icon btn-mode" id="brain-mode-btn" onclick="toggleBrainMode()" title="PRO / FAST">🧠 PRO</button>
         <button class="btn-icon" onclick="openToolkitModal('terminal')" title="سندوقی ئامرازەکان">🧰</button>
         <button class="btn-icon" onclick="cycleTheme()" title="گۆڕینی ڕەنگی سیستەم">🎨</button>
-        <button class="btn-icon" id="owner-share-btn" onclick="shareStealthGuestLink()" title="ناردنی لینکی ئامادە بۆ خەڵک (بەبێ ئاشکراکردنی نهێنییەکانت)">🔗</button>
+        <button class="btn-icon" id="owner-share-btn" onclick="shareStealthGuestLink()" title="ناردنی لینکی ئامادە بۆ خەڵک">🔗</button>
         <button class="btn-icon" onclick="openIpModal()" title="ڕاداری IP و ماپ">🌐</button>
         <button class="btn-icon" id="owner-mem-btn" onclick="openMemoryModal()" title="یادگەی شەخسی">☁️</button>
         <button class="btn-icon btn-img" onclick="openImageModal()" title="وێنەی 4K">4K</button>
@@ -608,10 +608,10 @@
 <!-- پەنجەرەی ڕێکخستن -->
 <div id="modal" class="modal">
     <div class="modal-box">
-        <h3 style="color: var(--hacker);">⚙️ [ڕێکخستنی دادە AI // VAULT v40]</h3>
+        <h3 style="color: var(--hacker);">⚙️ [ڕێکخستنی دادە AI // VAULT v42]</h3>
         
-        <label>🔑 کلیلی Gemini API (بە شێوەی هەمیشەیی پاشەکەوت دەبێت و جارێکی تر داوای ناکات):</label>
-        <input type="password" id="api-key-input" style="direction:ltr;" placeholder="AIzaSy...">
+        <label>🔑 کلیلی Gemini API (تەنها یەک جار داخل دەکرێت و بۆ هەمیشە دەمێنێتەوە):</label>
+        <input type="text" id="api-key-input" style="direction:ltr; font-family:monospace;" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="AIzaSy...">
         <button class="btn-icon" style="width:100%; color:var(--danger); border-color:var(--danger); margin-bottom:6px;" onclick="wipeStoredKey()">🗑️ سڕینەوەی کلیل لەم ئامێرە</button>
 
         <label>🎙️ دەنگی دادە AI لە کاتی LIVE:</label>
@@ -649,8 +649,12 @@
 
 <script>
     // =========================================================================
-    // سیستەمی پاشەکەوتکردنی هەمیشەیی (Multi-Layer Vault: IndexedDB + LocalStorage + Cookie)
+    // 1. سیستەمی پاشەکەوتکردنی هەمیشەیی 5-قاتی (URL Hash + IndexedDB + LocalStorage + Cookie + Cache API)
     // =========================================================================
+    if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+    }
+
     function sanitizeAsciiKey(raw) {
         if (!raw) return "";
         return String(raw).replace(/[^\x21-\x7E]/g, "").trim();
@@ -691,7 +695,23 @@
         } catch (e) { return ""; }
     }
 
-    // IndexedDB بۆ ئەوەی Safari هەرگیز کلیلەکە نەسڕێتەوە
+    // پاشەکەوت لە Cache API (تەنانەت لە Safari iOS کاتێک دادەخرێت و دەکرێتەوە دەمێنێتەوە)
+    async function saveToCacheStorage(val) {
+        try {
+            if (!("caches" in window)) return;
+            const cache = await caches.open("dada-ai-vault-cache-v1");
+            await cache.put("/vault-key", new Response(val || ""));
+        } catch (e) {}
+    }
+    async function loadFromCacheStorage() {
+        try {
+            if (!("caches" in window)) return "";
+            const cache = await caches.open("dada-ai-vault-cache-v1");
+            const res = await cache.match("/vault-key");
+            return res ? (await res.text()) : "";
+        } catch (e) { return ""; }
+    }
+
     function saveToIndexedDB(keyName, val) {
         return new Promise((resolve) => {
             try {
@@ -731,20 +751,22 @@
         });
     }
 
-    // پشکنینی دۆخی میوان لە رێگەی URL Hash (#g=...) یان ?guest=1
+    // پشکنینی URL Hash بۆ هەردوو دۆخی سەرۆک (#k=...) و میوان (#g=...)
     const hashStr = window.location.hash || "";
     const hashParams = new URLSearchParams(hashStr.startsWith("#") ? hashStr.slice(1) : hashStr);
     const urlParams = new URLSearchParams(window.location.search);
+    const embeddedOwnerToken = hashParams.get("k") || "";
     const embeddedGuestToken = hashParams.get("g") || "";
     const guestMaxQuota = parseInt(hashParams.get("q") || "25", 10) || 25;
     const isGuestSession = Boolean(embeddedGuestToken) || urlParams.get("guest") === "1";
 
-    // خوێندنەوەی کلیل لە هەموو سەرچاوەکانەوە تا هەرگیز داوای نەکاتەوە
     let apiKey = "";
     if (embeddedGuestToken) {
         apiKey = vaultDecrypt(embeddedGuestToken);
+    } else if (embeddedOwnerToken) {
+        apiKey = vaultDecrypt(embeddedOwnerToken);
     } else {
-        const lsKey = localStorage.getItem("halwest_vault_key") || localStorage.getItem("halwest_shield_key") || "";
+        const lsKey = localStorage.getItem("halwest_vault_key") || localStorage.getItem("halwest_shield_key") || localStorage.getItem("halwest_api_key") || "";
         const ckKey = getPersistentCookie("halwest_vkey");
         apiKey = vaultDecrypt(lsKey || ckKey);
     }
@@ -789,7 +811,7 @@
     let poetryMusicTimer = null;
     let activeReminderTimer = null;
 
-    let cachedTextModels = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.0-flash"];
+    let cachedTextModels = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
     let cachedGeminiImageModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation", "gemini-2.0-flash"];
     let cachedLiveModels = [
         "models/gemini-2.5-flash-native-audio-preview-12-2025",
@@ -797,18 +819,31 @@
         "models/gemini-2.0-flash-exp"
     ];
 
-    // پشکنینی پشکی ڕۆژانەی میوان (بۆ ئەوەی پشکەکەی تۆ تەواو نەکات)
+    function syncOwnerVaultEverywhere(rawKey) {
+        if (!rawKey || isGuestSession) return;
+        const enc = vaultEncrypt(rawKey);
+        try { localStorage.setItem("halwest_vault_key", enc); } catch (e) {}
+        try { localStorage.setItem("halwest_shield_key", enc); } catch (e) {}
+        setPersistentCookie("halwest_vkey", enc);
+        saveToIndexedDB("halwest_vault_key", enc);
+        saveToCacheStorage(enc);
+        // خستنە ناو URL Hash تا تەنانەت ئەگەر Safari هەموو بیرگەکانیش بسڕێتەوە، کلیلەکە هەر بمێنێتەوە
+        try {
+            if (!window.location.hash.includes("k=")) {
+                history.replaceState(null, "", window.location.pathname + "#k=" + encodeURIComponent(enc));
+            }
+        } catch (e) {}
+    }
+
     function checkAndConsumeGuestQuota() {
         if (!isGuestSession) return true;
-        // ئەگەر میوانەکە کلیلی خۆی دانابوو، بێ سنوورە
         const ownGuestKey = vaultDecrypt(localStorage.getItem("halwest_guest_own_key") || "");
         if (ownGuestKey && ownGuestKey.startsWith("AIza")) return true;
-
         const today = new Date().toISOString().slice(0, 10);
         const quotaKey = "halwest_gq_" + today;
         const used = parseInt(localStorage.getItem(quotaKey) || "0", 10);
         if (used >= guestMaxQuota) {
-            renderMessage(`⚠️ پشکی ڕۆژانەی میوان (${guestMaxQuota} نامە) تەواو بووە. دەتوانیت لە ⚙️ کلیلی APIـی خۆت دابنێیت بۆ بەکارهێنانی بێ سنوور.`, "ai");
+            renderMessage(`⚠️ پشکی ڕۆژانەی میوان (${guestMaxQuota} نامە) تەواو بووە. دەتوانیت لە ⚙️ کلیلی APIـی خۆت دابنێیت.`, "ai");
             return false;
         }
         localStorage.setItem(quotaKey, String(used + 1));
@@ -827,22 +862,24 @@
         if (isGuestSession) {
             return `تۆ زیرەکی دەستکردی پڕۆفیشناڵیت بە ناوی «دادە AI» (Dada AI) کە لەلایەن «هەڵوێست» (HALWEST)ـەوە دروست کراویت.
             ١. بە ڕێزەوە بە «بەڕێز» وەڵامی بەکارهێنەر بدەرەوە و وەڵامەکانت ورد و پڕۆفیشناڵ بن.
-            ٢. **پاراستنی نهێنیی سەرۆک هەڵوێست:** تۆ هیچ کلیل، زانیاریی شەخسی، یادگە، یان دەسەڵاتێکی تێلێگرامی خاوەنەکەتت لەم دۆخەدا نییە و هەرگیز باسی زانیاریی شەخسیی خاوەنەکەت مەکە.
-            ٣. **دەستکاریکردنی فایل:** هەر کاتێک بەکارهێنەر فایلێکی نارد و داوای دەستکاریکردنی کرد، تەواوی فایلە نوێیەکە لە ناو ئەم تاگەدا دابنێ:
+            ٢. هەر کاتێک بەکارهێنەر فایلێکی نارد و داوای دەستکاریکردن یان لابردن و زیادکردنی بەشێکی کرد، تەواوی فایلە نوێیەکە لە ناو ئەم تاگەدا دابنێ:
                [[EDITED_FILE: ناوی_فایلەکە]]
                ناوەڕۆکی_فایلە_دەستکاریکراوەکە
                [[/EDITED_FILE]]
-            ٤. **شیعر بە میوزیکەوە:** [[PLAY_MUSIC]].`;
+            ٣. شیعر بە میوزیکەوە: [[PLAY_MUSIC]].`;
         }
 
         let prompt = `تۆ زیرەکی دەستکردی باڵا و پڕۆفیشناڵیت بە ناوی «دادە AI» (Dada AI). دروستکەر و سەرۆکی تۆ «هەڵوێست»ە (HALWEST).
         یاساکانی سەرۆک هەڵوێست:
         ١. لە هەموو وەڵامێکدا تەنها بە «سەرۆک» بانگی بکە.
-        ٢. **دەستکاریکردنی ڕاستەوخۆی فایل و تێکەڵکردنی دوو فایل:** هەر کاتێک سەرۆک فایلێک (یان دوو فایل) بنێرێت و بڵێت دەستکاری بکە یان تێکەڵیان بکە، تەواوی ناوەڕۆکی فایلە دەستکاریکراوەکە بە هەمان ناو و پاشگر لە ناو ئەم تاگەدا دابنێ تا یەکسەر وەک فایل دایبگرێتەوە:
-           [[EDITED_FILE: ناوی_فایلەکە_بە_پاشگرەوە]]
-           تەواوی_ناوەڕۆکی_فایلە_دەستکاریکراوەکە_لێرە
-           [[/EDITED_FILE]]
-        ٣. **دروستکردنی وێبسایت و مینیۆی تەواو:** کۆدی تەواوی HTML/CSS/JS لە ناو بلوکی \`\`\`html ... \`\`\` دابنێ تا دوگمەی ▶️ RUNـی لەسەر دەرکەوێت.
+        ٢. **خوێندنەوە و دەستکاریکردنی هەموو جۆرە فایلێک و ناردنەوەی:** هەر کاتێک سەرۆک هەر فایلێک بنێرێت (کۆد، دەق، JSON، XML، Swift، Logos \`.xm\`، یان زانیارییە دەرهێنراوەکانی ناو باینەری) و بڵێت فلان بەش لابدە یان فلان شت زیاد بکە:
+           - بە وردی فایلەکە بخوێنەرەوە و گۆڕانکارییە داواکراوەکان جێبەجێ بکە.
+           - ئەگەر فایلەکە کۆدی سەرچاوە یان دەق بوو، تەواوی ناوەڕۆکی فایلە نوێیەکە بە هەمان ناو لە ناو ئەم تاگەدا دابنێ تا یەکسەر وەک فایل دایبگرێتەوە:
+             [[EDITED_FILE: ناوی_فایلەکە_بە_پاشگرەوە]]
+             تەواوی_ناوەڕۆکی_فایلە_دەستکاریکراوەکە_لێرە
+             [[/EDITED_FILE]]
+           - ئەگەر فایلەکە باینەری کۆمپایڵکراو بوو، هەموو کلاس، مێسۆد، سترینگ و پێکهاتە ناوەکییەکانی شیکار بکە و کۆدی سەرچاوە دەستکاریکراوەکەی (\`.xm\` یان \`.m\`) لە ناو \`[[EDITED_FILE: ...]]\` بۆ بنێرەوە.
+        ٣. **دروستکردنی وێبسایت و مینیۆی تەواو:** کۆدی تەواوی HTML/CSS/JS بە دیزاینی مۆدێرن (Tailwind CSS CDN و فۆنتی کوردی) لە ناو بلوکی \`\`\`html ... \`\`\` دابنێ تا دوگمەی ▶️ RUNـی لەسەر دەرکەوێت.
         ٤. **پۆستکردن لە چەناڵی تێلێگرام:** [[TG_POST: دەقی_پۆستەکە]]
         ٥. **شیعر بە میوزیکەوە:** [[PLAY_MUSIC]]
         ٦. **پشکنەری ئۆتۆمبێل، تابلۆ و QR لە کامێرا:** لە کاتی LIVE کاتێک کامێرا دەکرێتەوە، ئەگەر ئۆتۆمبێل یان تابلۆ یان QR Code بینرا، ڕاستەوخۆ بیخوێنەرەوە و شیکاری بکە.
@@ -894,7 +931,6 @@
         }, 65);
     }
 
-    // --- ناردنی لینکی ئامادە بۆ خەڵک (بەبێ داواکردنی کلیل و بەبێ ئاشکراکردنی نهێنییەکانت) ---
     async function shareStealthGuestLink() {
         const cleanKey = getActiveApiKey();
         if (!cleanKey) {
@@ -903,25 +939,12 @@
             return;
         }
         const baseUrl = window.location.origin + window.location.pathname;
-        // بەکارهێنانی Hash (#g=...) تا کلیلەکە کۆدکراو بێت و سنووری ڕۆژانەش لەسەر میوان هەبێت
         const guestLink = `${baseUrl}#g=${encodeURIComponent(vaultEncrypt(cleanKey))}&q=${ownerGuestQuota}`;
-
-        renderMessage(`🛡️ **لینکی ئامادە و پارێزراو بۆ خەڵک (Guest Access Link):**\n\n* **بەکارهێنانی یەکسەر:** هەر کەسێک ئەم لینکە بکاتەوە، دادە AI ڕاستەوخۆ لای ئیش دەکات **بەبێ ئەوەی داوای کلیل بکات**.\n* **پاراستنی تەواوی تۆ:** یادگە شەخسییەکانت، پڕۆفایلەکەت، تێلێگرامەکەت، و پاسکۆدەکەت **بە تەواوی قفڵ کراون** و میوان ناتوانێت بیانبینێت.\n* **پاراستنی پشکەکەت:** هەر میوانێک ڕۆژانە تەنها **${ownerGuestQuota} نامە** دەتوانێت بنێرێت تا هیچ کێشەیەک بۆ تۆ دروست نەکات.`, "ai");
-
+        renderMessage(`🛡️ **لینکی ئامادە و پارێزراو بۆ خەڵک (Guest Access Link):**\n\n* **بەکارهێنانی یەکسەر:** بێ داواکردنی کلیل کار دەکات.\n* **سنووری ڕۆژانە:** هەر میوانێک ڕۆژانە تەنها **${ownerGuestQuota} نامە** دەتوانێت بنێرێت.`, "ai");
         if (navigator.share) {
-            try {
-                await navigator.share({
-                    title: "دادە AI // HALWEST",
-                    text: "زیرەکی دەستکردی دادە AI:",
-                    url: guestLink
-                });
-                return;
-            } catch (e) {}
+            try { await navigator.share({ title: "دادە AI // HALWEST", text: "زیرەکی دەستکردی دادە AI:", url: guestLink }); return; } catch (e) {}
         }
-        try {
-            await navigator.clipboard.writeText(guestLink);
-            alert("لینکە ئامادە و پارێزراوەکە کۆپی کرا سەرۆک!");
-        } catch (e) {}
+        try { await navigator.clipboard.writeText(guestLink); alert("لینکە ئامادەکە کۆپی کرا سەرۆک!"); } catch (e) {}
     }
 
     async function wipeStoredKey() {
@@ -932,6 +955,8 @@
         localStorage.removeItem("halwest_guest_own_key");
         setPersistentCookie("halwest_vkey", "");
         await saveToIndexedDB("halwest_vault_key", "");
+        await saveToCacheStorage("");
+        try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
         document.getElementById("api-key-input").value = "";
         alert("کلیلەکە لە هەموو بیرگەکان سڕایەوە ✓");
     }
@@ -1143,7 +1168,7 @@
         const iosMatch = ua.match(/OS (\d+)_(\d+)/);
         const iosVer = iosMatch ? `${iosMatch[1]}.${iosMatch[2]}` : "iOS";
         const card = document.createElement("div"); card.className = "msg ai";
-        card.innerHTML = `<b>🛡️ ڕاپۆرتی پشکنینی ئاسایش:</b><div class="sec-card"><div class="ip-grid"><div class="ip-field"><span>دۆخی ڤایرۆس</span><b style="color:var(--hacker);">پاکە ✓</b></div><div class="ip-field"><span>Vault Storage</span><b style="color:var(--hacker);">چالاکە ✓</b></div><div class="ip-field"><span>سیستەم</span><b>${isIOS ? "iPhone (" + iosVer + ")" : "Mobile OS"}</b></div><div class="ip-field"><span>پەیوەندی</span><b>${isHttps ? "HTTPS ✓" : "Local"}</b></div></div></div>`;
+        card.innerHTML = `<b>🛡️ ڕاپۆرتی پشکنینی ئاسایش:</b><div class="sec-card"><div class="ip-grid"><div class="ip-field"><span>دۆخی ڤایرۆس</span><b style="color:var(--hacker);">پاکە ✓</b></div><div class="ip-field"><span>Vault Storage</span><b style="color:var(--hacker);">5-Layer Active ✓</b></div><div class="ip-field"><span>سیستەم</span><b>${isIOS ? "iPhone (" + iosVer + ")" : "Mobile OS"}</b></div><div class="ip-field"><span>پەیوەندی</span><b>${isHttps ? "HTTPS ✓" : "Local"}</b></div></div></div>`;
         box.appendChild(card); box.scrollTop = box.scrollHeight;
     }
 
@@ -1270,7 +1295,7 @@
 
     const KNOWN_APPS = [
         { id: "tiktok", name: "TikTok", regex: /(تیکتۆک|tiktok)/i, scheme: "snssdk1233://", webUrl: "https://www.tiktok.com" },
-        { id: "youtube", name: "YouTube", regex: /(یوتیوب|youtube)/i, scheme: "youtube://", webUrl: "https://m.youtube.com" },
+        { id: "youtube", name: "YouTube", regex: /(یوتیوب|یەتوب|youtube)/i, scheme: "youtube://", webUrl: "https://m.youtube.com" },
         { id: "instagram", name: "Instagram", regex: /(ئینستا|instagram)/i, scheme: "instagram://app", webUrl: "https://www.instagram.com" },
         { id: "telegram", name: "Telegram", regex: /(تێلێگرام|telegram)/i, scheme: "tg://", webUrl: "https://web.telegram.org" },
         { id: "whatsapp", name: "WhatsApp", regex: /(واتسئاپ|whatsapp)/i, scheme: "whatsapp://", webUrl: "https://web.whatsapp.com" }
@@ -1296,8 +1321,8 @@
 
     function getOrderedTextModels() {
         return isProBrainMode
-            ? [...new Set(["gemini-2.5-pro", "gemini-2.5-flash", ...cachedTextModels])]
-            : [...new Set(["gemini-2.5-flash", "gemini-2.0-flash", ...cachedTextModels])];
+            ? [...new Set(["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", ...cachedTextModels])]
+            : [...new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", ...cachedTextModels])];
     }
 
     async function discoverActiveModels() {
@@ -1387,14 +1412,17 @@
         setupPWAAssets();
         updateBrainModeUI();
 
-        // خوێندنەوەی کلیل لە IndexedDB ئەگەر لە localStorage سڕابووەوە (چارەسەری یەکجارەکیی iOS Safari)
-        if (!isGuestSession && !apiKey) {
-            const idbEnc = await loadFromIndexedDB("halwest_vault_key");
-            const recovered = vaultDecrypt(idbEnc);
-            if (recovered && recovered.startsWith("AIza")) {
-                apiKey = recovered;
-                localStorage.setItem("halwest_vault_key", idbEnc);
-                setPersistentCookie("halwest_vkey", idbEnc);
+        if (!isGuestSession) {
+            if (!apiKey) {
+                const idbEnc = await loadFromIndexedDB("halwest_vault_key");
+                const cacheEnc = idbEnc ? "" : await loadFromCacheStorage();
+                const recovered = vaultDecrypt(idbEnc || cacheEnc);
+                if (recovered && recovered.startsWith("AIza")) {
+                    apiKey = recovered;
+                }
+            }
+            if (apiKey) {
+                syncOwnerVaultEverywhere(apiKey);
             }
         }
 
@@ -1408,13 +1436,14 @@
             document.getElementById("pin-screen").style.display = "flex";
         }
 
+        renderTabs();
+        renderActiveChat();
+
         if (!getActiveApiKey()) {
             openSettings();
         } else {
             discoverActiveModels();
         }
-        renderTabs();
-        renderActiveChat();
     });
 
     function renderTabs() {
@@ -1445,8 +1474,8 @@
         const current = getActiveSession();
         if (current.history.length === 0) {
             renderMessage(isGuestSession
-                ? `بەخێربێیت بۆ **دادە AI** (دروستکراوی **HALWEST**).\n\n* سیستەمەکە ئامادەیە و دەتوانیت ڕاستەوخۆ پرسیار بکەیت، وێنەی **4K** دروست بکەیت، فایل باربکەیت بۆ دەستکاری، یان دوگمەی **🤖 LIVE** بەکاربهێنیت.`
-                : `فەرموو **سەرۆک هەڵوێست**، سیستەمی **دادە AI [VAULT v40]** ئامادەیە:\n\n* **🔐 پاشەکەوتکردنی هەمیشەیی کلیل (3-Layer Vault):** کلیلەکەت لە ناو IndexedDB + LocalStorage + Cookie هەڵدەگیرێت تا جارێکی تر داوای کلیل نەکاتەوە.\n* **🔗 ناردنی لینکی ئامادە بۆ خەڵک (دوگمەی 🔗):** دەتوانیت لینکەکە بنێریت بۆ هەر کەسێک تا بێ داواکردنی کلیل سوودی لێ وەربگرێت، لە کاتێکدا یادگە، تێلێگرام، و زانیارییە شەخسییەکانت بە تەواوی قفڵ کراون و سنووری ڕۆژانەش پشکەکەت دەپارێزێت.`, "ai");
+                ? `بەخێربێیت بۆ **دادە AI** (دروستکراوی **HALWEST**).\n\n* سیستەمەکە ئامادەیە و دەتوانیت پرسیار بکەیت، وێنەی **4K** دروست بکەیت، فایل باربکەیت بۆ دەستکاری، یان دوگمەی **🤖 LIVE** بەکاربهێنیت.`
+                : `فەرموو **سەرۆک هەڵوێست**، سیستەمی **دادە AI [VAULT v42]** ئامادەیە:\n\n* **🔐 کلیل تەنها یەک جار داخل دەکرێت (5-Layer Persistent Vault):** کلیلەکەت لە ناو URL Hash + Cache Storage + IndexedDB + LocalStorage + Cookie هەڵدەگیرێت؛ تەنانەت ئەگەر Safari دابخەیت و بێیتەوە هەرگیز داوای ناکاتەوە.\n* **📂 خوێندنەوە و دەستکاریکردنی هەموو جۆرە فایلێک و داگرتنەوەی.**\n* **🎨 دروستکردنی وێنەی Ultra-HD بە Gemini & Imagen 3.**`, "ai");
         } else {
             current.history.forEach(item => {
                 const txt = item.parts?.[0]?.text || "";
@@ -1456,9 +1485,10 @@
     }
 
     function openSettings() {
-        const hasKey = Boolean(getActiveApiKey());
-        document.getElementById("api-key-input").value = "";
-        document.getElementById("api-key-input").placeholder = hasKey ? "•••••••••••••••••••••••• (کلیل پاشەکەوت کراوە ✓)" : "AIzaSy... (کلیلەکەت لێرە بنووسە)";
+        const activeK = getActiveApiKey();
+        const inp = document.getElementById("api-key-input");
+        inp.value = activeK ? activeK : "";
+        inp.placeholder = "AIzaSy... (کلیلەکەت لێرە بنووسە)";
         document.getElementById("voice-select-input").value = selectedVoiceName;
         if (!isGuestSession) {
             document.getElementById("guest-quota-input").value = ownerGuestQuota;
@@ -1474,15 +1504,11 @@
     async function saveSettings() {
         const typedKey = sanitizeAsciiKey(document.getElementById("api-key-input").value);
         if (typedKey) {
-            const encrypted = vaultEncrypt(typedKey);
             if (isGuestSession) {
-                localStorage.setItem("halwest_guest_own_key", encrypted);
+                localStorage.setItem("halwest_guest_own_key", vaultEncrypt(typedKey));
             } else {
                 apiKey = typedKey;
-                localStorage.setItem("halwest_vault_key", encrypted);
-                localStorage.setItem("halwest_shield_key", encrypted);
-                setPersistentCookie("halwest_vkey", encrypted);
-                await saveToIndexedDB("halwest_vault_key", encrypted);
+                syncOwnerVaultEverywhere(typedKey);
             }
         }
         selectedVoiceName = document.getElementById("voice-select-input").value || "Zephyr";
@@ -1525,10 +1551,44 @@
         if (btnElement) btnElement.innerText = oldText;
     }
 
-    async function readLargeFileUpTo100MB(file, userQuery = "") {
+    function extractReadableStringsFromBinary(arrayBuffer, maxStrings = 900) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const strings = [];
+        let current = "";
+        for (let i = 0; i < bytes.length; i++) {
+            const b = bytes[i];
+            if (b >= 32 && b <= 126) {
+                current += String.fromCharCode(b);
+            } else {
+                if (current.length >= 5) {
+                    strings.push(current);
+                    if (strings.length >= maxStrings) break;
+                }
+                current = "";
+            }
+        }
+        return strings.join("\n");
+    }
+
+    async function readUniversalFileSmartly(file, userQuery = "") {
         const MAX_BYTES = 100 * 1024 * 1024;
         if (file.size > MAX_BYTES) throw new Error("قەبارەی فایلەکە لە 100MB زیاترە.");
-        if (file.size <= 2 * 1024 * 1024) return await file.text();
+
+        const lowerName = file.name.toLowerCase();
+        const isLikelyBinary = /\.(dylib|so|dll|exe|bin|macho|o|a|ipa|zip|dat)$/i.test(lowerName);
+
+        if (isLikelyBinary) {
+            const slice = file.slice(0, Math.min(file.size, 8 * 1024 * 1024));
+            const buf = await slice.arrayBuffer();
+            const extractedSymbols = extractReadableStringsFromBinary(buf, 1100);
+            const sizeKB = (file.size / 1024).toFixed(1);
+            return `[Binary Inspection: ${file.name} (${sizeKB} KB) — Extracted Classes, Methods, URLs & Strings]:\n\n${extractedSymbols}`;
+        }
+
+        if (file.size <= 2 * 1024 * 1024) {
+            return await file.text();
+        }
+
         const keywords = (userQuery || "").split(/[\s,.:;()\[\]{}]+/).filter(w => w.length >= 3);
         const CHUNK_SIZE = 2 * 1024 * 1024;
         let offset = 0, collectedSnippets = [], firstChunkSample = "";
@@ -1645,8 +1705,8 @@
             const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`, {
                 method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    contents: [{ parts: [{ text: `Translate and expand this Kurdish image request "${kurdishPrompt}" into a rich, masterpiece 8K photorealistic English image prompt (cinematic lighting, ultra-detailed textures, vivid colors, zero text/watermarks). Return ONLY the English prompt (max 35 words).` }] }],
-                    generationConfig: { temperature: 0.4, maxOutputTokens: 80, thinkingConfig: { thinkingBudget: 0 } }
+                    contents: [{ parts: [{ text: `Convert this Kurdish image prompt "${kurdishPrompt}" into an ultra-detailed, photorealistic, masterpiece English prompt for Imagen 3 / Gemini Image (8k resolution, dramatic lighting, hyper-detailed textures, sharp focus, no text/watermarks). Return ONLY the English prompt.` }] }],
+                    generationConfig: { temperature: 0.4, maxOutputTokens: 100, thinkingConfig: { thinkingBudget: 0 } }
                 })
             });
             const data = await res.json();
@@ -1669,13 +1729,13 @@
         renderMessage(userLabel, "user");
         session.history.push({ role: "user", parts: [{ text: userLabel }] });
 
-        const loading = document.createElement("div"); loading.className = "msg ai"; loading.innerText = "⚡ دروستکردنی وێنەی Ultra-HD...";
+        const loading = document.createElement("div"); loading.className = "msg ai"; loading.innerText = "⚡ دروستکردنی وێنە بە هێزی Gemini & Imagen 3...";
         document.getElementById("chat-box").appendChild(loading); document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
 
         const englishPrompt = await enhanceImagePromptFast(promptText);
-        const finishWithSavedImage = (imgUrl) => {
+        const finishWithSavedImage = (imgUrl, engineName) => {
             const sec = ((performance.now() - t0) / 1000).toFixed(1);
-            const caption = `وێنەکەت بە کوالێتیی Ultra-HD و بێ لۆگۆ لە **${sec} چرکەدا** ئامادە کرا:`;
+            const caption = `وێنەکەت بە کوالێتیی **Ultra-HD (${engineName})** لە **${sec} چرکەدا** ئامادە کرا:`;
             loading.remove(); renderMessage(caption, "ai", imgUrl);
             session.history.push({ role: "model", parts: [{ text: caption }], imageUrl: imgUrl }); persistAllState();
         };
@@ -1688,16 +1748,38 @@
                 });
                 const data = await res.json();
                 const imgPart = (data.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
-                if (res.ok && imgPart) { finishWithSavedImage(`data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`); return; }
+                if (res.ok && imgPart) {
+                    finishWithSavedImage(`data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`, "Gemini Image");
+                    return;
+                }
             } catch (e) {}
         }
-        for (const fbModel of ["turbo", "flux"]) {
+
+        for (const imagenModel of ["imagen-3.0-generate-002", "imagen-3.0-generate-001"]) {
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${imagenModel}:predict?key=${encodeURIComponent(cleanKey)}`, {
+                    method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        instances: [{ prompt: englishPrompt }],
+                        parameters: { sampleCount: 1, aspectRatio: "1:1" }
+                    })
+                });
+                const data = await res.json();
+                const b64 = data.predictions?.[0]?.bytesBase64Encoded;
+                if (res.ok && b64) {
+                    finishWithSavedImage(`data:image/png;base64,${b64}`, "Imagen 3");
+                    return;
+                }
+            } catch (e) {}
+        }
+
+        for (const fbModel of ["flux", "turbo"]) {
             try {
                 const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(englishPrompt)}?model=${fbModel}&width=1024&height=1024&seed=${Math.floor(Math.random() * 99999999)}&nologo=true`;
                 const imgRes = await fetch(url);
                 if (imgRes.ok) {
                     const blob = await imgRes.blob();
-                    if (blob.size > 3000) { const reader = new FileReader(); reader.onloadend = () => finishWithSavedImage(reader.result); reader.readAsDataURL(blob); return; }
+                    if (blob.size > 3000) { const reader = new FileReader(); reader.onloadend = () => finishWithSavedImage(reader.result, "Flux HD"); reader.readAsDataURL(blob); return; }
                 }
             } catch (e) {}
         }
@@ -1755,9 +1837,9 @@
                 const sizeMB = (attachedObj.fileObject.size / (1024 * 1024)).toFixed(2);
                 displayLabel = (rawText ? rawText + "\n" : "") + `📂 [${attachedObj.name} — ${sizeMB} MB]`;
                 historyLabel = displayLabel;
-                const smartExtracted = await readLargeFileUpTo100MB(attachedObj.fileObject, text);
-                const editHint = `(تێبینی: ناوی ڕەسەنی ئەم فایلە "${attachedObj.name}"ـە. ئەگەر داوای دەستکاریکردن کرا، تەواوی فایلە نوێیەکە لە ناو تاگی [[EDITED_FILE: ${attachedObj.name}]] ... [[/EDITED_FILE]] دابنێ.)`;
-                userParts.push({ text: `${text || "ئەم فایلەم بۆ بخوێنەرەوە:"}\n${editHint}\n\n--- FILE: ${attachedObj.name} ---\n${smartExtracted}\n--- EOF ---` });
+                const smartExtracted = await readUniversalFileSmartly(attachedObj.fileObject, text);
+                const editHint = `(تێبینی گرنگ: ناوی ڕەسەنی فایلەکە "${attachedObj.name}"ـە. هەموو ناوەڕۆک و پێکهاتەکەی بخوێنەرەوە. ئەگەر داوای دەستکاریکردن، لابردن، یان زیادکردنی هەر شتێک کرا، تەواوی فایلە نوێیەکە لە ناو تاگی [[EDITED_FILE: ${attachedObj.name}]] ... [[/EDITED_FILE]] دابنێ تا یەکسەر داونلۆد بکرێت.)`;
+                userParts.push({ text: `${text || "ئەم فایلەم بە وردی بۆ بخوێنەرەوە و شیکاری بکە:"}\n${editHint}\n\n--- FILE: ${attachedObj.name} ---\n${smartExtracted}\n--- EOF ---` });
             }
         }
         if (text && (!attachedObj || attachedObj.base64)) userParts.push({ text: text });
@@ -1765,7 +1847,7 @@
 
         renderMessage(displayLabel, "user", previewImg);
         const loading = document.createElement("div"); loading.className = "msg ai";
-        loading.innerText = attachedObj ? "⚙️ خەریکی خوێندنەوە و شیکارکردنی فایلەکەم..." : (isProBrainMode ? "🧠 شیکارکردنی قووڵ..." : "⚡ وەڵامدانەوەی خێرا...");
+        loading.innerText = attachedObj ? "⚙️ خەریکی خوێندنەوەی وردی فایلەکە و جێبەجێکردنی گۆڕانکارییەکانم..." : (isProBrainMode ? "🧠 شیکارکردنی قووڵ..." : "⚡ وەڵامدانەوەی خێرا...");
         document.getElementById("chat-box").appendChild(loading); document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
 
         const cleanHistoryForApi = session.history.slice(-16).map(h => ({ role: h.role, parts: h.parts }));
@@ -1820,7 +1902,7 @@
             };
             reader.readAsDataURL(file);
         } else {
-            const content = await readLargeFileUpTo100MB(file, "");
+            const content = await readUniversalFileSmartly(file, "");
             renderMessage(`📂 [نێردرا بۆ LIVE — ${sizeMB} MB]: ${file.name}`, "user");
             liveSocket.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `فایلی (${file.name}) نێردرا:\n\n${content.substring(0, 16000)}\n\nیەکسەر شیکاری بکە.` }] }], turnComplete: true } }));
             status.innerText = "🔵 دادە AI فایلەکە دەخوێنێتەوە...";
