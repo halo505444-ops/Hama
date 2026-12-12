@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>دادە AI // HALWEST VAULT v42</title>
+    <title>دادە AI // HALWEST VAULT v43</title>
     
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -94,20 +94,21 @@
         header {
             background: rgba(4, 10, 7, 0.92);
             backdrop-filter: blur(14px);
-            padding: 7px 9px;
+            padding: 6px 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid var(--border);
             box-shadow: 0 4px 24px var(--hacker-glow);
             z-index: 20;
+            gap: 4px;
         }
-        .brand { display: flex; align-items: center; gap: 7px; }
+        .brand { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
         .logo-orb {
-            width: 34px; height: 34px; border-radius: 9px;
+            width: 32px; height: 32px; border-radius: 9px;
             background: #020804; border: 1.5px solid var(--hacker);
             color: var(--hacker); font-weight: 900; display: flex; align-items: center; justify-content: center;
-            font-size: 12px; position: relative; box-shadow: 0 0 12px var(--hacker-glow);
+            font-size: 11px; position: relative; box-shadow: 0 0 12px var(--hacker-glow);
         }
         .logo-orb::after {
             content: ""; position: absolute; inset: -3px; border-radius: 11px;
@@ -115,17 +116,19 @@
         }
         @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        .brand h1 { font-size: 14px; font-weight: 900; color: var(--hacker); text-shadow: 0 0 10px var(--hacker-glow); }
-        .brand span { font-size: 8.5px; color: var(--cyan); display: block; direction: ltr; text-align: right; font-family: monospace; }
+        .brand h1 { font-size: 13px; font-weight: 900; color: var(--hacker); text-shadow: 0 0 10px var(--hacker-glow); }
+        .brand span { font-size: 8px; color: var(--cyan); display: block; direction: ltr; text-align: right; font-family: monospace; }
         
-        .actions { display: flex; gap: 3px; align-items: center; flex-wrap: nowrap; }
+        .actions { display: flex; gap: 2.5px; align-items: center; overflow-x: auto; }
+        .actions::-webkit-scrollbar { display: none; }
         .btn-icon {
             background: rgba(8, 18, 12, 0.92); border: 1px solid var(--border);
-            color: var(--hacker); padding: 5px 6px; border-radius: 7px; cursor: pointer; font-size: 11px;
+            color: var(--hacker); padding: 4px 5.5px; border-radius: 7px; cursor: pointer; font-size: 10.5px; flex-shrink: 0;
         }
         .btn-icon:active { transform: scale(0.94); }
         .btn-mode { border-color: var(--gold); color: var(--gold); font-weight: 700; }
         .btn-img { border-color: var(--cyan); color: var(--cyan); font-weight: 700; }
+        .btn-vid { border-color: #ff9900; color: #ff9900; font-weight: 800; }
         .btn-call {
             background: rgba(0, 255, 102, 0.18); border: 1.5px solid var(--hacker);
             color: var(--hacker); font-weight: 900; display: flex; align-items: center; gap: 2px;
@@ -259,7 +262,7 @@
             border-bottom-left-radius: 4px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
         }
         .ai::before {
-            content: "[DADA_AI // VAULT_v42]"; color: var(--cyan); font-size: 10.5px; font-weight: 700; display: block; margin-bottom: 5px; direction: ltr; text-align: left; font-family: monospace;
+            content: "[DADA_AI // VAULT_v43]"; color: var(--cyan); font-size: 10.5px; font-weight: 700; display: block; margin-bottom: 5px; direction: ltr; text-align: left; font-family: monospace;
         }
 
         .edited-file-box {
@@ -312,7 +315,7 @@
         }
         .ai code { font-family: 'Courier New', monospace; font-size: 13px; color: var(--hacker); }
         
-        .msg img.chat-img {
+        .msg img.chat-img, .msg video.chat-vid {
             width: 100%; max-width: 360px; border-radius: 10px; margin-top: 8px; display: block;
             border: 1.5px solid var(--hacker); background: #020503; box-shadow: 0 6px 22px var(--hacker-glow);
         }
@@ -420,17 +423,18 @@
         <div class="logo-orb">دادە</div>
         <div>
             <h1>دادە AI</h1>
-            <span id="role-badge">VAULT // HALWEST v42</span>
+            <span id="role-badge">VAULT // HALWEST v43</span>
         </div>
     </div>
     <div class="actions">
         <button class="btn-icon btn-mode" id="brain-mode-btn" onclick="toggleBrainMode()" title="PRO / FAST">🧠 PRO</button>
+        <button class="btn-icon btn-vid" onclick="openVideoModal()" title="گۆڕینی وێنە و دەق بۆ ڤیدیۆ (Veo)">🎬 VEO</button>
+        <button class="btn-icon btn-img" onclick="openImageModal()" title="وێنەی 4K">4K</button>
         <button class="btn-icon" onclick="openToolkitModal('terminal')" title="سندوقی ئامرازەکان">🧰</button>
         <button class="btn-icon" onclick="cycleTheme()" title="گۆڕینی ڕەنگی سیستەم">🎨</button>
         <button class="btn-icon" id="owner-share-btn" onclick="shareStealthGuestLink()" title="ناردنی لینکی ئامادە بۆ خەڵک">🔗</button>
         <button class="btn-icon" onclick="openIpModal()" title="ڕاداری IP و ماپ">🌐</button>
         <button class="btn-icon" id="owner-mem-btn" onclick="openMemoryModal()" title="یادگەی شەخسی">☁️</button>
-        <button class="btn-icon btn-img" onclick="openImageModal()" title="وێنەی 4K">4K</button>
         <button class="btn-icon btn-call" id="header-call-btn" onclick="startLiveCall()">🤖 LIVE</button>
         <button class="btn-icon" onclick="openSettings()" title="ڕێکخستن">⚙️</button>
     </div>
@@ -479,6 +483,7 @@
 <div id="chat-box"></div>
 
 <div id="quick-chips">
+    <button class="chip-btn" style="border-color:#ff9900; color:#ff9900;" onclick="openVideoModal()">🎬 وێنە بۆ ڤیدیۆ (Veo)</button>
     <button class="chip-btn" onclick="document.getElementById('file-input').click()">📝 دەستکاریکردنی فایل</button>
     <button class="chip-btn" id="chip-tg" onclick="quickPrompt('بڕۆ تێلێگرام نووسینێکی زۆر جوان و کاریگەر لە چەناڵ پۆست بکە')">✈️ پۆست لە چەناڵ</button>
     <button class="chip-btn" onclick="quickPrompt('شیعرێکی کوردی زۆر جوانم بۆ بڵێ')">🎵 شیعر + میوزیک</button>
@@ -497,8 +502,33 @@
     <input type="file" id="file-input" style="display:none" onchange="handleFileSelect(event)">
     <button class="attach-btn" onclick="document.getElementById('file-input').click()">📎</button>
     <button class="mic-btn" id="dictation-btn" onclick="toggleVoiceDictation()">🎤</button>
-    <textarea id="user-input" placeholder="فەرمان بکە (فایل بنێرە تا دەستکاری بکەم، وێنەی 4K، QR)..."></textarea>
+    <textarea id="user-input" placeholder="فەرمان بکە (وێنە بنێرە تا بیکەم بە ڤیدیۆ، وێنەی 4K، کۆد)..."></textarea>
     <button class="send-btn" onclick="sendMessage()">➤</button>
+</div>
+
+<!-- پەنجەرەی دروستکردنی ڤیدیۆ (Veo AI Video Studio) -->
+<div id="video-modal" class="modal">
+    <div class="modal-box">
+        <h3 style="color: #ff9900;">🎬 [ستۆدیۆی ڤیدیۆی AI — Veo Studio]</h3>
+        <p style="font-size:11.5px; color:var(--muted); margin-top:4px;">وێنەیەک هەڵبژێرە (یان بەتاڵی بهێڵەرەوە) و پڕۆمپت و دەقی کوردییەکەت بنووسە تا بیکات بە ڤیدیۆ:</p>
+        
+        <label>🖼️ وێنەی سەرەتایی (ئارەزوومەندانە):</label>
+        <input type="file" id="veo-image-input" accept="image/*">
+        
+        <label>📐 قەبارەی ڤیدیۆ (Aspect Ratio):</label>
+        <select id="veo-aspect-input" style="direction:ltr;">
+            <option value="9:16">9:16 (Vertical — ستوونی بۆ تیکتۆک و ڕیڵز)</option>
+            <option value="16:9">16:9 (Horizontal — ئاسۆیی بۆ یوتیوب)</option>
+        </select>
+
+        <label>✍️ پڕۆمپت و دەقی کوردی بۆ ناو ڤیدیۆکە:</label>
+        <textarea id="veo-prompt-input" style="height: 110px;" placeholder="نموونە: کەسەکەی ناو وێنەکە بە شێوەیەکی سروشتی قسە بکات و بڵێت: سڵاو و بەخێربێن بۆ دووکانەکەمان..."></textarea>
+        
+        <div style="display:flex; gap:8px; margin-top:6px;">
+            <button class="send-btn" style="flex:1; font-size: 14px; background:#ff9900;" onclick="submitVideoModal()">دروستکردنی ڤیدیۆ 🎬</button>
+            <button class="btn-icon" style="padding: 0 16px;" onclick="document.getElementById('video-modal').style.display='none'">داخستن</button>
+        </div>
+    </div>
 </div>
 
 <!-- پەنجەرەی سندوقی ئامرازە ناوخۆییەکان -->
@@ -608,7 +638,7 @@
 <!-- پەنجەرەی ڕێکخستن -->
 <div id="modal" class="modal">
     <div class="modal-box">
-        <h3 style="color: var(--hacker);">⚙️ [ڕێکخستنی دادە AI // VAULT v42]</h3>
+        <h3 style="color: var(--hacker);">⚙️ [ڕێکخستنی دادە AI // VAULT v43]</h3>
         
         <label>🔑 کلیلی Gemini API (تەنها یەک جار داخل دەکرێت و بۆ هەمیشە دەمێنێتەوە):</label>
         <input type="text" id="api-key-input" style="direction:ltr; font-family:monospace;" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="AIzaSy...">
@@ -649,7 +679,7 @@
 
 <script>
     // =========================================================================
-    // 1. سیستەمی پاشەکەوتکردنی هەمیشەیی 5-قاتی (URL Hash + IndexedDB + LocalStorage + Cookie + Cache API)
+    // 1. سیستەمی پاشەکەوتکردنی هەمیشەیی 5-قاتی
     // =========================================================================
     if (navigator.storage && navigator.storage.persist) {
         navigator.storage.persist().catch(() => {});
@@ -695,7 +725,6 @@
         } catch (e) { return ""; }
     }
 
-    // پاشەکەوت لە Cache API (تەنانەت لە Safari iOS کاتێک دادەخرێت و دەکرێتەوە دەمێنێتەوە)
     async function saveToCacheStorage(val) {
         try {
             if (!("caches" in window)) return;
@@ -751,7 +780,6 @@
         });
     }
 
-    // پشکنینی URL Hash بۆ هەردوو دۆخی سەرۆک (#k=...) و میوان (#g=...)
     const hashStr = window.location.hash || "";
     const hashParams = new URLSearchParams(hashStr.startsWith("#") ? hashStr.slice(1) : hashStr);
     const urlParams = new URLSearchParams(window.location.search);
@@ -782,6 +810,7 @@
     let eternalFacts = isGuestSession ? [] : JSON.parse(localStorage.getItem("halwest_eternal_facts") || "[]");
     let currentTheme = localStorage.getItem("halwest_theme") || "matrix";
     let currentAttachment = null;
+    let lastGeneratedImageUrl = null;
 
     const sessionStorageKey = isGuestSession ? "halwest_guest_sessions" : "halwest_sessions";
     let sessions = JSON.parse(localStorage.getItem(sessionStorageKey) || "null");
@@ -827,7 +856,6 @@
         setPersistentCookie("halwest_vkey", enc);
         saveToIndexedDB("halwest_vault_key", enc);
         saveToCacheStorage(enc);
-        // خستنە ناو URL Hash تا تەنانەت ئەگەر Safari هەموو بیرگەکانیش بسڕێتەوە، کلیلەکە هەر بمێنێتەوە
         try {
             if (!window.location.hash.includes("k=")) {
                 history.replaceState(null, "", window.location.pathname + "#k=" + encodeURIComponent(enc));
@@ -874,11 +902,10 @@
         ١. لە هەموو وەڵامێکدا تەنها بە «سەرۆک» بانگی بکە.
         ٢. **خوێندنەوە و دەستکاریکردنی هەموو جۆرە فایلێک و ناردنەوەی:** هەر کاتێک سەرۆک هەر فایلێک بنێرێت (کۆد، دەق، JSON، XML، Swift، Logos \`.xm\`، یان زانیارییە دەرهێنراوەکانی ناو باینەری) و بڵێت فلان بەش لابدە یان فلان شت زیاد بکە:
            - بە وردی فایلەکە بخوێنەرەوە و گۆڕانکارییە داواکراوەکان جێبەجێ بکە.
-           - ئەگەر فایلەکە کۆدی سەرچاوە یان دەق بوو، تەواوی ناوەڕۆکی فایلە نوێیەکە بە هەمان ناو لە ناو ئەم تاگەدا دابنێ تا یەکسەر وەک فایل دایبگرێتەوە:
+           - تەواوی ناوەڕۆکی فایلە نوێیەکە بە هەمان ناو لە ناو ئەم تاگەدا دابنێ تا یەکسەر وەک فایل دایبگرێتەوە:
              [[EDITED_FILE: ناوی_فایلەکە_بە_پاشگرەوە]]
              تەواوی_ناوەڕۆکی_فایلە_دەستکاریکراوەکە_لێرە
              [[/EDITED_FILE]]
-           - ئەگەر فایلەکە باینەری کۆمپایڵکراو بوو، هەموو کلاس، مێسۆد، سترینگ و پێکهاتە ناوەکییەکانی شیکار بکە و کۆدی سەرچاوە دەستکاریکراوەکەی (\`.xm\` یان \`.m\`) لە ناو \`[[EDITED_FILE: ...]]\` بۆ بنێرەوە.
         ٣. **دروستکردنی وێبسایت و مینیۆی تەواو:** کۆدی تەواوی HTML/CSS/JS بە دیزاینی مۆدێرن (Tailwind CSS CDN و فۆنتی کوردی) لە ناو بلوکی \`\`\`html ... \`\`\` دابنێ تا دوگمەی ▶️ RUNـی لەسەر دەرکەوێت.
         ٤. **پۆستکردن لە چەناڵی تێلێگرام:** [[TG_POST: دەقی_پۆستەکە]]
         ٥. **شیعر بە میوزیکەوە:** [[PLAY_MUSIC]]
@@ -959,6 +986,190 @@
         try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
         document.getElementById("api-key-input").value = "";
         alert("کلیلەکە لە هەموو بیرگەکان سڕایەوە ✓");
+    }
+
+    // =========================================================================
+    // 2. ستۆدیۆی ڤیدیۆی AI (Veo 2 / Veo 3 — Image-to-Video & Text-to-Video)
+    // =========================================================================
+    function openVideoModal() {
+        if (!getActiveApiKey()) { openSettings(); return; }
+        document.getElementById("video-modal").style.display = "flex";
+    }
+
+    async function submitVideoModal() {
+        const promptText = document.getElementById("veo-prompt-input").value.trim();
+        const aspectRatio = document.getElementById("veo-aspect-input").value || "9:16";
+        const fileInput = document.getElementById("veo-image-input");
+        const file = fileInput.files[0];
+
+        if (!promptText && !file) {
+            alert("تکایە وێنەیەک هەڵبژێرە یان وەسفی ڤیدیۆکە بنووسە سەرۆک.");
+            return;
+        }
+
+        document.getElementById("video-modal").style.display = "none";
+        document.getElementById("veo-prompt-input").value = "";
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = async () => {
+                const dataUrl = reader.result;
+                fileInput.value = "";
+                await generateAIVideo(promptText || "Animate this photo naturally with cinematic movement", {
+                    base64: dataUrl.split(",")[1],
+                    mimeType: file.type || "image/jpeg",
+                    previewUrl: dataUrl
+                }, aspectRatio);
+            };
+            reader.readAsDataURL(file);
+        } else {
+            fileInput.value = "";
+            await generateAIVideo(promptText, null, aspectRatio);
+        }
+    }
+
+    async function buildCinematicVideoPrompt(kurdishPrompt, hasImage) {
+        const cleanKey = getActiveApiKey();
+        try {
+            const sysInstruction = hasImage
+                ? `You are a professional AI video director for Veo. Convert the user's Kurdish request into a detailed English video animation prompt. Keep any Kurdish Sorani spoken dialogue and subtitle text EXACTLY as written by the user so the speaker says it in Kurdish with realistic lip-sync, natural body gestures, cinematic lighting, and smooth motion. Return ONLY the final prompt.`
+                : `You are a professional AI video director for Veo. Convert the user's Kurdish request into a detailed, cinematic English video prompt while preserving any Kurdish spoken dialogue and Kurdish Sorani subtitles verbatim. Return ONLY the final prompt.`;
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`, {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: `${sysInstruction}\n\nUser request:\n${kurdishPrompt}` }] }],
+                    generationConfig: { temperature: 0.35, maxOutputTokens: 280, thinkingConfig: { thinkingBudget: 0 } }
+                })
+            });
+            const data = await res.json();
+            const refined = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+            if (res.ok && refined) return refined;
+        } catch (e) {}
+        return kurdishPrompt;
+    }
+
+    async function generateAIVideo(promptText, imageObj = null, aspectRatio = "9:16") {
+        const cleanKey = getActiveApiKey();
+        if (!cleanKey) { openSettings(); return; }
+        if (!checkAndConsumeGuestQuota()) return;
+
+        const session = getActiveSession();
+        const userLabel = `🎬 [ڤیدیۆی AI — ${aspectRatio}]: ${promptText}`;
+        renderMessage(userLabel, "user", imageObj?.previewUrl || null);
+        session.history.push({ role: "user", parts: [{ text: userLabel }], imageUrl: imageObj?.previewUrl || null });
+
+        const box = document.getElementById("chat-box");
+        const loading = document.createElement("div");
+        loading.className = "msg ai";
+        loading.innerText = "🎬 خەریکی ئامادەکردنی ڤیدیۆکەم بە هێزی Veo AI (ئەم کارە نزیکەی ٣٠ تا ٦٠ چرکە دەخایەنێت، تکایە چاوەڕێ بە سەرۆک)...";
+        box.appendChild(loading);
+        box.scrollTop = box.scrollHeight;
+
+        const finalVideoPrompt = await buildCinematicVideoPrompt(promptText, Boolean(imageObj));
+        const veoModels = ["veo-2.0-generate-001", "veo-3.0-generate-preview"];
+        let lastErr = "";
+
+        for (const modelName of veoModels) {
+            try {
+                const instanceObj = { prompt: finalVideoPrompt };
+                if (imageObj && imageObj.base64) {
+                    instanceObj.image = {
+                        bytesBase64Encoded: imageObj.base64,
+                        mimeType: imageObj.mimeType || "image/jpeg"
+                    };
+                }
+
+                const startRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:predictLongRunning?key=${encodeURIComponent(cleanKey)}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        instances: [instanceObj],
+                        parameters: {
+                            aspectRatio: aspectRatio,
+                            personGeneration: "allow_adult"
+                        }
+                    })
+                });
+
+                const startData = await startRes.json();
+                if (!startRes.ok) {
+                    lastErr = startData.error?.message || `HTTP ${startRes.status}`;
+                    continue;
+                }
+
+                const opName = startData.name;
+                if (!opName) {
+                    lastErr = "Operation ID نەگەڕایەوە.";
+                    continue;
+                }
+
+                // چاوەڕوانی تەواوبوونی ڤیدیۆکە (Polling)
+                for (let attempt = 1; attempt <= 36; attempt++) {
+                    await new Promise(r => setTimeout(r, 5000));
+                    loading.innerText = `🎬 خەریکی ڕێندەرکردنی ڤیدیۆکەم (${attempt * 5} چرکە)...`;
+
+                    const pollRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/${opName}?key=${encodeURIComponent(cleanKey)}`);
+                    const pollData = await pollRes.json();
+
+                    if (pollData.error) {
+                        lastErr = pollData.error.message || "هەڵە لە دروستکردنی ڤیدیۆ";
+                        break;
+                    }
+
+                    if (pollData.done) {
+                        const samples = pollData.response?.generateVideoResponse?.generatedSamples || [];
+                        const videoObj = samples[0]?.video;
+                        if (videoObj?.uri) {
+                            loading.innerText = "⬇️ داگرتنی فایلی ڤیدیۆکە...";
+                            const dlLink = videoObj.uri.includes("?")
+                                ? `${videoObj.uri}&key=${encodeURIComponent(cleanKey)}`
+                                : `${videoObj.uri}?key=${encodeURIComponent(cleanKey)}`;
+
+                            const vidFetch = await fetch(dlLink);
+                            const vidBlob = await vidFetch.blob();
+                            const localVideoUrl = URL.createObjectURL(vidBlob);
+
+                            loading.remove();
+                            renderGeneratedVideoCard(localVideoUrl, modelName, promptText);
+                            session.history.push({ role: "model", parts: [{ text: `🎬 ڤیدیۆکە بە سەرکەوتوویی دروست کرا (${modelName}).` }] });
+                            persistAllState();
+                            return;
+                        } else if (videoObj?.bytesBase64Encoded) {
+                            const b64Url = `data:video/mp4;base64,${videoObj.bytesBase64Encoded}`;
+                            loading.remove();
+                            renderGeneratedVideoCard(b64Url, modelName, promptText);
+                            session.history.push({ role: "model", parts: [{ text: `🎬 ڤیدیۆکە بە سەرکەوتوویی دروست کرا (${modelName}).` }] });
+                            persistAllState();
+                            return;
+                        } else {
+                            lastErr = "ڤیدیۆکە لەلایەن فلتەری سەلامەتییەوە ڕاگیرا یان بەتاڵ بوو.";
+                            break;
+                        }
+                    }
+                }
+            } catch (e) {
+                lastErr = e.message;
+            }
+        }
+
+        loading.remove();
+        renderMessage(`⚠️ دروستکردنی ڤیدیۆ لەسەر ئەم کلیلە سەرکەوتوو نەبوو، سەرۆک.\n\n**هۆکار:** \`${lastErr}\`\n\n*(تێبینی: مۆدێلی Veo 2 / Veo 3 لە Google AI Studio پێویستی بە هەژمارێکە کە Billing / Pay-as-you-go ـی لەسەر چالاک کرابێت؛ لە پلانە خۆڕاییەکەدا Google تەنها دەق و وێنەی کردووەتەوە و ڤیدیۆی داخستووە).*`, "ai");
+    }
+
+    function renderGeneratedVideoCard(videoUrl, modelName, captionText) {
+        const box = document.getElementById("chat-box");
+        const div = document.createElement("div");
+        div.className = "msg ai";
+        div.innerHTML = `🎬 **ڤیدیۆکەت ئامادەیە، سەرۆک (${modelName}):**<br><video class="chat-vid" src="${videoUrl}" controls playsinline autoplay loop></video>`;
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "dl-btn";
+        dlBtn.href = videoUrl;
+        dlBtn.download = `DADA_AI_VIDEO_${Date.now()}.mp4`;
+        dlBtn.innerText = "⬇️ داگرتنی ڤیدیۆ (MP4)";
+        div.appendChild(dlBtn);
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
     }
 
     // --- سندوقی ئامرازە ناوخۆییەکان ---
@@ -1127,18 +1338,36 @@
         const bar = document.getElementById("poetry-music-bar"); if (bar) bar.style.display = "none";
     }
 
-    async function openTelegramWithPost(postText) {
+    async function dataUrlToBlob(dataUrl) {
+        const res = await fetch(dataUrl);
+        return await res.blob();
+    }
+
+    async function openTelegramWithPost(postText, imageUrl = null) {
         const cleanPost = (postText || "").trim();
-        if (!cleanPost) return;
-        try { navigator.clipboard.writeText(cleanPost); } catch (e) {}
+        if (!cleanPost && !imageUrl) return;
+        try { if (cleanPost) navigator.clipboard.writeText(cleanPost); } catch (e) {}
         if (!isGuestSession && tgBotToken && tgChannelId) {
             try {
-                const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgBotToken)}/sendMessage`, {
-                    method: "POST", headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ chat_id: tgChannelId, text: cleanPost })
-                });
-                const data = await res.json();
-                if (data && data.ok) { renderMessage(`✅ **پۆستەکە ڕاستەوخۆ لە چەناڵی (${tgChannelId}) بڵاوکرایەوە، سەرۆک!**`, "ai"); return; }
+                if (imageUrl) {
+                    const imgBlob = await dataUrlToBlob(imageUrl);
+                    const form = new FormData();
+                    form.append("chat_id", tgChannelId);
+                    form.append("photo", imgBlob, "DADA_AI.png");
+                    if (cleanPost) form.append("caption", cleanPost.slice(0, 1020));
+                    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgBotToken)}/sendPhoto`, {
+                        method: "POST", body: form
+                    });
+                    const data = await res.json();
+                    if (data && data.ok) { renderMessage(`✅ **وێنە و نووسینەکە پێکەوە لە چەناڵی (${tgChannelId}) بڵاوکرانەوە، سەرۆک!**`, "ai"); return; }
+                } else {
+                    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgBotToken)}/sendMessage`, {
+                        method: "POST", headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ chat_id: tgChannelId, text: cleanPost })
+                    });
+                    const data = await res.json();
+                    if (data && data.ok) { renderMessage(`✅ **پۆستەکە ڕاستەوخۆ لە چەناڵی (${tgChannelId}) بڵاوکرایەوە، سەرۆک!**`, "ai"); return; }
+                }
             } catch (e) {}
         }
         const tgShareScheme = `tg://msg_url?url=${encodeURIComponent(" ")}&text=${encodeURIComponent(cleanPost)}`;
@@ -1284,6 +1513,7 @@
             [/نەسین|نوسین/gi, "نووسین"],
             [/دەسکاری/gi, "دەستکاری"],
             [/رەسم|ڕەسم|وینە|وێنه/gi, "وێنە"],
+            [/فیدیۆ|فيديو/gi, "ڤیدیۆ"],
             [/فایرۆز|فایرۆس|ڤایرۆز/gi, "ڤایرۆس"],
             [/ئای پی|ئاپی|ئایپی/gi, "IP"],
             [/\bبوم\b|\bبؤم\b/gi, "بۆم"],
@@ -1363,7 +1593,7 @@
         let tgMatch;
         while ((tgMatch = tgRegex.exec(rawReply)) !== null) {
             const postContent = tgMatch[1].trim();
-            if (postContent && !isGuestSession) setTimeout(() => openTelegramWithPost(postContent), 250);
+            if (postContent && !isGuestSession) setTimeout(() => openTelegramWithPost(postContent, lastGeneratedImageUrl), 250);
         }
         cleaned = cleaned.replace(tgRegex, "");
 
@@ -1474,8 +1704,8 @@
         const current = getActiveSession();
         if (current.history.length === 0) {
             renderMessage(isGuestSession
-                ? `بەخێربێیت بۆ **دادە AI** (دروستکراوی **HALWEST**).\n\n* سیستەمەکە ئامادەیە و دەتوانیت پرسیار بکەیت، وێنەی **4K** دروست بکەیت، فایل باربکەیت بۆ دەستکاری، یان دوگمەی **🤖 LIVE** بەکاربهێنیت.`
-                : `فەرموو **سەرۆک هەڵوێست**، سیستەمی **دادە AI [VAULT v42]** ئامادەیە:\n\n* **🔐 کلیل تەنها یەک جار داخل دەکرێت (5-Layer Persistent Vault):** کلیلەکەت لە ناو URL Hash + Cache Storage + IndexedDB + LocalStorage + Cookie هەڵدەگیرێت؛ تەنانەت ئەگەر Safari دابخەیت و بێیتەوە هەرگیز داوای ناکاتەوە.\n* **📂 خوێندنەوە و دەستکاریکردنی هەموو جۆرە فایلێک و داگرتنەوەی.**\n* **🎨 دروستکردنی وێنەی Ultra-HD بە Gemini & Imagen 3.**`, "ai");
+                ? `بەخێربێیت بۆ **دادە AI** (دروستکراوی **HALWEST**).\n\n* سیستەمەکە ئامادەیە و دەتوانیت پرسیار بکەیت، وێنەی **4K** یان ڤیدیۆی **Veo** دروست بکەیت، فایل باربکەیت، یان دوگمەی **🤖 LIVE** بەکاربهێنیت.`
+                : `فەرموو **سەرۆک هەڵوێست**، سیستەمی **دادە AI [VAULT v43]** ئامادەیە:\n\n* **🎬 ستۆدیۆی ڤیدیۆی Veo AI:** وێنەیەک هەڵبژێرە لەگەڵ پڕۆمپت و دەقی کوردی (لە ڕێگەی دوگمەی **🎬 VEO** یان ناردنی وێنە لە چات) تا بیکات بە ڤیدیۆ.\n* **🔐 پاشەکەوتکردنی هەمیشەیی کلیل (5-Layer Vault):** تەنها یەک جار داخل دەکرێت و بۆ هەمیشە دەمێنێتەوە.\n* **📂 خوێندنەوە و دەستکاریکردنی هەموو جۆرە فایلێک و داگرتنەوەی.**`, "ai");
         } else {
             current.history.forEach(item => {
                 const txt = item.parts?.[0]?.text || "";
@@ -1675,6 +1905,7 @@
         if (imageUrl) {
             const img = document.createElement("img"); img.src = imageUrl; img.className = "chat-img"; div.appendChild(img);
             if (sender === "ai") {
+                lastGeneratedImageUrl = imageUrl;
                 const dl = document.createElement("button"); dl.className = "dl-btn"; dl.innerText = "⬇️ داگرتنی وێنەی 4K";
                 dl.onclick = () => saveImageToDevice(imageUrl, dl); div.appendChild(dl);
             }
@@ -1686,7 +1917,7 @@
             actionsRow.appendChild(copyAllBtn);
             if (!isGuestSession) {
                 const tgPostBtn = document.createElement("button"); tgPostBtn.className = "mini-tool-btn"; tgPostBtn.innerText = "✈️ تێلێگرام";
-                tgPostBtn.onclick = () => openTelegramWithPost(text); actionsRow.appendChild(tgPostBtn);
+                tgPostBtn.onclick = () => openTelegramWithPost(text, imageUrl); actionsRow.appendChild(tgPostBtn);
             }
             const pdfBtn = document.createElement("button"); pdfBtn.className = "mini-tool-btn"; pdfBtn.innerText = "📄 PDF";
             pdfBtn.onclick = () => exportTextAsPDF(text); actionsRow.appendChild(pdfBtn);
@@ -1734,6 +1965,7 @@
 
         const englishPrompt = await enhanceImagePromptFast(promptText);
         const finishWithSavedImage = (imgUrl, engineName) => {
+            lastGeneratedImageUrl = imgUrl;
             const sec = ((performance.now() - t0) / 1000).toFixed(1);
             const caption = `وێنەکەت بە کوالێتیی **Ultra-HD (${engineName})** لە **${sec} چرکەدا** ئامادە کرا:`;
             loading.remove(); renderMessage(caption, "ai", imgUrl);
@@ -1792,6 +2024,12 @@
         generateAIImage(prompt);
     }
 
+    function isVideoRequest(text) {
+        const t = normalizeKurdishInput(text).toLowerCase();
+        return (/(ڤیدیۆ|فیدیۆ|video|veo|animate|ڕیڵز|تیکتۆک)/.test(t) &&
+                /(دروست|بکە|بكه|بۆم|بگۆڕە|چێبکە|پێبدە|بنێرە|بێنە|دەوێت|generate|create|make|turn|convert)/.test(t));
+    }
+
     function isImageRequest(text) {
         const t = normalizeKurdishInput(text).toLowerCase();
         return (/(وێن|ڕەسم|رەسم|وین|رسەم|image|photo|picture|draw|render|4k|wallpaper)/.test(t) &&
@@ -1810,6 +2048,18 @@
 
         const text = normalizeKurdishInput(rawText);
         if (isPoetryRequest(text)) startPoetryMusic();
+
+        // ئەگەر وێنەیەک هاوپێچ کرابوو و داوای گۆڕینی بۆ ڤیدیۆ کرا، یان بە دەق داوای دروستکردنی ڤیدیۆ کرا
+        if (isVideoRequest(text) || (currentAttachment && currentAttachment.mimeType.startsWith("image/") && /ڤیدیۆ|video|veo|قسە|بجوڵ/i.test(text))) {
+            input.value = "";
+            const imgRef = (currentAttachment && currentAttachment.mimeType.startsWith("image/"))
+                ? { base64: currentAttachment.base64, mimeType: currentAttachment.mimeType, previewUrl: currentAttachment.previewUrl }
+                : null;
+            clearAttachment();
+            const aspect = /16:9|ئاسۆیی|landscape/i.test(text) ? "16:9" : "9:16";
+            await generateAIVideo(rawText || "Animate this image naturally", imgRef, aspect);
+            return;
+        }
 
         if (!currentAttachment && text) {
             const ipIntent = extractIpOrLocationIntent(text);
