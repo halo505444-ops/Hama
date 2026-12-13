@@ -1,2342 +1,1062 @@
 <!DOCTYPE html>
 <html lang="ckb" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>دادە AI // HALWEST VAULT v43</title>
-    
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="دادە AI">
-    <meta name="theme-color" content="#020403">
-    <link id="app-icon" rel="apple-touch-icon" href="">
-    <link id="app-manifest" rel="manifest" href="">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فیتەری کەمال محمد</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #14181f;
+      --muted: #5c6675;
+      --line: #dfe4ec;
+      --accent: #0f52ba;
+      --accent-soft: #eaf1fc;
+      --ok: #157347;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --radius: 12px;
+    }
 
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <style>
-        :root {
-            --bg: #020403;
-            --card: rgba(6, 12, 9, 0.94);
-            --card-solid: #060c09;
-            --hacker: #00ff66;
-            --hacker-glow: rgba(0, 255, 102, 0.35);
-            --cyan: #00e5ff;
-            --cyan-glow: rgba(0, 229, 255, 0.35);
-            --gold: #ffcc00;
-            --danger: #ff2a55;
-            --text: #e2ffec;
-            --muted: #679478;
-            --border: rgba(0, 255, 102, 0.32);
-        }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        body.theme-crimson {
-            --bg: #070203;
-            --card: rgba(18, 5, 8, 0.94);
-            --card-solid: #120508;
-            --hacker: #ff2a55;
-            --hacker-glow: rgba(255, 42, 85, 0.38);
-            --cyan: #ff9900;
-            --cyan-glow: rgba(255, 153, 0, 0.35);
-            --text: #ffe8ed;
-            --muted: #9e5c68;
-            --border: rgba(255, 42, 85, 0.38);
-        }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
 
-        body.theme-gold {
-            --bg: #050402;
-            --card: rgba(15, 12, 5, 0.94);
-            --card-solid: #0f0c05;
-            --hacker: #ffcc00;
-            --hacker-glow: rgba(255, 204, 0, 0.35);
-            --cyan: #00e5ff;
-            --cyan-glow: rgba(0, 229, 255, 0.32);
-            --text: #fff8e1;
-            --muted: #9c8854;
-            --border: rgba(255, 204, 0, 0.36);
-        }
+    header.topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
-        
-        body {
-            background: var(--bg);
-            color: var(--text);
-            height: 100dvh;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
-            position: relative;
-        }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+    }
 
-        #matrix-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.14; }
-        .scanline-overlay {
-            position: fixed; inset: 0; z-index: 1; pointer-events: none;
-            background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 1px, transparent 1px, transparent 3px);
-        }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
 
-        #pin-screen {
-            position: fixed; inset: 0; background: rgba(2, 4, 3, 0.97); z-index: 500;
-            display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
-            backdrop-filter: blur(12px);
-        }
-        .pin-box {
-            background: var(--card-solid); border: 1.5px solid var(--hacker); box-shadow: 0 0 35px var(--hacker-glow);
-            border-radius: 14px; padding: 28px 22px; width: 100%; max-width: 340px; text-align: center;
-        }
-        .pin-box h2 { color: var(--hacker); font-size: 18px; margin-bottom: 8px; }
-        .pin-box p { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
-        .pin-box input {
-            width: 100%; padding: 12px; text-align: center; font-size: 22px; letter-spacing: 8px;
-            background: #020503; border: 1px solid var(--hacker); color: var(--hacker); border-radius: 10px; margin-bottom: 14px; outline: none;
-        }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
 
-        header {
-            background: rgba(4, 10, 7, 0.92);
-            backdrop-filter: blur(14px);
-            padding: 6px 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--border);
-            box-shadow: 0 4px 24px var(--hacker-glow);
-            z-index: 20;
-            gap: 4px;
-        }
-        .brand { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-        .logo-orb {
-            width: 32px; height: 32px; border-radius: 9px;
-            background: #020804; border: 1.5px solid var(--hacker);
-            color: var(--hacker); font-weight: 900; display: flex; align-items: center; justify-content: center;
-            font-size: 11px; position: relative; box-shadow: 0 0 12px var(--hacker-glow);
-        }
-        .logo-orb::after {
-            content: ""; position: absolute; inset: -3px; border-radius: 11px;
-            border: 1px dashed var(--cyan); animation: spinSlow 10s linear infinite;
-        }
-        @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
 
-        .brand h1 { font-size: 13px; font-weight: 900; color: var(--hacker); text-shadow: 0 0 10px var(--hacker-glow); }
-        .brand span { font-size: 8px; color: var(--cyan); display: block; direction: ltr; text-align: right; font-family: monospace; }
-        
-        .actions { display: flex; gap: 2.5px; align-items: center; overflow-x: auto; }
-        .actions::-webkit-scrollbar { display: none; }
-        .btn-icon {
-            background: rgba(8, 18, 12, 0.92); border: 1px solid var(--border);
-            color: var(--hacker); padding: 4px 5.5px; border-radius: 7px; cursor: pointer; font-size: 10.5px; flex-shrink: 0;
-        }
-        .btn-icon:active { transform: scale(0.94); }
-        .btn-mode { border-color: var(--gold); color: var(--gold); font-weight: 700; }
-        .btn-img { border-color: var(--cyan); color: var(--cyan); font-weight: 700; }
-        .btn-vid { border-color: #ff9900; color: #ff9900; font-weight: 800; }
-        .btn-call {
-            background: rgba(0, 255, 102, 0.18); border: 1.5px solid var(--hacker);
-            color: var(--hacker); font-weight: 900; display: flex; align-items: center; gap: 2px;
-            box-shadow: 0 0 12px var(--hacker-glow);
-        }
+    .worker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
 
-        #status-ribbon {
-            display: none;
-            background: rgba(255, 204, 0, 0.15);
-            border-bottom: 1px solid var(--gold);
-            padding: 5px 12px;
-            font-size: 11.5px;
-            color: var(--gold);
-            justify-content: space-between;
-            align-items: center;
-            z-index: 19;
-        }
+    .worker-btn {
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: right;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
 
-        #tabs-bar {
-            background: rgba(4, 9, 6, 0.88); border-bottom: 1px solid var(--border);
-            padding: 5px 10px; display: flex; align-items: center; gap: 6px; overflow-x: auto; z-index: 18;
-        }
-        #tabs-bar::-webkit-scrollbar { display: none; }
-        .chat-tab {
-            background: rgba(10, 20, 14, 0.8); border: 1px solid var(--border); color: var(--muted);
-            padding: 4px 9px; border-radius: 6px; font-size: 11px; cursor: pointer; white-space: nowrap;
-            display: flex; align-items: center; gap: 6px;
-        }
-        .chat-tab.active {
-            background: rgba(0, 255, 102, 0.16); border-color: var(--hacker); color: var(--hacker); font-weight: 700;
-        }
-        .tab-close { color: var(--danger); font-weight: bold; padding: 0 2px; }
-        .new-tab-btn {
-            background: rgba(0, 229, 255, 0.14); border: 1px solid var(--cyan); color: var(--cyan);
-            padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0;
-        }
+    .worker-btn:hover,
+    .worker-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
 
-        #robot-stage {
-            display: none;
-            background: radial-gradient(circle at center, #081c11 0%, #020503 100%);
-            border-bottom: 1.5px solid var(--hacker);
-            padding: 10px 12px;
-            flex-direction: column; align-items: center; justify-content: center;
-            box-shadow: 0 10px 30px var(--hacker-glow); z-index: 15; position: relative;
-        }
-        .stage-visuals { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; }
-        #live-video {
-            display: none; width: 116px; height: 90px; object-fit: cover; border-radius: 10px;
-            border: 1.5px solid var(--cyan); box-shadow: 0 0 16px var(--cyan-glow); background: #000;
-        }
-        #live-video.mirror { transform: scaleX(-1); }
+    .worker-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+    }
 
-        .neural-core {
-            width: 88px; height: 88px; border-radius: 50%;
-            position: relative; display: flex; align-items: center; justify-content: center;
-            background: radial-gradient(circle, var(--hacker-glow) 0%, transparent 75%);
-        }
-        .core-ring-1 {
-            position: absolute; inset: 2px; border-radius: 50%;
-            border: 2px solid transparent; border-top-color: var(--hacker); border-bottom-color: var(--cyan);
-            animation: spinSlow 3s linear infinite;
-        }
-        .core-ring-2 {
-            position: absolute; inset: 10px; border-radius: 50%;
-            border: 1.5px dashed var(--cyan); animation: spinRev 4.5s linear infinite;
-        }
-        @keyframes spinRev { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
+    .worker-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
 
-        .core-center {
-            width: 54px; height: 54px; border-radius: 50%;
-            background: #030905; border: 1.5px solid var(--hacker); box-shadow: 0 0 18px var(--hacker-glow);
-            display: flex; align-items: center; justify-content: center; gap: 3px; direction: ltr;
-        }
-        .neural-core.speaking .core-center { border-color: var(--cyan); box-shadow: 0 0 24px var(--cyan-glow); }
-        .mouth-bar { width: 4px; height: 6px; background: var(--hacker); border-radius: 3px; will-change: transform; }
-        .neural-core.speaking .mouth-bar { background: var(--cyan); }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
 
-        .robot-hud-bottom {
-            width: 100%; display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 4px; flex-wrap: wrap;
-        }
-        .hud-status {
-            flex: 1; min-width: 120px; font-size: 11px; color: var(--hacker); font-weight: 700;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right;
-        }
-        .cam-toggle-btn {
-            background: rgba(0, 229, 255, 0.14); color: var(--cyan); border: 1px solid var(--cyan);
-            padding: 4px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; cursor: pointer;
-        }
-        .cam-toggle-btn.active { background: var(--cyan); color: #020403; }
-        .live-send-btn {
-            background: rgba(0, 255, 102, 0.16); color: var(--hacker); border: 1px solid var(--hacker);
-            padding: 4px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; cursor: pointer;
-        }
-        .end-call-mini {
-            background: rgba(255, 42, 85, 0.2); color: var(--danger); border: 1px solid var(--danger);
-            padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; cursor: pointer;
-        }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
 
-        #poetry-music-bar {
-            display: none;
-            background: linear-gradient(90deg, rgba(0, 229, 255, 0.16), rgba(0, 255, 102, 0.16));
-            border-bottom: 1px solid var(--cyan);
-            padding: 6px 12px; align-items: center; justify-content: space-between;
-            font-size: 12px; color: var(--cyan); z-index: 16;
-        }
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: block;
+    }
 
-        #chat-box { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; z-index: 5; }
-        .msg {
-            max-width: 94%; padding: 13px 15px; border-radius: 12px; line-height: 1.75; font-size: 15px;
-            word-wrap: break-word; animation: fadeIn 0.22s ease; position: relative; backdrop-filter: blur(8px);
-        }
-        .msg p { margin-bottom: 8px; }
-        .msg p:last-child { margin-bottom: 0; }
-        .msg ul, .msg ol { padding-right: 20px; margin: 6px 0; }
-        .msg li { margin-bottom: 4px; }
-        .msg table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
-        .msg th, .msg td { border: 1px solid var(--border); padding: 6px 8px; text-align: right; }
-        .msg th { background: rgba(0, 255, 102, 0.14); color: var(--hacker); }
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
 
-        .user {
-            align-self: flex-start;
-            background: rgba(0, 255, 102, 0.1); border: 1px solid var(--hacker);
-            color: var(--text); border-bottom-right-radius: 4px;
-        }
-        .user::before {
-            content: "root@HALWEST:~# "; color: var(--hacker); font-weight: 800; font-size: 11px; display: block; margin-bottom: 4px; direction: ltr; text-align: left; font-family: monospace;
-        }
-        .ai {
-            align-self: flex-end;
-            background: var(--card); border: 1px solid var(--border);
-            border-bottom-left-radius: 4px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
-        }
-        .ai::before {
-            content: "[DADA_AI // VAULT_v43]"; color: var(--cyan); font-size: 10.5px; font-weight: 700; display: block; margin-bottom: 5px; direction: ltr; text-align: left; font-family: monospace;
-        }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
 
-        .edited-file-box {
-            background: linear-gradient(135deg, rgba(0, 255, 102, 0.15), rgba(0, 229, 255, 0.12));
-            border: 1.5px solid var(--hacker); border-radius: 10px; padding: 12px; margin-top: 10px;
-            display: flex; flex-direction: column; gap: 8px;
-        }
-        .edited-file-header {
-            display: flex; justify-content: space-between; align-items: center;
-            font-size: 13px; font-weight: 800; color: var(--hacker);
-        }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
 
-        .msg-actions {
-            display: flex; gap: 5px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap;
-        }
-        .mini-tool-btn {
-            background: rgba(0, 255, 102, 0.08); border: 1px solid var(--border); color: var(--hacker);
-            padding: 4px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; text-decoration: none;
-        }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
 
-        .ip-card, .sec-card {
-            background: #040a07; border: 1.5px solid var(--cyan); border-radius: 10px; padding: 12px; margin-top: 8px;
-        }
-        .sec-card { border-color: var(--hacker); }
-        .ip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 10px 0; font-size: 12.5px; }
-        .ip-field { background: #07110c; border: 1px solid var(--border); padding: 7px 9px; border-radius: 6px; }
-        .ip-field span { color: var(--muted); font-size: 10.5px; display: block; }
-        .ip-field b { color: var(--hacker); font-size: 13px; direction: ltr; display: inline-block; }
-        .map-frame {
-            width: 100%; height: 210px; border: 1.5px solid var(--hacker); border-radius: 8px; margin-top: 8px;
-            filter: invert(90%) hue-rotate(180deg) contrast(1.05);
-        }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
 
-        .memory-toast {
-            align-self: center; background: rgba(0, 255, 102, 0.14); border: 1px dashed var(--hacker);
-            color: var(--hacker); font-size: 11.5px; padding: 6px 14px; border-radius: 20px;
-        }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
 
-        .code-wrap { position: relative; margin: 10px 0; }
-        .code-toolbar { position: absolute; top: 5px; right: 6px; display: flex; gap: 4px; z-index: 5; direction: ltr; }
-        .code-action-btn {
-            background: #041009; color: var(--hacker); border: 1px solid var(--hacker); border-radius: 5px;
-            padding: 3px 6px; font-size: 10px; cursor: pointer;
-        }
-        .code-action-btn.dl { color: var(--cyan); border-color: var(--cyan); }
-        .code-action-btn.run { color: var(--gold); border-color: var(--gold); font-weight: bold; }
-        .ai pre {
-            background: #020503; padding: 32px 12px 12px 12px; border-radius: 8px; overflow-x: auto;
-            direction: ltr; text-align: left; border: 1px solid var(--border);
-        }
-        .ai code { font-family: 'Courier New', monospace; font-size: 13px; color: var(--hacker); }
-        
-        .msg img.chat-img, .msg video.chat-vid {
-            width: 100%; max-width: 360px; border-radius: 10px; margin-top: 8px; display: block;
-            border: 1.5px solid var(--hacker); background: #020503; box-shadow: 0 6px 22px var(--hacker-glow);
-        }
-        .dl-btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px;
-            background: var(--hacker); color: #020403; border: 1px solid var(--hacker);
-            padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 900; cursor: pointer;
-            text-decoration: none;
-        }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
 
-        #quick-chips {
-            display: flex; gap: 6px; padding: 6px 10px; overflow-x: auto;
-            background: rgba(4, 9, 6, 0.92); border-top: 1px solid var(--border); z-index: 12;
-        }
-        #quick-chips::-webkit-scrollbar { display: none; }
-        .chip-btn {
-            background: rgba(8, 18, 12, 0.9); border: 1px solid var(--border);
-            color: var(--text); padding: 5px 10px; border-radius: 16px; font-size: 11.5px;
-            white-space: nowrap; cursor: pointer; flex-shrink: 0;
-        }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
 
-        #attachment-bar {
-            display: none; background: #091a11; padding: 7px 14px; border-top: 1px solid var(--hacker);
-            justify-content: space-between; align-items: center; font-size: 12px; color: var(--hacker); z-index: 12;
-        }
-        #attachment-bar button {
-            background: rgba(255, 42, 85, 0.2); color: var(--danger); border: 1px solid var(--danger);
-            border-radius: 5px; padding: 2px 8px; cursor: pointer;
-        }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
 
-        .input-area {
-            background: rgba(5, 11, 8, 0.96); padding: 9px 10px; display: flex; gap: 6px; align-items: center;
-            border-top: 1px solid var(--border); z-index: 15;
-        }
-        .attach-btn {
-            background: #07120c; color: var(--cyan); border: 1px solid var(--cyan);
-            width: 42px; height: 44px; border-radius: 9px; font-size: 17px; cursor: pointer; flex-shrink: 0;
-        }
-        .mic-btn {
-            background: #07120c; color: var(--hacker); border: 1px solid var(--hacker);
-            width: 42px; height: 44px; border-radius: 9px; font-size: 17px; cursor: pointer; flex-shrink: 0;
-        }
-        .mic-btn.recording {
-            background: var(--danger); color: #fff; border-color: var(--danger); animation: pulseRec 1s infinite;
-        }
-        @keyframes pulseRec { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .btn-ok {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
+    }
 
-        textarea {
-            flex: 1; background: #030705; border: 1px solid var(--border);
-            color: var(--text); padding: 10px 12px; border-radius: 9px; resize: none; height: 44px;
-            font-size: 14.5px; outline: none;
-        }
-        textarea:focus { border-color: var(--hacker); }
-        textarea::placeholder { color: var(--muted); }
-        .send-btn {
-            background: var(--hacker); color: #020403; border: none;
-            width: 44px; height: 44px; border-radius: 9px; font-weight: 900; font-size: 18px; cursor: pointer; flex-shrink: 0;
-        }
+    .btn-danger {
+      background: #fff;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
 
-        .modal {
-            position: fixed; inset: 0; background: rgba(2, 4, 3, 0.94); backdrop-filter: blur(8px); display: none;
-            align-items: center; justify-content: center; padding: 16px; z-index: 200;
-        }
-        .modal-box {
-            background: var(--card-solid); padding: 18px; border-radius: 14px; width: 100%; max-width: 430px;
-            border: 1px solid var(--hacker); box-shadow: 0 0 30px var(--hacker-glow); max-height: 92dvh; overflow-y: auto;
-        }
-        .modal-box label { display: block; font-size: 12px; color: var(--cyan); margin-top: 10px; }
-        .modal-box input, .modal-box textarea, .modal-box select {
-            width: 100%; padding: 10px; margin: 5px 0 8px 0; border-radius: 8px;
-            background: #020503; border: 1px solid var(--border); color: var(--text); font-size: 13.5px;
-        }
-        .mem-item {
-            background: #050d08; border: 1px solid var(--border); padding: 8px 10px;
-            border-radius: 8px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px;
-        }
-        .tool-tabs { display: flex; gap: 5px; margin: 10px 0; flex-wrap: wrap; }
-        .tool-tab-btn {
-            flex: 1; background: #030805; border: 1px solid var(--border); color: var(--muted);
-            padding: 7px 6px; border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
-        }
-        .tool-tab-btn.active { border-color: var(--hacker); color: var(--hacker); background: rgba(0,255,102,0.12); }
-        #sandbox-frame {
-            width: 100%; height: 68dvh; border: 1.5px solid var(--hacker); border-radius: 10px; background: #fff; margin-top: 10px;
-        }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 8px;
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--bg);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .badge-paid {
+      background: #dcfce7;
+      color: var(--ok);
+    }
+
+    .badge-debt {
+      background: #fef3c7;
+      color: var(--warn);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* چاپکردنی وەسڵ و زەمان بۆ A5, A6, A7, A8 بە بێ بڕین */
+    #printArea {
+      display: none;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        padding: 4mm;
+        background: #fff;
+        color: #000;
+      }
+    }
+
+    .paper-sheet {
+      margin: 0 auto;
+      background: #fff;
+      color: #000;
+      border: 1px solid #222;
+      padding: 3mm;
+      box-sizing: border-box;
+      overflow-wrap: anywhere;
+    }
+
+    .paper-A5 { width: 148mm; min-height: 205mm; }
+    .paper-A6 { width: 105mm; min-height: 144mm; font-size: 0.85em; }
+    .paper-A7 { width: 74mm; min-height: 101mm; font-size: 0.72em; padding: 2mm; }
+    .paper-A8 { width: 52mm; min-height: 70mm; font-size: 0.62em; padding: 1.5mm; }
+
+    .receipt-head {
+      text-align: center;
+      border-bottom: 1px dashed #333;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+    }
+
+    .warranty-box {
+      border: 1px solid #333;
+      padding: 4px;
+      margin-top: 6px;
+      font-size: 0.88em;
+    }
+
+    .stamp-box {
+      border: 1px dashed #444;
+      padding: 6px;
+      margin-top: 6px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    #scannerBox {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--bg);
+    }
+
+    video#camPreview {
+      width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      background: #000;
+      display: block;
+    }
+  </style>
 </head>
 <body>
 
-<canvas id="matrix-canvas"></canvas>
-<div class="scanline-overlay"></div>
-
-<div id="pin-screen">
-    <div class="pin-box">
-        <h2>🔐 سیستەم قفڵ کراوە، سەرۆک</h2>
-        <p>کۆدی نهێنی بنووسە بۆ چوونە ژوورەوە</p>
-        <input type="password" id="pin-unlock-input" inputmode="numeric" maxlength="8" placeholder="••••">
-        <button class="send-btn" style="width:100%; font-size:15px;" onclick="verifyPin()">کردنەوە ⚡</button>
-    </div>
-</div>
-
-<header>
-    <div class="brand">
-        <div class="logo-orb">دادە</div>
-        <div>
-            <h1>دادە AI</h1>
-            <span id="role-badge">VAULT // HALWEST v43</span>
-        </div>
-    </div>
-    <div class="actions">
-        <button class="btn-icon btn-mode" id="brain-mode-btn" onclick="toggleBrainMode()" title="PRO / FAST">🧠 PRO</button>
-        <button class="btn-icon btn-vid" onclick="openVideoModal()" title="گۆڕینی وێنە و دەق بۆ ڤیدیۆ (Veo)">🎬 VEO</button>
-        <button class="btn-icon btn-img" onclick="openImageModal()" title="وێنەی 4K">4K</button>
-        <button class="btn-icon" onclick="openToolkitModal('terminal')" title="سندوقی ئامرازەکان">🧰</button>
-        <button class="btn-icon" onclick="cycleTheme()" title="گۆڕینی ڕەنگی سیستەم">🎨</button>
-        <button class="btn-icon" id="owner-share-btn" onclick="shareStealthGuestLink()" title="ناردنی لینکی ئامادە بۆ خەڵک">🔗</button>
-        <button class="btn-icon" onclick="openIpModal()" title="ڕاداری IP و ماپ">🌐</button>
-        <button class="btn-icon" id="owner-mem-btn" onclick="openMemoryModal()" title="یادگەی شەخسی">☁️</button>
-        <button class="btn-icon btn-call" id="header-call-btn" onclick="startLiveCall()">🤖 LIVE</button>
-        <button class="btn-icon" onclick="openSettings()" title="ڕێکخستن">⚙️</button>
-    </div>
+<header class="topbar">
+  <div>
+    <h1 class="brand-title">فیتەری کەمال محمد</h1>
+    <div class="brand-sub" id="activeWorkerBanner">هەڵبژاردنی وەستا</div>
+  </div>
+  <div class="actions-row" style="margin-top:0;">
+    <button class="btn btn-sm" type="button" onclick="openWorkerSelect()">گۆڕینی وەستا</button>
+    <button class="btn btn-sm btn-ok" type="button" onclick="exportBackupFile()">هەڵگرتنی فایل</button>
+  </div>
 </header>
 
-<div id="status-ribbon">
-    <span id="ribbon-text">⏰ بیرهێنەرەوە کارایە</span>
-    <button class="end-call-mini" onclick="clearActiveReminder()">لابردن ✖</button>
-</div>
+<main class="container">
 
-<div id="tabs-bar"></div>
+  <!-- ١. شاشەی هەڵبژاردنی وەستا (ڕاستەوخۆ تۆماری وەستاکە دەکرێتەوە) -->
+  <section id="workerSelectView" class="card">
+    <h2 style="margin-top:0; font-size:1.05rem;">کام وەستا کار دەکات؟</h2>
+    <p style="color:var(--muted); margin-top:4px; font-size:0.9rem;">
+      ناوی وەستا هەڵبژێرە تا ڕاستەوخۆ بچیتە سەر تۆمارکردنی فرۆشتن، نرخ، حەقدەست و زانیارییەکانی.
+    </p>
+    <div class="worker-grid" id="workerButtonsContainer"></div>
+  </section>
 
-<div id="poetry-music-bar">
-    <span>🎵 میوزیکی شیعری دادە AI کارایە...</span>
-    <button class="end-call-mini" onclick="stopPoetryMusic()">ڕاگرتنی میوزیک ⏹</button>
-</div>
+  <!-- ٢. پەڕەی تایبەتی وەستای هەڵبژێردراو -->
+  <section id="workerWorkspaceView" class="hidden">
 
-<div id="robot-stage">
-    <div class="stage-visuals">
-        <div class="neural-core" id="neural-core">
-            <div class="core-ring-1"></div>
-            <div class="core-ring-2"></div>
-            <div class="core-center" id="robot-mouth">
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
-                <div class="mouth-bar"></div>
-            </div>
-        </div>
-        <video id="live-video" autoplay playsinline muted></video>
-        <canvas id="cam-canvas" style="display:none;"></canvas>
+    <!-- پوختەی ئەمڕۆ لە سەرەوە -->
+    <div class="summary-grid">
+      <div class="stat-box">
+        <span class="stat-label">فرۆشتنی ئەمڕۆ (مەواد)</span>
+        <span class="stat-val" id="todayPartsSum">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">حەقدەستی ئەمڕۆ</span>
+        <span class="stat-val" id="todayLaborSum">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">کۆی گشتی ئەمڕۆ</span>
+        <span class="stat-val" id="todayGrandSum">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">قەرزی ماوە لای کڕیار</span>
+        <span class="stat-val" id="workerDebtSum" style="color:var(--warn);">0</span>
+      </div>
     </div>
-    <div class="robot-hud-bottom">
-        <div class="hud-status" id="call-status">⚡ ئامادەم سەرۆک...</div>
-        <input type="file" id="live-file-input" style="display:none" onchange="sendFileToLiveSession(event)">
-        <button class="live-send-btn" onclick="document.getElementById('live-file-input').click()">📎 100MB</button>
-        <button class="cam-toggle-btn" id="front-cam-btn" onclick="toggleLiveCamera('user')">🤳 پێشەوە</button>
-        <button class="cam-toggle-btn" id="back-cam-btn" onclick="toggleLiveCamera('environment')">📷 پشتەوە</button>
-        <button class="end-call-mini" onclick="endLiveCall()">STOP ✖</button>
+
+    <!-- بەشە سادەکان -->
+    <div class="tabs">
+      <button class="tab-btn active" type="button" data-tab="tabLog" onclick="switchTab('tabLog')">تۆمار و لیستی فرۆشتن</button>
+      <button class="tab-btn" type="button" data-tab="tabBarcode" onclick="switchTab('tabBarcode')">بارکۆد و کاڵاکان</button>
+      <button class="tab-btn" type="button" data-tab="tabReceipt" onclick="switchTab('tabReceipt')">وەسڵ و زەمان (چاپ)</button>
+      <button class="tab-btn" type="button" data-tab="tabFile" onclick="switchTab('tabFile')">فایل و باکەپ</button>
     </div>
-</div>
 
-<div id="chat-box"></div>
-
-<div id="quick-chips">
-    <button class="chip-btn" style="border-color:#ff9900; color:#ff9900;" onclick="openVideoModal()">🎬 وێنە بۆ ڤیدیۆ (Veo)</button>
-    <button class="chip-btn" onclick="document.getElementById('file-input').click()">📝 دەستکاریکردنی فایل</button>
-    <button class="chip-btn" id="chip-tg" onclick="quickPrompt('بڕۆ تێلێگرام نووسینێکی زۆر جوان و کاریگەر لە چەناڵ پۆست بکە')">✈️ پۆست لە چەناڵ</button>
-    <button class="chip-btn" onclick="quickPrompt('شیعرێکی کوردی زۆر جوانم بۆ بڵێ')">🎵 شیعر + میوزیک</button>
-    <button class="chip-btn" onclick="openToolkitModal('exif')">🖼️ پاککردنەوەی EXIF وێنە</button>
-    <button class="chip-btn" onclick="openToolkitModal('qr')">📲 دروستکردنی QR</button>
-    <button class="chip-btn" onclick="openToolkitModal('reminder')">⏰ زەنگی بیرهێنەرەوە</button>
-    <button class="chip-btn" onclick="runMobileSecurityAudit()">🛡️ پشکنینی ئاسایش</button>
-</div>
-
-<div id="attachment-bar">
-    <span id="attachment-name">FILE_LOADED</span>
-    <button onclick="clearAttachment()">لابردن ✖</button>
-</div>
-
-<div class="input-area">
-    <input type="file" id="file-input" style="display:none" onchange="handleFileSelect(event)">
-    <button class="attach-btn" onclick="document.getElementById('file-input').click()">📎</button>
-    <button class="mic-btn" id="dictation-btn" onclick="toggleVoiceDictation()">🎤</button>
-    <textarea id="user-input" placeholder="فەرمان بکە (وێنە بنێرە تا بیکەم بە ڤیدیۆ، وێنەی 4K، کۆد)..."></textarea>
-    <button class="send-btn" onclick="sendMessage()">➤</button>
-</div>
-
-<!-- پەنجەرەی دروستکردنی ڤیدیۆ (Veo AI Video Studio) -->
-<div id="video-modal" class="modal">
-    <div class="modal-box">
-        <h3 style="color: #ff9900;">🎬 [ستۆدیۆی ڤیدیۆی AI — Veo Studio]</h3>
-        <p style="font-size:11.5px; color:var(--muted); margin-top:4px;">وێنەیەک هەڵبژێرە (یان بەتاڵی بهێڵەرەوە) و پڕۆمپت و دەقی کوردییەکەت بنووسە تا بیکات بە ڤیدیۆ:</p>
-        
-        <label>🖼️ وێنەی سەرەتایی (ئارەزوومەندانە):</label>
-        <input type="file" id="veo-image-input" accept="image/*">
-        
-        <label>📐 قەبارەی ڤیدیۆ (Aspect Ratio):</label>
-        <select id="veo-aspect-input" style="direction:ltr;">
-            <option value="9:16">9:16 (Vertical — ستوونی بۆ تیکتۆک و ڕیڵز)</option>
-            <option value="16:9">16:9 (Horizontal — ئاسۆیی بۆ یوتیوب)</option>
-        </select>
-
-        <label>✍️ پڕۆمپت و دەقی کوردی بۆ ناو ڤیدیۆکە:</label>
-        <textarea id="veo-prompt-input" style="height: 110px;" placeholder="نموونە: کەسەکەی ناو وێنەکە بە شێوەیەکی سروشتی قسە بکات و بڵێت: سڵاو و بەخێربێن بۆ دووکانەکەمان..."></textarea>
-        
-        <div style="display:flex; gap:8px; margin-top:6px;">
-            <button class="send-btn" style="flex:1; font-size: 14px; background:#ff9900;" onclick="submitVideoModal()">دروستکردنی ڤیدیۆ 🎬</button>
-            <button class="btn-icon" style="padding: 0 16px;" onclick="document.getElementById('video-modal').style.display='none'">داخستن</button>
+    <!-- بەشی سەرەکی: تۆمارکردن لە سەرەوە + لیستی هەموو فرۆشتنەکان لە خوارەوە -->
+    <div id="tabLog" class="card">
+      <h3 style="margin-top:0;">تۆمارکردنی فرۆشتن و کار</h3>
+      <form id="entryForm" onsubmit="saveEntry(event)">
+        <div class="form-grid">
+          <div>
+            <label for="itemName">ناوی کاڵا / ئیش (بۆ نموونە فیتپەمپ، پلاک)</label>
+            <input id="itemName" type="text" required placeholder="ناوی کاڵا یان ئیش بنووسە" />
+          </div>
+          <div>
+            <label for="partsPrice">نرخی مەواد / فرۆشتن</label>
+            <input id="partsPrice" type="number" min="0" step="any" value="0" required />
+          </div>
+          <div>
+            <label for="laborPrice">حەقدەست (دەستی کار)</label>
+            <input id="laborPrice" type="number" min="0" step="any" value="0" required />
+          </div>
+          <div>
+            <label for="customerName">ناوی کڕیار / ئۆتۆمبێل (ئارەزوومەندانە)</label>
+            <input id="customerName" type="text" placeholder="ناو یان ڕەقەم" />
+          </div>
+          <div>
+            <label for="paymentStatus">بارودۆخی پارە</label>
+            <select id="paymentStatus" onchange="togglePaidInput()">
+              <option value="paid">نەقد (دراوە)</option>
+              <option value="debt">قەرز (نەدراوە یان بەشێکی ماوە)</option>
+            </select>
+          </div>
+          <div id="paidAmountWrap" class="hidden">
+            <label for="paidAmount">بڕی پارەی وەرگیراو</label>
+            <input id="paidAmount" type="number" min="0" step="any" value="0" />
+          </div>
+          <div>
+            <label for="warrantyMonths">ماوەی زەمان (مانگ - ئەگەر هەیە)</label>
+            <input id="warrantyMonths" type="number" min="0" step="1" value="0" />
+          </div>
         </div>
+
+        <div class="actions-row">
+          <button class="btn btn-primary" type="submit">تۆمارکردن</button>
+          <button class="btn" type="button" onclick="toggleCamera('log')">خوێندنەوەی بارکۆد بە کامێرا</button>
+        </div>
+      </form>
+
+      <div id="scannerBox" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong id="scannerModeTitle">سکانەری بارکۆد</strong>
+          <button class="btn btn-sm btn-danger" type="button" onclick="stopCamera()">داخستنی کامێرا</button>
+        </div>
+        <video id="camPreview" autoplay playsinline></video>
+        <div id="scannerStatus" style="font-size:0.84rem; color:var(--muted); margin-top:6px;">
+          کامێرا بەرەو بارکۆدەکە ڕابگرە...
+        </div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--line); margin:18px 0;" />
+
+      <!-- لیستی خوارەوە: هەموو ئەو شتانەی فرۆشتووتن بە بەروار و کات + دوگمەی ڕەشکردنەوە -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <h3 style="margin:0;">لیستی فرۆشتن و کارە تۆمارکراوەکان</h3>
+        <input id="searchLog" type="text" style="max-width:240px;" placeholder="گەڕان بە ناو یان بەروار..." oninput="renderEntriesTable()" />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>بەروار و کات</th>
+              <th>کاڵا / ئیش</th>
+              <th>مەواد</th>
+              <th>حەقدەست</th>
+              <th>کۆ</th>
+              <th>کڕیار / بار</th>
+              <th>زەمان</th>
+              <th>کردار</th>
+            </tr>
+          </thead>
+          <tbody id="entriesTbody"></tbody>
+        </table>
+      </div>
     </div>
-</div>
 
-<!-- پەنجەرەی سندوقی ئامرازە ناوخۆییەکان -->
-<div id="toolkit-modal" class="modal">
-    <div class="modal-box">
-        <h3 style="color: var(--hacker);">🧰 [سندوقی ئامرازەکانی دادە AI]</h3>
-        <div class="tool-tabs">
-            <button class="tool-tab-btn active" id="tab-btn-terminal" onclick="switchToolTab('terminal')">>_ تێرمیناڵ</button>
-            <button class="tool-tab-btn" id="tab-btn-qr" onclick="switchToolTab('qr')">📲 QR کۆد</button>
-            <button class="tool-tab-btn" id="tab-btn-exif" onclick="switchToolTab('exif')">🖼️ EXIF وێنە</button>
-            <button class="tool-tab-btn" id="tab-btn-reminder" onclick="switchToolTab('reminder')">⏰ زەنگ</button>
-            <button class="tool-tab-btn" id="tab-btn-phish" onclick="switchToolTab('phish')">🔍 لینک</button>
+    <!-- بەشی بارکۆد و ناساندنی کاڵا -->
+    <div id="tabBarcode" class="card hidden">
+      <h3 style="margin-top:0;">ناساندنی کاڵا بە بارکۆد</h3>
+      <p style="color:var(--muted); font-size:0.88rem;">
+        بارکۆد بە کامێرا بخوێنەرەوە یان بینووسە، ناو و نرخی بۆ دابنێ تا لە کاتی فرۆشتندا خۆکارانە ناو و نرخەکە بهێنێت.
+      </p>
+      <form onsubmit="saveCatalogItem(event)">
+        <div class="form-grid">
+          <div>
+            <label for="catBarcode">کۆدی بارکۆد</label>
+            <input id="catBarcode" type="text" required placeholder="بارکۆد سکان بکە یان بینووسە" />
+          </div>
+          <div>
+            <label for="catName">ناوی کاڵا</label>
+            <input id="catName" type="text" required placeholder="بۆ نموونە: فیتپەمپ ئەسڵی" />
+          </div>
+          <div>
+            <label for="catPrice">نرخی کاڵا</label>
+            <input id="catPrice" type="number" min="0" step="any" required value="0" />
+          </div>
         </div>
-
-        <div id="tool-panel-terminal">
-            <p style="font-size:11.5px; color:var(--muted);">کۆدی JavaScript یان حساباتی خێرا بنووسە و ڕاستەوخۆ جێبەجێی بکە:</p>
-            <textarea id="term-code-input" style="height:80px; direction:ltr; font-family:monospace;" placeholder="250 * 1500"></textarea>
-            <button class="send-btn" style="width:100%; font-size:13.5px;" onclick="runCyberTerminal()">▶ جێبەجێکردن (RUN)</button>
-            <pre id="term-output" style="margin-top:8px; background:#020503; border:1px solid var(--border); padding:8px; border-radius:7px; color:var(--cyan); font-size:12px; direction:ltr; min-height:42px; white-space:pre-wrap;"></pre>
+        <div class="actions-row">
+          <button class="btn btn-primary" type="submit">پاشەکەوتکردنی کاڵا</button>
+          <button class="btn" type="button" onclick="toggleCamera('catalog')">خوێندنەوە بە کامێرا</button>
         </div>
+      </form>
 
-        <div id="tool-panel-qr" style="display:none;">
-            <p style="font-size:11.5px; color:var(--muted);">هەر لینکێک یان دەقێک بنووسە تا QR Codeـی هاکەرانەت بۆ دروست بکەم:</p>
-            <input type="text" id="qr-text-input" style="direction:ltr;" placeholder="https://...">
-            <button class="send-btn" style="width:100%; font-size:13.5px;" onclick="generateHackerQR()">⚡ دروستکردنی QR Code</button>
-            <div id="qr-preview-area" style="text-align:center; margin-top:10px;"></div>
-        </div>
-
-        <div id="tool-panel-exif" style="display:none;">
-            <p style="font-size:11.5px; color:var(--muted);">وێنەیەک هەڵبژێرە تا زانیارییە شاراوەکانی ناوی (GPS، کامێرا) بسڕمەوە:</p>
-            <input type="file" id="exif-file-input" accept="image/*" onchange="inspectAndCleanExif(event)">
-            <div id="exif-result-box" style="margin-top:8px; font-size:12px;"></div>
-        </div>
-
-        <div id="tool-panel-reminder" style="display:none;">
-            <label>ناونیشانی بیرهێنەرەوە:</label>
-            <input type="text" id="rem-title-input" placeholder="نموونە: پەیوەندیکردن...">
-            <label>دوای چەند خولەک زەنگ لێبدات؟</label>
-            <input type="number" id="rem-mins-input" value="10" min="1" max="1440">
-            <button class="send-btn" style="width:100%; font-size:13.5px;" onclick="setSmartReminder()">⏰ دانانی زەنگ</button>
-        </div>
-
-        <div id="tool-panel-phish" style="display:none;">
-            <p style="font-size:11.5px; color:var(--muted);">هەر لینکێکی گوماناوی لێرە دابنێ تا بیپشکنم:</p>
-            <input type="text" id="phish-url-input" style="direction:ltr;" placeholder="https://...">
-            <button class="send-btn" style="width:100%; font-size:13.5px;" onclick="scanSuspiciousLink()">🛡️ پشکنینی سەلامەتیی لینک</button>
-            <div id="phish-result-box" style="margin-top:8px; font-size:12.5px;"></div>
-        </div>
-
-        <button class="btn-icon" style="width:100%; margin-top:12px;" onclick="document.getElementById('toolkit-modal').style.display='none'">داخستن</button>
+      <div class="table-wrap" style="margin-top:14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>بارکۆد</th>
+              <th>ناوی کاڵا</th>
+              <th>نرخ</th>
+              <th>سڕینەوە</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTbody"></tbody>
+        </table>
+      </div>
     </div>
-</div>
 
-<!-- پەنجەرەی پیشاندانی زیندووی کۆد -->
-<div id="sandbox-modal" class="modal">
-    <div class="modal-box" style="max-width:96vw; width:96vw;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h3 style="color:var(--gold); font-size:14px;">▶️ پیشاندانی زیندووی دیزاین و کۆد</h3>
-            <button class="end-call-mini" onclick="document.getElementById('sandbox-modal').style.display='none'">داخستن ✖</button>
+    <!-- بەشی وەسڵ و زەمان بۆ کڕیار + چاپکردنی بێ بڕین (A5, A6, A7, A8) -->
+    <div id="tabReceipt" class="card hidden">
+      <h3 style="margin-top:0;">دروستکردن و چاپکردنی وەسڵ و زەمان</h3>
+      <div class="form-grid">
+        <div>
+          <label for="recCustomer">ناوی کڕیار</label>
+          <input id="recCustomer" type="text" placeholder="ناوی کڕیار" />
         </div>
-        <iframe id="sandbox-frame" sandbox="allow-scripts allow-forms"></iframe>
+        <div>
+          <label for="recItem">ناوی کاڵا / زەمان</label>
+          <input id="recItem" type="text" placeholder="بۆ نموونە: فیتپەمپ" />
+        </div>
+        <div>
+          <label for="recPrice">نرخ</label>
+          <input id="recPrice" type="number" min="0" step="any" value="0" />
+        </div>
+        <div>
+          <label for="recWarrantyMonths">ماوەی زەمان (مانگ)</label>
+          <input id="recWarrantyMonths" type="number" min="0" step="1" value="3" />
+        </div>
+        <div>
+          <label for="paperSize">قەبارەی کاغەز</label>
+          <select id="paperSize" onchange="renderReceiptPreview()">
+            <option value="A5">A5</option>
+            <option value="A6">A6</option>
+            <option value="A7">A7</option>
+            <option value="A8">A8</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-primary" type="button" onclick="renderReceiptPreview()">نوێکردنەوەی پێشبینین</button>
+        <button class="btn btn-ok" type="button" onclick="printReceipt()">چاپکردنی وەسڵ</button>
+      </div>
+
+      <div style="margin-top:14px; background:var(--bg); padding:12px; border-radius:10px; overflow:auto;">
+        <div id="receiptPreviewContainer"></div>
+      </div>
     </div>
-</div>
 
-<!-- پەنجەرەی IP -->
-<div id="ip-modal" class="modal">
-    <div class="modal-box">
-        <h3 style="color: var(--cyan);">🌐 [ڕاداری IP و نەخشەی زیندوو]</h3>
-        <input type="text" id="ip-target-input" style="direction:ltr;" placeholder="نموونە: 8.8.8.8 (یان بەتاڵ بۆ IPـی خۆت)">
-        <div style="display:flex; gap:8px; margin-top:8px;">
-            <button class="send-btn" style="flex:1; font-size: 13.5px;" onclick="submitIpScan()">📍 پشکنین و ماپ</button>
-            <button class="btn-icon" style="padding: 0 14px;" onclick="document.getElementById('ip-modal').style.display='none'">داخستن</button>
-        </div>
+    <!-- بەشی فایل و باکەپ بە بەروار، کاتژمێر، خولەک و چرکە -->
+    <div id="tabFile" class="card hidden">
+      <h3 style="margin-top:0;">هەڵگرتنی زانیارییەکان لە فایل (بە بەروار، کات و چرکە)</h3>
+      <p style="color:var(--muted); font-size:0.88rem;">
+        زانیارییەکان خۆکارانە لەناو ئامێرەکەت دەمێننەوە؛ بەم دوگمەیە فایلێکی باکەپ دابەزێنە کە کات و چرکەی لەسەر تۆمار دەکرێت.
+      </p>
+      <div class="actions-row">
+        <button class="btn btn-ok" type="button" onclick="exportBackupFile()">دابەزاندنی فایلی باکەپ</button>
+        <label class="btn" style="margin:0;">
+          هێنانەوەی فایل
+          <input type="file" accept=".json" style="display:none;" onchange="importBackupFile(event)" />
+        </label>
+      </div>
+      <div id="fileStatus" style="margin-top:10px; font-size:0.85rem; color:var(--ok);"></div>
     </div>
-</div>
 
-<!-- پەنجەرەی یادگەی هەمیشەیی -->
-<div id="memory-modal" class="modal">
-    <div class="modal-box">
-        <h3 style="color: var(--hacker);">☁️ [یادگەی شەخسیی سەرۆک — پارێزراو]</h3>
-        <div style="display:flex; gap:6px; margin-top:10px;">
-            <input type="text" id="new-mem-input" style="margin:0;" placeholder="زانیارییەکی نوێ زیاد بکە...">
-            <button class="send-btn" style="width:auto; padding:0 12px; font-size:13px;" onclick="manualAddMemory()">+ زیادکردن</button>
-        </div>
-        <div id="memory-list-container" style="margin-top:10px; max-height:210px; overflow-y:auto;"></div>
-        <div style="display:flex; gap:8px; margin-top:14px;">
-            <button class="btn-icon" style="flex:1; color:var(--cyan); border-color:var(--cyan);" onclick="exportMemoryBackup()">☁️ داگرتنی Backup</button>
-            <button class="btn-icon" style="flex:1; color:var(--hacker); border-color:var(--hacker);" onclick="document.getElementById('restore-file-input').click()">📥 گەڕاندنەوەی Backup</button>
-            <input type="file" id="restore-file-input" accept=".json" style="display:none" onchange="importMemoryBackup(event)">
-        </div>
-        <button class="btn-icon" style="width:100%; margin-top:8px;" onclick="document.getElementById('memory-modal').style.display='none'">داخستن</button>
-    </div>
-</div>
+  </section>
+</main>
 
-<!-- پەنجەرەی وێنەی 4K -->
-<div id="img-modal" class="modal">
-    <div class="modal-box">
-        <h3 style="color: var(--cyan);">🎨 [دروستکردنی وێنەی 4K Ultra-HD]</h3>
-        <textarea id="img-prompt-input" style="height: 85px;" placeholder="وەسفی وێنەکە بنووسە..."></textarea>
-        <div style="display:flex; gap:8px;">
-            <button class="send-btn" style="flex:1; font-size: 14px;" onclick="submitImagePrompt()">دروستکردنی خێرا ⚡</button>
-            <button class="btn-icon" style="padding: 0 16px;" onclick="document.getElementById('img-modal').style.display='none'">داخستن</button>
-        </div>
-    </div>
-</div>
-
-<!-- پەنجەرەی ڕێکخستن -->
-<div id="modal" class="modal">
-    <div class="modal-box">
-        <h3 style="color: var(--hacker);">⚙️ [ڕێکخستنی دادە AI // VAULT v43]</h3>
-        
-        <label>🔑 کلیلی Gemini API (تەنها یەک جار داخل دەکرێت و بۆ هەمیشە دەمێنێتەوە):</label>
-        <input type="text" id="api-key-input" style="direction:ltr; font-family:monospace;" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="AIzaSy...">
-        <button class="btn-icon" style="width:100%; color:var(--danger); border-color:var(--danger); margin-bottom:6px;" onclick="wipeStoredKey()">🗑️ سڕینەوەی کلیل لەم ئامێرە</button>
-
-        <label>🎙️ دەنگی دادە AI لە کاتی LIVE:</label>
-        <select id="voice-select-input" style="direction:ltr;">
-            <option value="Zephyr">Zephyr (باشترین دەربڕینی کوردی)</option>
-            <option value="Puck">Puck (دەنگی ڕوون و خێرا)</option>
-            <option value="Charon">Charon (دەنگی قووڵ و جێگیر)</option>
-            <option value="Aoede">Aoede (دەنگی نەرم)</option>
-            <option value="Kore">Kore (دەنگی گەرم)</option>
-        </select>
-        
-        <div id="owner-only-settings">
-            <label>👥 سنووری نامەی ڕۆژانە بۆ هەر میوانێک (بۆ پاراستنی پشکەکەت):</label>
-            <input type="number" id="guest-quota-input" value="25" min="5" max="500">
-
-            <label>✈️ Telegram Bot Token (بۆ پۆستی ڕاستەوخۆی چەناڵ):</label>
-            <input type="password" id="tg-bot-token-input" style="direction:ltr;" placeholder="123456789:ABCdef...">
-
-            <label>📢 Telegram Channel Username یان ID:</label>
-            <input type="text" id="tg-channel-id-input" style="direction:ltr;" placeholder="@YourChannelName">
-
-            <label>🔐 پاسکۆدی قفڵی شەخسیی سەرۆک:</label>
-            <input type="password" id="pin-setting-input" inputmode="numeric" maxlength="8" style="direction:ltr;" placeholder="نموونە: 1234">
-
-            <label>🧠 زانیاریی شەخسیی سەرۆک (هەرگیز بۆ میوان ناچێت):</label>
-            <textarea id="custom-memory-input" style="height: 65px;" placeholder="تەنها لای خۆتە و بۆ هیچ کەسێکی تر دەرناکەوێت..."></textarea>
-        </div>
-        
-        <div style="display:flex; gap:8px; margin-top:8px;">
-            <button class="send-btn" style="flex:1; font-size: 14px;" onclick="saveSettings()">پاشەکەوتکردن ✓</button>
-            <button class="btn-icon" style="padding: 0 14px;" onclick="document.getElementById('modal').style.display='none'">داخستن</button>
-        </div>
-    </div>
-</div>
+<!-- ناوچەی تایبەت بە چاپکردن -->
+<div id="printArea"></div>
 
 <script>
-    // =========================================================================
-    // 1. سیستەمی پاشەکەوتکردنی هەمیشەیی 5-قاتی
-    // =========================================================================
-    if (navigator.storage && navigator.storage.persist) {
-        navigator.storage.persist().catch(() => {});
+  const WORKERS = [
+    { id: "kamal", name: "وەستا کەمال" },
+    { id: "abdullah", name: "وەستا عەبدوڵڵا" },
+    { id: "halwest", name: "وەستا هەڵوێست" }
+  ];
+
+  const STORAGE_KEY = "kamal_fitter_system_v1";
+
+  let state = loadState();
+  let currentWorkerId = null;
+  let camStream = null;
+  let scanTimer = null;
+  let scanTarget = "log";
+
+  function defaultState() {
+    return {
+      shopName: "فیتەری کەمال محمد",
+      catalog: [],
+      workers: {
+        kamal: { entries: [] },
+        abdullah: { entries: [] },
+        halwest: { entries: [] }
+      }
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed);
+    } catch (e) {
+      return defaultState();
     }
+  }
 
-    function sanitizeAsciiKey(raw) {
-        if (!raw) return "";
-        return String(raw).replace(/[^\x21-\x7E]/g, "").trim();
+  function persistState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      alert("کێشەیەک لە پاشەکەوتکردنی ناوخۆیی ڕوویدا.");
     }
+  }
 
-    const VAULT_SALT = "HALWEST_VAULT_2026";
-    function vaultEncrypt(str) {
-        const clean = sanitizeAsciiKey(str);
-        if (!clean) return "";
-        let out = "";
-        for (let i = 0; i < clean.length; i++) {
-            out += (clean.charCodeAt(i) ^ VAULT_SALT.charCodeAt(i % VAULT_SALT.length)).toString(16).padStart(2, "0");
-        }
-        return "VLT_" + out;
+  function nowDetails() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const timeStr = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    const stampFile = `${dateStr}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+    return { d, dateStr, timeStr, stampFile };
+  }
+
+  function addMonthsToDate(isoDateStr, months) {
+    const m = Number(months || 0);
+    if (!m) return "";
+    const base = new Date(isoDateStr + "T12:00:00");
+    if (isNaN(base.getTime())) return "";
+    base.setMonth(base.getMonth() + m);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}`;
+  }
+
+  function formatNum(n) {
+    return Number(n || 0).toLocaleString("en-US");
+  }
+
+  function initWorkerCards() {
+    const box = document.getElementById("workerButtonsContainer");
+    box.innerHTML = "";
+    WORKERS.forEach((w) => {
+      const wEntries = (state.workers[w.id] && state.workers[w.id].entries) || [];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "worker-btn";
+      btn.innerHTML = `
+        <span class="worker-name">${w.name}</span>
+        <span class="worker-meta">ژمارەی تۆمارەکان: ${wEntries.length}</span>
+      `;
+      btn.onclick = () => selectWorker(w.id);
+      box.appendChild(btn);
+    });
+  }
+
+  function selectWorker(workerId) {
+    stopCamera();
+    currentWorkerId = workerId;
+    const worker = WORKERS.find((x) => x.id === workerId);
+    document.getElementById("activeWorkerBanner").textContent = `وەستای چالاک: ${worker.name}`;
+    document.getElementById("workerSelectView").classList.add("hidden");
+    document.getElementById("workerWorkspaceView").classList.remove("hidden");
+    refreshWorkerUI();
+  }
+
+  function openWorkerSelect() {
+    stopCamera();
+    initWorkerCards();
+    document.getElementById("workerWorkspaceView").classList.add("hidden");
+    document.getElementById("workerSelectView").classList.remove("hidden");
+    document.getElementById("activeWorkerBanner").textContent = "هەڵبژاردنی وەستا";
+  }
+
+  function switchTab(tabId) {
+    stopCamera();
+    ["tabLog", "tabBarcode", "tabReceipt", "tabFile"].forEach((id) => {
+      document.getElementById(id).classList.toggle("hidden", id !== tabId);
+    });
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tabId);
+    });
+    if (tabId === "tabBarcode") renderCatalogTable();
+    if (tabId === "tabReceipt") renderReceiptPreview();
+  }
+
+  function togglePaidInput() {
+    const status = document.getElementById("paymentStatus").value;
+    document.getElementById("paidAmountWrap").classList.toggle("hidden", status !== "debt");
+  }
+
+  function getWorkerEntries() {
+    if (!currentWorkerId) return [];
+    if (!state.workers[currentWorkerId]) state.workers[currentWorkerId] = { entries: [] };
+    return state.workers[currentWorkerId].entries;
+  }
+
+  function saveEntry(e) {
+    e.preventDefault();
+    if (!currentWorkerId) return;
+
+    const itemName = document.getElementById("itemName").value.trim();
+    const partsPrice = Number(document.getElementById("partsPrice").value || 0);
+    const laborPrice = Number(document.getElementById("laborPrice").value || 0);
+    const customerName = document.getElementById("customerName").value.trim();
+    const status = document.getElementById("paymentStatus").value;
+    const total = partsPrice + laborPrice;
+    const paid = status === "paid" ? total : Math.min(total, Number(document.getElementById("paidAmount").value || 0));
+    const debt = Math.max(0, total - paid);
+    const warrantyMonths = Number(document.getElementById("warrantyMonths").value || 0);
+    const { dateStr, timeStr } = nowDetails();
+    const warrantyEnd = warrantyMonths > 0 ? addMonthsToDate(dateStr, warrantyMonths) : "";
+
+    const entry = {
+      id: "e_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      date: dateStr,
+      time: timeStr,
+      itemName,
+      partsPrice,
+      laborPrice,
+      total,
+      paid,
+      debt,
+      customerName,
+      warrantyMonths,
+      warrantyEnd
+    };
+
+    getWorkerEntries().unshift(entry);
+    persistState();
+
+    document.getElementById("itemName").value = "";
+    document.getElementById("partsPrice").value = "0";
+    document.getElementById("laborPrice").value = "0";
+    document.getElementById("customerName").value = "";
+    document.getElementById("paymentStatus").value = "paid";
+    document.getElementById("paidAmount").value = "0";
+    document.getElementById("warrantyMonths").value = "0";
+    togglePaidInput();
+
+    refreshWorkerUI();
+  }
+
+  function deleteEntry(entryId) {
+    if (!confirm("دڵنیایت دەتەوێت ئەم تۆمارە ڕەش بکەیتەوە؟")) return;
+    const list = getWorkerEntries();
+    const idx = list.findIndex((x) => x.id === entryId);
+    if (idx !== -1) {
+      list.splice(idx, 1);
+      persistState();
+      refreshWorkerUI();
     }
-    function vaultDecrypt(hex) {
-        if (!hex) return "";
-        if (!hex.startsWith("VLT_")) return sanitizeAsciiKey(hex);
-        const raw = hex.slice(4);
-        let out = "";
-        for (let i = 0; i < raw.length; i += 2) {
-            const code = parseInt(raw.substr(i, 2), 16);
-            if (!isNaN(code)) out += String.fromCharCode(code ^ VAULT_SALT.charCodeAt((i / 2) % VAULT_SALT.length));
-        }
-        return sanitizeAsciiKey(out);
-    }
-
-    function setPersistentCookie(name, value) {
-        try {
-            const expires = new Date(Date.now() + 3650 * 864e5).toUTCString();
-            document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/; SameSite=Lax`;
-        } catch (e) {}
-    }
-    function getPersistentCookie(name) {
-        try {
-            const match = document.cookie.match(new RegExp("(?:^|; )" + name.replace(/([.$?*|{}()[\]\\/+^])/g, "\\$1") + "=([^;]*)"));
-            return match ? decodeURIComponent(match[1]) : "";
-        } catch (e) { return ""; }
-    }
-
-    async function saveToCacheStorage(val) {
-        try {
-            if (!("caches" in window)) return;
-            const cache = await caches.open("dada-ai-vault-cache-v1");
-            await cache.put("/vault-key", new Response(val || ""));
-        } catch (e) {}
-    }
-    async function loadFromCacheStorage() {
-        try {
-            if (!("caches" in window)) return "";
-            const cache = await caches.open("dada-ai-vault-cache-v1");
-            const res = await cache.match("/vault-key");
-            return res ? (await res.text()) : "";
-        } catch (e) { return ""; }
-    }
-
-    function saveToIndexedDB(keyName, val) {
-        return new Promise((resolve) => {
-            try {
-                const req = indexedDB.open("DadaAIVaultDB", 1);
-                req.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains("vault")) db.createObjectStore("vault");
-                };
-                req.onsuccess = (e) => {
-                    const db = e.target.result;
-                    const tx = db.transaction("vault", "readwrite");
-                    tx.objectStore("vault").put(val, keyName);
-                    tx.oncomplete = () => resolve(true);
-                    tx.onerror = () => resolve(false);
-                };
-                req.onerror = () => resolve(false);
-            } catch (e) { resolve(false); }
-        });
-    }
-    function loadFromIndexedDB(keyName) {
-        return new Promise((resolve) => {
-            try {
-                const req = indexedDB.open("DadaAIVaultDB", 1);
-                req.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains("vault")) db.createObjectStore("vault");
-                };
-                req.onsuccess = (e) => {
-                    const db = e.target.result;
-                    const tx = db.transaction("vault", "readonly");
-                    const getReq = tx.objectStore("vault").get(keyName);
-                    getReq.onsuccess = () => resolve(getReq.result || "");
-                    getReq.onerror = () => resolve("");
-                };
-                req.onerror = () => resolve("");
-            } catch (e) { resolve(""); }
-        });
-    }
-
-    const hashStr = window.location.hash || "";
-    const hashParams = new URLSearchParams(hashStr.startsWith("#") ? hashStr.slice(1) : hashStr);
-    const urlParams = new URLSearchParams(window.location.search);
-    const embeddedOwnerToken = hashParams.get("k") || "";
-    const embeddedGuestToken = hashParams.get("g") || "";
-    const guestMaxQuota = parseInt(hashParams.get("q") || "25", 10) || 25;
-    const isGuestSession = Boolean(embeddedGuestToken) || urlParams.get("guest") === "1";
-
-    let apiKey = "";
-    if (embeddedGuestToken) {
-        apiKey = vaultDecrypt(embeddedGuestToken);
-    } else if (embeddedOwnerToken) {
-        apiKey = vaultDecrypt(embeddedOwnerToken);
-    } else {
-        const lsKey = localStorage.getItem("halwest_vault_key") || localStorage.getItem("halwest_shield_key") || localStorage.getItem("halwest_api_key") || "";
-        const ckKey = getPersistentCookie("halwest_vkey");
-        apiKey = vaultDecrypt(lsKey || ckKey);
-    }
-    if (apiKey && !apiKey.startsWith("AIza")) apiKey = "";
-
-    let tgBotToken = isGuestSession ? "" : vaultDecrypt(localStorage.getItem("halwest_tg_token") || "");
-    let tgChannelId = isGuestSession ? "" : (localStorage.getItem("halwest_tg_channel") || "");
-    let ownerGuestQuota = parseInt(localStorage.getItem("halwest_guest_quota") || "25", 10) || 25;
-    let selectedVoiceName = localStorage.getItem("halwest_voice_name") || "Zephyr";
-    let isProBrainMode = localStorage.getItem("halwest_brain_mode") !== "fast";
-    let customMemory = isGuestSession ? "" : (localStorage.getItem("halwest_custom_memory") || "");
-    let appPin = isGuestSession ? "" : (localStorage.getItem("halwest_pin") || "");
-    let eternalFacts = isGuestSession ? [] : JSON.parse(localStorage.getItem("halwest_eternal_facts") || "[]");
-    let currentTheme = localStorage.getItem("halwest_theme") || "matrix";
-    let currentAttachment = null;
-    let lastGeneratedImageUrl = null;
-
-    const sessionStorageKey = isGuestSession ? "halwest_guest_sessions" : "halwest_sessions";
-    let sessions = JSON.parse(localStorage.getItem(sessionStorageKey) || "null");
-    if (!sessions || !Array.isArray(sessions) || sessions.length === 0) {
-        sessions = [{ id: "tab_" + Date.now(), title: isGuestSession ? "گفتوگۆی نوێ" : "ژووری فەرماندەیی", history: [] }];
-    }
-    let activeSessionId = sessions[0].id;
-
-    let isCallActive = false;
-    let liveSocket = null;
-    let liveConnectTimeout = null;
-    let audioCtx = null;
-    let outAnalyser = null;
-    let micStream = null;
-    let micProcessor = null;
-    let nextPlayTime = 0;
-    let activeSources = [];
-    let liveTranscriptBuffer = "";
-    let lastLiveImageTriggerTime = 0;
-    let animFrameId = null;
-    let currentMicLevel = 0;
-    let camStream = null;
-    let camInterval = null;
-    let activeCamFacing = "";
-    let dictationRec = null;
-    let poetryMusicCtx = null;
-    let poetryMusicTimer = null;
-    let activeReminderTimer = null;
-
-    let cachedTextModels = ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
-    let cachedGeminiImageModels = ["gemini-2.5-flash-image", "gemini-2.0-flash-exp-image-generation", "gemini-2.0-flash"];
-    let cachedLiveModels = [
-        "models/gemini-2.5-flash-native-audio-preview-12-2025",
-        "models/gemini-2.5-flash-native-audio-preview-09-2025",
-        "models/gemini-2.0-flash-exp"
-    ];
-
-    function syncOwnerVaultEverywhere(rawKey) {
-        if (!rawKey || isGuestSession) return;
-        const enc = vaultEncrypt(rawKey);
-        try { localStorage.setItem("halwest_vault_key", enc); } catch (e) {}
-        try { localStorage.setItem("halwest_shield_key", enc); } catch (e) {}
-        setPersistentCookie("halwest_vkey", enc);
-        saveToIndexedDB("halwest_vault_key", enc);
-        saveToCacheStorage(enc);
-        try {
-            if (!window.location.hash.includes("k=")) {
-                history.replaceState(null, "", window.location.pathname + "#k=" + encodeURIComponent(enc));
-            }
-        } catch (e) {}
-    }
-
-    function checkAndConsumeGuestQuota() {
-        if (!isGuestSession) return true;
-        const ownGuestKey = vaultDecrypt(localStorage.getItem("halwest_guest_own_key") || "");
-        if (ownGuestKey && ownGuestKey.startsWith("AIza")) return true;
-        const today = new Date().toISOString().slice(0, 10);
-        const quotaKey = "halwest_gq_" + today;
-        const used = parseInt(localStorage.getItem(quotaKey) || "0", 10);
-        if (used >= guestMaxQuota) {
-            renderMessage(`⚠️ پشکی ڕۆژانەی میوان (${guestMaxQuota} نامە) تەواو بووە. دەتوانیت لە ⚙️ کلیلی APIـی خۆت دابنێیت.`, "ai");
-            return false;
-        }
-        localStorage.setItem(quotaKey, String(used + 1));
-        return true;
-    }
-
-    function getActiveApiKey() {
-        if (isGuestSession) {
-            const ownGuestKey = vaultDecrypt(localStorage.getItem("halwest_guest_own_key") || "");
-            if (ownGuestKey && ownGuestKey.startsWith("AIza")) return ownGuestKey;
-        }
-        return sanitizeAsciiKey(apiKey);
-    }
-
-    function getFullSystemPrompt() {
-        if (isGuestSession) {
-            return `تۆ زیرەکی دەستکردی پڕۆفیشناڵیت بە ناوی «دادە AI» (Dada AI) کە لەلایەن «هەڵوێست» (HALWEST)ـەوە دروست کراویت.
-            ١. بە ڕێزەوە بە «بەڕێز» وەڵامی بەکارهێنەر بدەرەوە و وەڵامەکانت ورد و پڕۆفیشناڵ بن.
-            ٢. هەر کاتێک بەکارهێنەر فایلێکی نارد و داوای دەستکاریکردن یان لابردن و زیادکردنی بەشێکی کرد، تەواوی فایلە نوێیەکە لە ناو ئەم تاگەدا دابنێ:
-               [[EDITED_FILE: ناوی_فایلەکە]]
-               ناوەڕۆکی_فایلە_دەستکاریکراوەکە
-               [[/EDITED_FILE]]
-            ٣. شیعر بە میوزیکەوە: [[PLAY_MUSIC]].`;
-        }
-
-        let prompt = `تۆ زیرەکی دەستکردی باڵا و پڕۆفیشناڵیت بە ناوی «دادە AI» (Dada AI). دروستکەر و سەرۆکی تۆ «هەڵوێست»ە (HALWEST).
-        یاساکانی سەرۆک هەڵوێست:
-        ١. لە هەموو وەڵامێکدا تەنها بە «سەرۆک» بانگی بکە.
-        ٢. **خوێندنەوە و دەستکاریکردنی هەموو جۆرە فایلێک و ناردنەوەی:** هەر کاتێک سەرۆک هەر فایلێک بنێرێت (کۆد، دەق، JSON، XML، Swift، Logos \`.xm\`، یان زانیارییە دەرهێنراوەکانی ناو باینەری) و بڵێت فلان بەش لابدە یان فلان شت زیاد بکە:
-           - بە وردی فایلەکە بخوێنەرەوە و گۆڕانکارییە داواکراوەکان جێبەجێ بکە.
-           - تەواوی ناوەڕۆکی فایلە نوێیەکە بە هەمان ناو لە ناو ئەم تاگەدا دابنێ تا یەکسەر وەک فایل دایبگرێتەوە:
-             [[EDITED_FILE: ناوی_فایلەکە_بە_پاشگرەوە]]
-             تەواوی_ناوەڕۆکی_فایلە_دەستکاریکراوەکە_لێرە
-             [[/EDITED_FILE]]
-        ٣. **دروستکردنی وێبسایت و مینیۆی تەواو:** کۆدی تەواوی HTML/CSS/JS بە دیزاینی مۆدێرن (Tailwind CSS CDN و فۆنتی کوردی) لە ناو بلوکی \`\`\`html ... \`\`\` دابنێ تا دوگمەی ▶️ RUNـی لەسەر دەرکەوێت.
-        ٤. **پۆستکردن لە چەناڵی تێلێگرام:** [[TG_POST: دەقی_پۆستەکە]]
-        ٥. **شیعر بە میوزیکەوە:** [[PLAY_MUSIC]]
-        ٦. **پشکنەری ئۆتۆمبێل، تابلۆ و QR لە کامێرا:** لە کاتی LIVE کاتێک کامێرا دەکرێتەوە، ئەگەر ئۆتۆمبێل یان تابلۆ یان QR Code بینرا، ڕاستەوخۆ بیخوێنەرەوە و شیکاری بکە.
-        ٧. **کۆنترۆڵی ئەپ بە دەنگ لە LIVE:** [[UI_CMD: NEW_TAB]] / [[UI_CMD: THEME]] / [[UI_CMD: STOP_MUSIC]].
-        ٨. **یادگە و کردنەوەی ئەپ:** [[SAVE_MEM: زانیاری]] و [[LAUNCH_URL: لینک | ناو]].`;
-
-        prompt += `\n\n[کات]: ${new Date().toLocaleString("ckb-IQ")}.`;
-        if (customMemory.trim()) prompt += `\n\n[پڕۆفایلی شەخسیی سەرۆک]:\n${customMemory.trim()}`;
-        if (eternalFacts.length > 0) {
-            prompt += `\n\n[یادگەی هەمیشەیی سەرۆک]:\n` + eternalFacts.slice(0, 60).map((f, i) => `${i + 1}. ${f.text}`).join("\n");
-        }
-        return prompt;
-    }
-
-    function applyTheme(themeName) {
-        document.body.classList.remove("theme-crimson", "theme-gold");
-        if (themeName === "crimson") document.body.classList.add("theme-crimson");
-        if (themeName === "gold") document.body.classList.add("theme-gold");
-        currentTheme = themeName;
-        localStorage.setItem("halwest_theme", themeName);
-    }
-    function cycleTheme() {
-        const order = ["matrix", "crimson", "gold"];
-        applyTheme(order[(order.indexOf(currentTheme) + 1) % order.length]);
-    }
-
-    function initMatrixRain() {
-        const canvas = document.getElementById("matrix-canvas");
-        if (!canvas) return;
-        const ctx = canvas.getContext("2d");
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const chars = "01HALWESTدادەAI⚡";
-        const fontSize = 13;
-        const columns = Math.floor(canvas.width / fontSize);
-        const drops = Array(columns).fill(1);
-
-        setInterval(() => {
-            ctx.fillStyle = "rgba(2, 4, 3, 0.08)";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = currentTheme === "crimson" ? "#ff2a55" : (currentTheme === "gold" ? "#ffcc00" : "#00ff66");
-            ctx.font = fontSize + "px monospace";
-            for (let i = 0; i < drops.length; i++) {
-                const text = chars[Math.floor(Math.random() * chars.length)];
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-                drops[i]++;
-            }
-        }, 65);
-    }
-
-    async function shareStealthGuestLink() {
-        const cleanKey = getActiveApiKey();
-        if (!cleanKey) {
-            alert("سەرەتا کلیلەکەت لە ⚙️ پاشەکەوت بکە سەرۆک.");
-            openSettings();
-            return;
-        }
-        const baseUrl = window.location.origin + window.location.pathname;
-        const guestLink = `${baseUrl}#g=${encodeURIComponent(vaultEncrypt(cleanKey))}&q=${ownerGuestQuota}`;
-        renderMessage(`🛡️ **لینکی ئامادە و پارێزراو بۆ خەڵک (Guest Access Link):**\n\n* **بەکارهێنانی یەکسەر:** بێ داواکردنی کلیل کار دەکات.\n* **سنووری ڕۆژانە:** هەر میوانێک ڕۆژانە تەنها **${ownerGuestQuota} نامە** دەتوانێت بنێرێت.`, "ai");
-        if (navigator.share) {
-            try { await navigator.share({ title: "دادە AI // HALWEST", text: "زیرەکی دەستکردی دادە AI:", url: guestLink }); return; } catch (e) {}
-        }
-        try { await navigator.clipboard.writeText(guestLink); alert("لینکە ئامادەکە کۆپی کرا سەرۆک!"); } catch (e) {}
-    }
-
-    async function wipeStoredKey() {
-        apiKey = "";
-        localStorage.removeItem("halwest_vault_key");
-        localStorage.removeItem("halwest_shield_key");
-        localStorage.removeItem("halwest_api_key");
-        localStorage.removeItem("halwest_guest_own_key");
-        setPersistentCookie("halwest_vkey", "");
-        await saveToIndexedDB("halwest_vault_key", "");
-        await saveToCacheStorage("");
-        try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
-        document.getElementById("api-key-input").value = "";
-        alert("کلیلەکە لە هەموو بیرگەکان سڕایەوە ✓");
-    }
-
-    // =========================================================================
-    // 2. ستۆدیۆی ڤیدیۆی AI (Veo 2 / Veo 3 — Image-to-Video & Text-to-Video)
-    // =========================================================================
-    function openVideoModal() {
-        if (!getActiveApiKey()) { openSettings(); return; }
-        document.getElementById("video-modal").style.display = "flex";
-    }
-
-    async function submitVideoModal() {
-        const promptText = document.getElementById("veo-prompt-input").value.trim();
-        const aspectRatio = document.getElementById("veo-aspect-input").value || "9:16";
-        const fileInput = document.getElementById("veo-image-input");
-        const file = fileInput.files[0];
-
-        if (!promptText && !file) {
-            alert("تکایە وێنەیەک هەڵبژێرە یان وەسفی ڤیدیۆکە بنووسە سەرۆک.");
-            return;
-        }
-
-        document.getElementById("video-modal").style.display = "none";
-        document.getElementById("veo-prompt-input").value = "";
-
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = async () => {
-                const dataUrl = reader.result;
-                fileInput.value = "";
-                await generateAIVideo(promptText || "Animate this photo naturally with cinematic movement", {
-                    base64: dataUrl.split(",")[1],
-                    mimeType: file.type || "image/jpeg",
-                    previewUrl: dataUrl
-                }, aspectRatio);
-            };
-            reader.readAsDataURL(file);
-        } else {
-            fileInput.value = "";
-            await generateAIVideo(promptText, null, aspectRatio);
-        }
-    }
-
-    async function buildCinematicVideoPrompt(kurdishPrompt, hasImage) {
-        const cleanKey = getActiveApiKey();
-        try {
-            const sysInstruction = hasImage
-                ? `You are a professional AI video director for Veo. Convert the user's Kurdish request into a detailed English video animation prompt. Keep any Kurdish Sorani spoken dialogue and subtitle text EXACTLY as written by the user so the speaker says it in Kurdish with realistic lip-sync, natural body gestures, cinematic lighting, and smooth motion. Return ONLY the final prompt.`
-                : `You are a professional AI video director for Veo. Convert the user's Kurdish request into a detailed, cinematic English video prompt while preserving any Kurdish spoken dialogue and Kurdish Sorani subtitles verbatim. Return ONLY the final prompt.`;
-
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`, {
-                method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: `${sysInstruction}\n\nUser request:\n${kurdishPrompt}` }] }],
-                    generationConfig: { temperature: 0.35, maxOutputTokens: 280, thinkingConfig: { thinkingBudget: 0 } }
-                })
-            });
-            const data = await res.json();
-            const refined = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-            if (res.ok && refined) return refined;
-        } catch (e) {}
-        return kurdishPrompt;
-    }
-
-    async function generateAIVideo(promptText, imageObj = null, aspectRatio = "9:16") {
-        const cleanKey = getActiveApiKey();
-        if (!cleanKey) { openSettings(); return; }
-        if (!checkAndConsumeGuestQuota()) return;
-
-        const session = getActiveSession();
-        const userLabel = `🎬 [ڤیدیۆی AI — ${aspectRatio}]: ${promptText}`;
-        renderMessage(userLabel, "user", imageObj?.previewUrl || null);
-        session.history.push({ role: "user", parts: [{ text: userLabel }], imageUrl: imageObj?.previewUrl || null });
-
-        const box = document.getElementById("chat-box");
-        const loading = document.createElement("div");
-        loading.className = "msg ai";
-        loading.innerText = "🎬 خەریکی ئامادەکردنی ڤیدیۆکەم بە هێزی Veo AI (ئەم کارە نزیکەی ٣٠ تا ٦٠ چرکە دەخایەنێت، تکایە چاوەڕێ بە سەرۆک)...";
-        box.appendChild(loading);
-        box.scrollTop = box.scrollHeight;
-
-        const finalVideoPrompt = await buildCinematicVideoPrompt(promptText, Boolean(imageObj));
-        const veoModels = ["veo-2.0-generate-001", "veo-3.0-generate-preview"];
-        let lastErr = "";
-
-        for (const modelName of veoModels) {
-            try {
-                const instanceObj = { prompt: finalVideoPrompt };
-                if (imageObj && imageObj.base64) {
-                    instanceObj.image = {
-                        bytesBase64Encoded: imageObj.base64,
-                        mimeType: imageObj.mimeType || "image/jpeg"
-                    };
-                }
-
-                const startRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:predictLongRunning?key=${encodeURIComponent(cleanKey)}`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        instances: [instanceObj],
-                        parameters: {
-                            aspectRatio: aspectRatio,
-                            personGeneration: "allow_adult"
-                        }
-                    })
-                });
-
-                const startData = await startRes.json();
-                if (!startRes.ok) {
-                    lastErr = startData.error?.message || `HTTP ${startRes.status}`;
-                    continue;
-                }
-
-                const opName = startData.name;
-                if (!opName) {
-                    lastErr = "Operation ID نەگەڕایەوە.";
-                    continue;
-                }
-
-                // چاوەڕوانی تەواوبوونی ڤیدیۆکە (Polling)
-                for (let attempt = 1; attempt <= 36; attempt++) {
-                    await new Promise(r => setTimeout(r, 5000));
-                    loading.innerText = `🎬 خەریکی ڕێندەرکردنی ڤیدیۆکەم (${attempt * 5} چرکە)...`;
-
-                    const pollRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/${opName}?key=${encodeURIComponent(cleanKey)}`);
-                    const pollData = await pollRes.json();
-
-                    if (pollData.error) {
-                        lastErr = pollData.error.message || "هەڵە لە دروستکردنی ڤیدیۆ";
-                        break;
-                    }
-
-                    if (pollData.done) {
-                        const samples = pollData.response?.generateVideoResponse?.generatedSamples || [];
-                        const videoObj = samples[0]?.video;
-                        if (videoObj?.uri) {
-                            loading.innerText = "⬇️ داگرتنی فایلی ڤیدیۆکە...";
-                            const dlLink = videoObj.uri.includes("?")
-                                ? `${videoObj.uri}&key=${encodeURIComponent(cleanKey)}`
-                                : `${videoObj.uri}?key=${encodeURIComponent(cleanKey)}`;
-
-                            const vidFetch = await fetch(dlLink);
-                            const vidBlob = await vidFetch.blob();
-                            const localVideoUrl = URL.createObjectURL(vidBlob);
-
-                            loading.remove();
-                            renderGeneratedVideoCard(localVideoUrl, modelName, promptText);
-                            session.history.push({ role: "model", parts: [{ text: `🎬 ڤیدیۆکە بە سەرکەوتوویی دروست کرا (${modelName}).` }] });
-                            persistAllState();
-                            return;
-                        } else if (videoObj?.bytesBase64Encoded) {
-                            const b64Url = `data:video/mp4;base64,${videoObj.bytesBase64Encoded}`;
-                            loading.remove();
-                            renderGeneratedVideoCard(b64Url, modelName, promptText);
-                            session.history.push({ role: "model", parts: [{ text: `🎬 ڤیدیۆکە بە سەرکەوتوویی دروست کرا (${modelName}).` }] });
-                            persistAllState();
-                            return;
-                        } else {
-                            lastErr = "ڤیدیۆکە لەلایەن فلتەری سەلامەتییەوە ڕاگیرا یان بەتاڵ بوو.";
-                            break;
-                        }
-                    }
-                }
-            } catch (e) {
-                lastErr = e.message;
-            }
-        }
-
-        loading.remove();
-        renderMessage(`⚠️ دروستکردنی ڤیدیۆ لەسەر ئەم کلیلە سەرکەوتوو نەبوو، سەرۆک.\n\n**هۆکار:** \`${lastErr}\`\n\n*(تێبینی: مۆدێلی Veo 2 / Veo 3 لە Google AI Studio پێویستی بە هەژمارێکە کە Billing / Pay-as-you-go ـی لەسەر چالاک کرابێت؛ لە پلانە خۆڕاییەکەدا Google تەنها دەق و وێنەی کردووەتەوە و ڤیدیۆی داخستووە).*`, "ai");
-    }
-
-    function renderGeneratedVideoCard(videoUrl, modelName, captionText) {
-        const box = document.getElementById("chat-box");
-        const div = document.createElement("div");
-        div.className = "msg ai";
-        div.innerHTML = `🎬 **ڤیدیۆکەت ئامادەیە، سەرۆک (${modelName}):**<br><video class="chat-vid" src="${videoUrl}" controls playsinline autoplay loop></video>`;
-        const dlBtn = document.createElement("a");
-        dlBtn.className = "dl-btn";
-        dlBtn.href = videoUrl;
-        dlBtn.download = `DADA_AI_VIDEO_${Date.now()}.mp4`;
-        dlBtn.innerText = "⬇️ داگرتنی ڤیدیۆ (MP4)";
-        div.appendChild(dlBtn);
-        box.appendChild(div);
-        box.scrollTop = box.scrollHeight;
-    }
-
-    // --- سندوقی ئامرازە ناوخۆییەکان ---
-    function openToolkitModal(tab = "terminal") { switchToolTab(tab); document.getElementById("toolkit-modal").style.display = "flex"; }
-    function switchToolTab(tab) {
-        ["terminal", "qr", "exif", "reminder", "phish"].forEach(t => {
-            document.getElementById("tool-panel-" + t).style.display = (t === tab) ? "block" : "none";
-            document.getElementById("tab-btn-" + t).classList.toggle("active", t === tab);
-        });
-    }
-
-    function runCyberTerminal() {
-        const code = document.getElementById("term-code-input").value.trim();
-        const out = document.getElementById("term-output");
-        if (!code) return;
-        try {
-            const res = Function(`"use strict"; return (${code})`)();
-            out.innerText = ">>> " + (typeof res === "object" ? JSON.stringify(res, null, 2) : String(res));
-        } catch (e1) {
-            try {
-                let logs = [];
-                const customConsole = { log: (...a) => logs.push(a.join(" ")) };
-                Function("console", `"use strict"; ${code}`)(customConsole);
-                out.innerText = logs.length ? logs.join("\n") : "✓ Executed successfully.";
-            } catch (e2) { out.innerText = "ERROR: " + e2.message; }
-        }
-    }
-
-    function generateHackerQR() {
-        const text = document.getElementById("qr-text-input").value.trim() || window.location.href;
-        const preview = document.getElementById("qr-preview-area");
-        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&color=00ff66&bgcolor=020403&margin=12&data=${encodeURIComponent(text)}`;
-        preview.innerHTML = `<img src="${qrApiUrl}" style="width:210px;height:210px;border:2px solid var(--hacker);border-radius:10px;padding:4px;background:#020403;"><br><a href="${qrApiUrl}" target="_blank" class="dl-btn" style="margin-top:8px;">⬇️ داگرتنی QR Code</a>`;
-    }
-
-    function inspectAndCleanExif(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-        const resBox = document.getElementById("exif-result-box");
-        resBox.innerHTML = "🔍 خەریکی پاککردنەوەی زانیارییە نهێنییەکانی وێنەکەم...";
-        const reader = new FileReader();
-        reader.onload = () => {
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement("canvas");
-                canvas.width = img.width; canvas.height = img.height;
-                canvas.getContext("2d").drawImage(img, 0, 0);
-                const cleanDataUrl = canvas.toDataURL("image/jpeg", 0.95);
-                resBox.innerHTML = `<div class="sec-card"><p><b>ناوی وێنە:</b> ${file.name} (${img.width}x${img.height})</p><p style="color:var(--hacker); margin-top:4px;">✅ هەموو زانیارییەکانی GPS و EXIF سڕانەوە!</p><button class="dl-btn" style="width:100%; margin-top:8px;" onclick="saveImageToDevice('${cleanDataUrl}', this)">⬇️ داگرتنی وێنەی پاککراوە</button></div>`;
-            };
-            img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-    }
-
-    function setSmartReminder() {
-        const title = document.getElementById("rem-title-input").value.trim() || "کاتی دیاریکراو هات سەرۆک!";
-        const mins = parseInt(document.getElementById("rem-mins-input").value) || 5;
-        clearActiveReminder();
-        const targetTime = Date.now() + mins * 60 * 1000;
-        const ribbon = document.getElementById("status-ribbon");
-        const rText = document.getElementById("ribbon-text");
-        ribbon.style.display = "flex";
-        document.getElementById("toolkit-modal").style.display = "none";
-        activeReminderTimer = setInterval(() => {
-            const remMs = targetTime - Date.now();
-            if (remMs <= 0) {
-                clearActiveReminder(); playAlarmBeep();
-                alert(`⏰ زەنگی دادە AI:\n\n${title}`);
-                renderMessage(`⏰ **بیرهێنەرەوە:** ${title}`, "ai");
-                return;
-            }
-            const m = Math.floor(remMs / 60000);
-            const s = Math.floor((remMs % 60000) / 1000);
-            rText.innerText = `⏰ ${title} (${m}:${String(s).padStart(2, "0")})`;
-        }, 1000);
-    }
-    function clearActiveReminder() { if (activeReminderTimer) { clearInterval(activeReminderTimer); activeReminderTimer = null; } document.getElementById("status-ribbon").style.display = "none"; }
-    function playAlarmBeep() {
-        try {
-            const ctx = new (window.AudioContext || window.webkitAudioContext)();
-            [0, 0.3, 0.6].forEach(d => {
-                const osc = ctx.createOscillator(), gain = ctx.createGain();
-                osc.frequency.setValueAtTime(880, ctx.currentTime + d); gain.gain.setValueAtTime(0.15, ctx.currentTime + d);
-                osc.connect(gain); gain.connect(ctx.destination);
-                osc.start(ctx.currentTime + d); osc.stop(ctx.currentTime + d + 0.2);
-            });
-        } catch (e) {}
-    }
-
-    function scanSuspiciousLink() {
-        const url = document.getElementById("phish-url-input").value.trim();
-        const box = document.getElementById("phish-result-box");
-        if (!url) return;
-        let warnings = [];
-        if (!url.startsWith("https://")) warnings.push("⚠️ لینکەکە پارێزراو نییە (HTTPS نییە).");
-        if (/bit\.ly|tinyurl|t\.co|rb\.gy|ngrok|trycloudflare/i.test(url)) warnings.push("⚠️ لینکەکە کورتکراوە یان تونێلی کاتییە.");
-        if (/@|%40|login|verify|free-uc|pubg-free|gift|wallet-connect/i.test(url)) warnings.push("🚨 مەترسیی Phishing لە ناونیشانی لینکەکەدا هەیە!");
-        if (/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/.test(url)) warnings.push("⚠️ لینکەکە ڕاستەوخۆ بەستراوە بە ناونیشانی IPـەوە.");
-        box.innerHTML = warnings.length === 0
-            ? `<div class="sec-card" style="color:var(--hacker);">✅ هیچ نیشانەیەکی مەترسیداری ئاشکرا لە پێکهاتەی لینکەکەدا نییە.</div>`
-            : `<div class="sec-card" style="border-color:var(--danger); color:var(--danger);">${warnings.join("<br>")}</div>`;
-    }
-
-    function exportTextAsCSV(text) { downloadEditedFile(`DADA_REPORT_${Date.now()}.csv`, "\uFEFF" + text.split("\n").map(l => `"${l.replace(/"/g, '""')}"`).join("\n"), null); }
-    function exportTextAsPDF(text) {
-        const win = window.open("", "_blank");
-        if (!win) return;
-        const formatted = typeof marked !== "undefined" ? marked.parse(text) : text.replace(/\n/g, "<br>");
-        win.document.write(`<!DOCTYPE html><html lang="ckb" dir="rtl"><head><meta charset="UTF-8"><title>دادە AI — PDF</title><style>body{font-family:system-ui,sans-serif;padding:30px;line-height:1.8;color:#111;} h1{border-bottom:2px solid #00a844;padding-bottom:8px;color:#007a32;} pre{background:#f4f4f4;padding:12px;border-radius:6px;direction:ltr;text-align:left;}</style></head><body><h1>ڕاپۆرتی فەرمی — دادە AI // HALWEST</h1><div>${formatted}</div><script>window.onload=function(){window.print();}<\/script></body></html>`);
-        win.document.close();
-    }
-    function openCodeSandbox(codeText) { document.getElementById("sandbox-frame").srcdoc = codeText; document.getElementById("sandbox-modal").style.display = "flex"; }
-
-    async function downloadEditedFile(fileName, content, btn) {
-        const cleanName = (fileName || `DADA_EDITED_${Date.now()}.txt`).trim();
-        const blob = new Blob([content], { type: "application/octet-stream" });
-        const file = new File([blob], cleanName, { type: "text/plain" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try { await navigator.share({ files: [file], title: cleanName }); if (btn) btn.innerText = "✓ نێردرا"; return; } catch (e) {}
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a"); a.href = url; a.download = cleanName; a.click();
-        URL.revokeObjectURL(url);
-        if (btn) btn.innerText = "✓ داگیرا";
-    }
-
-    function renderEditedFileCard(fileName, fileContent) {
-        const box = document.getElementById("chat-box");
-        const card = document.createElement("div");
-        card.className = "msg ai";
-        const sizeKB = (new Blob([fileContent]).size / 1024).toFixed(1);
-        card.innerHTML = `<div class="edited-file-box"><div class="edited-file-header"><span>📄 ${fileName} (${sizeKB} KB)</span><span style="color:var(--cyan);font-size:11px;">READY ✓</span></div><p style="font-size:12.5px; color:var(--text);">فایلەکە دەستکاری کرا و ئامادەیە بۆ داگرتن:</p></div>`;
-        const innerBox = card.querySelector(".edited-file-box");
-        const dlBtn = document.createElement("button");
-        dlBtn.className = "dl-btn"; dlBtn.innerText = `💾 داگرتنی فایل: ${fileName}`;
-        dlBtn.onclick = () => downloadEditedFile(fileName, fileContent, dlBtn);
-        innerBox.appendChild(dlBtn);
-        box.appendChild(card); box.scrollTop = box.scrollHeight;
-    }
-
-    function startPoetryMusic() {
-        stopPoetryMusic();
-        try {
-            poetryMusicCtx = new (window.AudioContext || window.webkitAudioContext)();
-            document.getElementById("poetry-music-bar").style.display = "flex";
-            const chords = [[220, 261.63, 329.63, 440], [174.61, 220, 261.63, 349.23], [196, 246.94, 293.66, 392], [164.81, 207.65, 246.94, 329.63]];
-            let step = 0;
-            const playChord = () => {
-                if (!poetryMusicCtx) return;
-                const now = poetryMusicCtx.currentTime, freqs = chords[step % chords.length]; step++;
-                freqs.forEach((f, idx) => {
-                    const osc = poetryMusicCtx.createOscillator(), gain = poetryMusicCtx.createGain();
-                    osc.type = idx === 0 ? "sine" : "triangle"; osc.frequency.setValueAtTime(f, now);
-                    gain.gain.setValueAtTime(0.0001, now); gain.gain.exponentialRampToValueAtTime(0.032, now + 0.9); gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
-                    osc.connect(gain); gain.connect(poetryMusicCtx.destination);
-                    osc.start(now); osc.stop(now + 3.5);
-                });
-            };
-            playChord(); poetryMusicTimer = setInterval(playChord, 3400);
-        } catch (e) {}
-    }
-    function stopPoetryMusic() {
-        if (poetryMusicTimer) { clearInterval(poetryMusicTimer); poetryMusicTimer = null; }
-        if (poetryMusicCtx) { try { poetryMusicCtx.close(); } catch (e) {} poetryMusicCtx = null; }
-        const bar = document.getElementById("poetry-music-bar"); if (bar) bar.style.display = "none";
-    }
-
-    async function dataUrlToBlob(dataUrl) {
-        const res = await fetch(dataUrl);
-        return await res.blob();
-    }
-
-    async function openTelegramWithPost(postText, imageUrl = null) {
-        const cleanPost = (postText || "").trim();
-        if (!cleanPost && !imageUrl) return;
-        try { if (cleanPost) navigator.clipboard.writeText(cleanPost); } catch (e) {}
-        if (!isGuestSession && tgBotToken && tgChannelId) {
-            try {
-                if (imageUrl) {
-                    const imgBlob = await dataUrlToBlob(imageUrl);
-                    const form = new FormData();
-                    form.append("chat_id", tgChannelId);
-                    form.append("photo", imgBlob, "DADA_AI.png");
-                    if (cleanPost) form.append("caption", cleanPost.slice(0, 1020));
-                    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgBotToken)}/sendPhoto`, {
-                        method: "POST", body: form
-                    });
-                    const data = await res.json();
-                    if (data && data.ok) { renderMessage(`✅ **وێنە و نووسینەکە پێکەوە لە چەناڵی (${tgChannelId}) بڵاوکرانەوە، سەرۆک!**`, "ai"); return; }
-                } else {
-                    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tgBotToken)}/sendMessage`, {
-                        method: "POST", headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ chat_id: tgChannelId, text: cleanPost })
-                    });
-                    const data = await res.json();
-                    if (data && data.ok) { renderMessage(`✅ **پۆستەکە ڕاستەوخۆ لە چەناڵی (${tgChannelId}) بڵاوکرایەوە، سەرۆک!**`, "ai"); return; }
-                }
-            } catch (e) {}
-        }
-        const tgShareScheme = `tg://msg_url?url=${encodeURIComponent(" ")}&text=${encodeURIComponent(cleanPost)}`;
-        const tgWebShare = `https://t.me/share/url?url=${encodeURIComponent(" ")}&text=${encodeURIComponent(cleanPost)}`;
-        const box = document.getElementById("chat-box");
-        const div = document.createElement("div"); div.className = "msg ai";
-        div.innerHTML = `✈️ <b>پۆستەکە کۆپی کرا و ئامادەیە بۆ چەناڵی تێلێگرام:</b><br><div style="background:#030805;border:1px solid var(--hacker);padding:10px;border-radius:8px;margin:8px 0;font-size:13.5px;">${cleanPost.replace(/\n/g, "<br>")}</div><a href="${tgShareScheme}" class="dl-btn">📲 پۆستکردن لە چەناڵی Telegram</a><a href="${tgWebShare}" target="_blank" class="dl-btn" style="background:transparent;color:var(--hacker);margin-right:6px;">🌐 Telegram Web</a>`;
-        box.appendChild(div); box.scrollTop = box.scrollHeight;
-        try { window.location.href = tgShareScheme; } catch (e) {}
-    }
-
-    function quickPrompt(prefixText) { const inp = document.getElementById("user-input"); inp.value = prefixText; inp.focus(); if (!prefixText.endsWith(" ")) sendMessage(); }
-    function toggleBrainMode() { isProBrainMode = !isProBrainMode; localStorage.setItem("halwest_brain_mode", isProBrainMode ? "pro" : "fast"); updateBrainModeUI(); }
-    function updateBrainModeUI() {
-        const btn = document.getElementById("brain-mode-btn"); if (!btn) return;
-        btn.innerText = isProBrainMode ? "🧠 PRO" : "⚡ FAST";
-        btn.style.borderColor = isProBrainMode ? "var(--gold)" : "var(--cyan)";
-        btn.style.color = isProBrainMode ? "var(--gold)" : "var(--cyan)";
-    }
-
-    async function runMobileSecurityAudit() {
-        const box = document.getElementById("chat-box");
-        renderMessage("🛡️ پشکنینی گشتگیری ئاسایشی مۆبایل", "user");
-        const isHttps = window.location.protocol === "https:";
-        const ua = navigator.userAgent;
-        const isIOS = /iPhone|iPad|iPod/i.test(ua);
-        const iosMatch = ua.match(/OS (\d+)_(\d+)/);
-        const iosVer = iosMatch ? `${iosMatch[1]}.${iosMatch[2]}` : "iOS";
-        const card = document.createElement("div"); card.className = "msg ai";
-        card.innerHTML = `<b>🛡️ ڕاپۆرتی پشکنینی ئاسایش:</b><div class="sec-card"><div class="ip-grid"><div class="ip-field"><span>دۆخی ڤایرۆس</span><b style="color:var(--hacker);">پاکە ✓</b></div><div class="ip-field"><span>Vault Storage</span><b style="color:var(--hacker);">5-Layer Active ✓</b></div><div class="ip-field"><span>سیستەم</span><b>${isIOS ? "iPhone (" + iosVer + ")" : "Mobile OS"}</b></div><div class="ip-field"><span>پەیوەندی</span><b>${isHttps ? "HTTPS ✓" : "Local"}</b></div></div></div>`;
-        box.appendChild(card); box.scrollTop = box.scrollHeight;
-    }
-
-    function toggleVoiceDictation() {
-        const btn = document.getElementById("dictation-btn");
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRecognition) { alert("دەتوانیت دوگمەی 🤖 LIVE بەکاربهێنیت."); return; }
-        if (dictationRec) { try { dictationRec.stop(); } catch (e) {} dictationRec = null; btn.classList.remove("recording"); return; }
-        dictationRec = new SpeechRecognition(); dictationRec.lang = "ckb-IQ"; dictationRec.interimResults = true; btn.classList.add("recording");
-        const input = document.getElementById("user-input"), startText = input.value;
-        dictationRec.onresult = (event) => {
-            let transcript = "";
-            for (let i = event.resultIndex; i < event.results.length; i++) transcript += event.results[i][0].transcript;
-            input.value = (startText ? startText + " " : "") + transcript;
-        };
-        dictationRec.onerror = () => { btn.classList.remove("recording"); dictationRec = null; };
-        dictationRec.onend = () => { btn.classList.remove("recording"); dictationRec = null; };
-        try { dictationRec.start(); } catch (e) { btn.classList.remove("recording"); dictationRec = null; }
-    }
-
-    function openIpModal() { document.getElementById("ip-target-input").value = ""; document.getElementById("ip-modal").style.display = "flex"; }
-    function submitIpScan() { const val = document.getElementById("ip-target-input").value.trim(); document.getElementById("ip-modal").style.display = "none"; scanIpAndShowMap(val); }
-    function extractIpOrLocationIntent(text) {
-        const t = normalizeKurdishInput(text);
-        const ipv4Match = t.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
-        const specificIp = ipv4Match ? ipv4Match[0] : "";
-        const asksIpOrMyMap = /(ip|ئایپی|ئای پی|ئاپی|شوێنەکەم|شوینی خۆم|شوێنی من|لۆکەیشن|location|ماپ|نەخشە)/i.test(t) &&
-            /(بخوێنە|پشکنین|بدۆز|دیاری|پیشان|نیشان|چییە|چەندە|کێیە|بزانە|لەسەر|خۆم|من|scan|check|find|show|where)/i.test(t);
-        return (specificIp || asksIpOrMyMap) ? { triggered: true, targetIp: specificIp } : { triggered: false, targetIp: "" };
-    }
-    async function scanIpAndShowMap(targetIp = "") {
-        const box = document.getElementById("chat-box");
-        renderMessage(targetIp ? `🌐 پشکنینی IP: ${targetIp}` : "🌐 خوێندنەوەی IP و ماپ", "user");
-        const loading = document.createElement("div"); loading.className = "msg ai"; loading.innerText = "📡 خوێندنەوەی زانیارییەکانی IP...";
-        box.appendChild(loading); box.scrollTop = box.scrollHeight;
-        let ipInfo = null;
-        try {
-            const res = await fetch(targetIp ? `https://ipwho.is/${encodeURIComponent(targetIp)}` : `https://ipwho.is/`);
-            const data = await res.json();
-            if (data && data.success !== false && data.ip) ipInfo = { ip: data.ip, country: data.country || "Iraq", city: data.city || "Sulaymaniyah", isp: data.connection?.isp || "ISP", lat: data.latitude, lon: data.longitude };
-        } catch (e) {}
-        loading.remove();
-        if (!ipInfo) { renderMessage("⚠️ نەتوانرا زانیاریی ئەم IPـیە بخوێنرێتەوە.", "ai"); return; }
-        const lat = parseFloat(ipInfo.lat) || 35.5613, lon = parseFloat(ipInfo.lon) || 45.4309;
-        const osmEmbedUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${lon - 0.04}%2C${lat - 0.04}%2C${lon + 0.04}%2C${lat + 0.04}&layer=mapnik&marker=${lat}%2C${lon}`;
-        const googleMapsUrl = `https://www.google.com/maps?q=${lat},${lon}`;
-        const cardDiv = document.createElement("div"); cardDiv.className = "msg ai";
-        cardDiv.innerHTML = `<b>📡 ئەنجامی خوێندنەوەی IP و نەخشە:</b><div class="ip-card"><div class="ip-grid"><div class="ip-field"><span>ناونیشانی IP</span><b>${ipInfo.ip}</b></div><div class="ip-field"><span>شار / وڵات</span><b>${ipInfo.city}, ${ipInfo.country}</b></div><div class="ip-field"><span>ISP</span><b>${ipInfo.isp}</b></div><div class="ip-field"><span>پۆتانەکان</span><b>${lat.toFixed(4)}, ${lon.toFixed(4)}</b></div></div><iframe class="map-frame" src="${osmEmbedUrl}" loading="lazy"></iframe><a href="${googleMapsUrl}" target="_blank" class="dl-btn">🗺️ کردنەوە لە Google Maps</a></div>`;
-        box.appendChild(cardDiv); box.scrollTop = box.scrollHeight;
-    }
-
-    async function persistAllState() {
-        try {
-            localStorage.setItem(sessionStorageKey, JSON.stringify(sessions));
-            if (!isGuestSession) localStorage.setItem("halwest_eternal_facts", JSON.stringify(eternalFacts));
-        } catch (e) {}
-    }
-    function addFactToEternalMemory(factText, showToast = true) {
-        if (isGuestSession) return;
-        const clean = (factText || "").trim();
-        if (!clean || eternalFacts.some(f => f.text.toLowerCase() === clean.toLowerCase())) return;
-        eternalFacts.unshift({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), text: clean, date: new Date().toLocaleDateString("ckb-IQ") });
-        persistAllState();
-        if (showToast) {
-            const box = document.getElementById("chat-box");
-            const badge = document.createElement("div"); badge.className = "memory-toast";
-            badge.innerText = `☁️ لە یادگەدا پاشەکەوت کرا، سەرۆک: «${clean}»`;
-            box.appendChild(badge); box.scrollTop = box.scrollHeight;
-        }
-    }
-    function openMemoryModal() { if (!isGuestSession) { renderMemoryList(); document.getElementById("memory-modal").style.display = "flex"; } }
-    function renderMemoryList() {
-        const container = document.getElementById("memory-list-container"); container.innerHTML = "";
-        if (eternalFacts.length === 0) { container.innerHTML = `<p style="color:var(--muted); font-size:12px; text-align:center; padding:14px;">هێشتا هیچ زانیارییەک پاشەکەوت نەکراوە.</p>`; return; }
-        eternalFacts.forEach(item => {
-            const row = document.createElement("div"); row.className = "mem-item";
-            row.innerHTML = `<span style="flex:1;">• ${item.text}</span>`;
-            const delBtn = document.createElement("button"); delBtn.className = "end-call-mini"; delBtn.innerText = "✖";
-            delBtn.onclick = () => { eternalFacts = eternalFacts.filter(x => x.id !== item.id); persistAllState(); renderMemoryList(); };
-            row.appendChild(delBtn); container.appendChild(row);
-        });
-    }
-    function manualAddMemory() { const inp = document.getElementById("new-mem-input"); const val = inp.value.trim(); if (!val) return; inp.value = ""; addFactToEternalMemory(val, false); renderMemoryList(); }
-    function exportMemoryBackup() {
-        if (isGuestSession) return;
-        const blob = new Blob([JSON.stringify({ app: "دادە AI", customMemory, eternalFacts, sessions }, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `DADA_AI_BACKUP_${Date.now()}.json`; a.click(); URL.revokeObjectURL(url);
-    }
-    function importMemoryBackup(event) {
-        if (isGuestSession) return;
-        const file = event.target.files[0]; if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async () => {
-            try {
-                const parsed = JSON.parse(reader.result);
-                if (Array.isArray(parsed.eternalFacts)) eternalFacts = parsed.eternalFacts;
-                if (typeof parsed.customMemory === "string") customMemory = parsed.customMemory;
-                if (Array.isArray(parsed.sessions) && parsed.sessions.length > 0) { sessions = parsed.sessions; activeSessionId = sessions[0].id; }
-                await persistAllState(); renderMemoryList(); renderTabs(); renderActiveChat();
-                alert("یادگە و چاتەکان گەڕێنرانەوە ✓");
-            } catch (e) { alert("فایلەکە دروست نییە."); }
-        };
-        reader.readAsText(file);
-    }
-
-    function normalizeKurdishInput(raw) {
-        if (!raw) return "";
-        let text = raw.trim();
-        const fixes = [
-            [/بڕاوتە|براوتە|بڕۆتە|بروتە|بچوتە/gi, "بڕۆ بۆ"],
-            [/تیک تۆک|تيكتوك|تيك توك/gi, "تیکتۆک"],
-            [/تلیگرام|تیلیگرام|تيليجرام/gi, "تێلێگرام"],
-            [/نەسین|نوسین/gi, "نووسین"],
-            [/دەسکاری/gi, "دەستکاری"],
-            [/رەسم|ڕەسم|وینە|وێنه/gi, "وێنە"],
-            [/فیدیۆ|فيديو/gi, "ڤیدیۆ"],
-            [/فایرۆز|فایرۆس|ڤایرۆز/gi, "ڤایرۆس"],
-            [/ئای پی|ئاپی|ئایپی/gi, "IP"],
-            [/\bبوم\b|\bبؤم\b/gi, "بۆم"],
-            [/\bدەموێ\b|\bدەمەوێ\b|\bئەمەوێ\b/gi, "دەمەوێت"]
-        ];
-        for (const [pattern, replacement] of fixes) text = text.replace(pattern, replacement);
-        return text;
-    }
-
-    const KNOWN_APPS = [
-        { id: "tiktok", name: "TikTok", regex: /(تیکتۆک|tiktok)/i, scheme: "snssdk1233://", webUrl: "https://www.tiktok.com" },
-        { id: "youtube", name: "YouTube", regex: /(یوتیوب|یەتوب|youtube)/i, scheme: "youtube://", webUrl: "https://m.youtube.com" },
-        { id: "instagram", name: "Instagram", regex: /(ئینستا|instagram)/i, scheme: "instagram://app", webUrl: "https://www.instagram.com" },
-        { id: "telegram", name: "Telegram", regex: /(تێلێگرام|telegram)/i, scheme: "tg://", webUrl: "https://web.telegram.org" },
-        { id: "whatsapp", name: "WhatsApp", regex: /(واتسئاپ|whatsapp)/i, scheme: "whatsapp://", webUrl: "https://web.whatsapp.com" }
-    ];
-
-    function detectAppLaunchIntent(text) {
-        const t = normalizeKurdishInput(text);
-        if (/تێلێگرام/i.test(t) && /(پۆست|چەناڵ|چەنال|نووسین|بڵاو)/i.test(t)) return null;
-        const hasActionVerb = /(بڕۆ|بچۆ|بکەرەوە|بیکەرەوە|بێنە|سێرچ|بگەڕێ|open|launch|go to|search)/i.test(t);
-        const isShortAppName = t.split(/\s+/).length <= 3;
-        for (const app of KNOWN_APPS) { if (app.regex.test(t) && (hasActionVerb || isShortAppName)) return { app }; }
-        return null;
-    }
-
-    function launchDirectUrl(targetScheme, label, fallbackWebUrl = "") {
-        const box = document.getElementById("chat-box");
-        const div = document.createElement("div"); div.className = "msg ai";
-        let html = `🚀 ئامادەیە بۆ <b>${label}</b>:<br><a href="${targetScheme}" class="dl-btn" style="margin-top:8px;">📲 کردنەوەی ڕاستەوخۆ</a>`;
-        if (fallbackWebUrl && fallbackWebUrl !== targetScheme) html += `<a href="${fallbackWebUrl}" target="_blank" class="dl-btn" style="background:transparent;color:var(--hacker);margin-top:8px;margin-right:6px;">🌐 کردنەوە لە وێب</a>`;
-        div.innerHTML = html; box.appendChild(div); box.scrollTop = box.scrollHeight;
-        try { window.location.href = targetScheme; } catch (e) {}
-    }
-
-    function getOrderedTextModels() {
-        return isProBrainMode
-            ? [...new Set(["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", ...cachedTextModels])]
-            : [...new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", ...cachedTextModels])];
-    }
-
-    async function discoverActiveModels() {
-        const cleanKey = getActiveApiKey(); if (!cleanKey) return;
-        try {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`);
-            if (!res.ok) return;
-            const data = await res.json();
-            const genModels = (data.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace("models/", "")).filter(n => !n.includes("embedding") && !n.includes("tts") && !n.includes("aqa"));
-            if (genModels.length > 0) cachedTextModels = genModels;
-        } catch (e) {}
-    }
-
-    function getActiveSession() {
-        let s = sessions.find(x => x.id === activeSessionId);
-        if (!s) { s = sessions[0]; activeSessionId = s.id; }
-        return s;
-    }
-
-    function processModelReplyAndMemory(rawReply) {
-        if (!rawReply) return "";
-        let cleaned = rawReply;
-        const memRegex = /\[\[SAVE_MEM:\s*([^\]]+)\]\]/g;
-        let match;
-        while ((match = memRegex.exec(rawReply)) !== null) { if (match[1].trim() && !isGuestSession) addFactToEternalMemory(match[1].trim(), true); }
-        cleaned = cleaned.replace(memRegex, "");
-
-        const fileEditRegex = /\[\[EDITED_FILE:\s*([^\]]+)\]\]([\s\S]*?)\[\[\/EDITED_FILE\]\]/g;
-        let fMatch;
-        while ((fMatch = fileEditRegex.exec(rawReply)) !== null) {
-            const editedFileName = fMatch[1].trim();
-            let editedBody = fMatch[2].trim().replace(/^```[a-zA-Z0-9_-]*\n?/, "").replace(/\n?```$/, "");
-            if (editedFileName && editedBody) setTimeout(() => renderEditedFileCard(editedFileName, editedBody), 200);
-        }
-        cleaned = cleaned.replace(fileEditRegex, "");
-
-        const tgRegex = /\[\[TG_POST:\s*([\s\S]*?)\]\]/g;
-        let tgMatch;
-        while ((tgMatch = tgRegex.exec(rawReply)) !== null) {
-            const postContent = tgMatch[1].trim();
-            if (postContent && !isGuestSession) setTimeout(() => openTelegramWithPost(postContent, lastGeneratedImageUrl), 250);
-        }
-        cleaned = cleaned.replace(tgRegex, "");
-
-        if (/\[\[PLAY_MUSIC\]\]/.test(rawReply)) { startPoetryMusic(); cleaned = cleaned.replace(/\[\[PLAY_MUSIC\]\]/g, ""); }
-        if (/\[\[UI_CMD:\s*NEW_TAB\]\]/.test(rawReply)) { createNewTab(); cleaned = cleaned.replace(/\[\[UI_CMD:\s*NEW_TAB\]\]/g, ""); }
-        if (/\[\[UI_CMD:\s*THEME\]\]/.test(rawReply)) { cycleTheme(); cleaned = cleaned.replace(/\[\[UI_CMD:\s*THEME\]\]/g, ""); }
-        if (/\[\[UI_CMD:\s*STOP_MUSIC\]\]/.test(rawReply)) { stopPoetryMusic(); cleaned = cleaned.replace(/\[\[UI_CMD:\s*STOP_MUSIC\]\]/g, ""); }
-
-        const launchRegex = /\[\[LAUNCH_URL:\s*([^|\]]+)\|\s*([^\]]+)\]\]/g;
-        let lMatch;
-        while ((lMatch = launchRegex.exec(rawReply)) !== null) {
-            const url = lMatch[1].trim(), label = lMatch[2].trim();
-            if (url) setTimeout(() => launchDirectUrl(url, label, url.startsWith("http") ? url : ""), 200);
-        }
-        cleaned = cleaned.replace(launchRegex, "").trim();
-        return cleaned;
-    }
-
-    function setupPWAAssets() {
-        try {
-            const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 512;
-            const ctx = canvas.getContext("2d");
-            const grad = ctx.createRadialGradient(256, 256, 30, 256, 256, 260);
-            grad.addColorStop(0, "#0a2416"); grad.addColorStop(1, "#020403");
-            ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 512);
-            ctx.strokeStyle = "#00ff66"; ctx.lineWidth = 14; ctx.strokeRect(20, 20, 472, 472);
-            ctx.fillStyle = "#00ff66"; ctx.font = "900 128px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText("دادە AI", 256, 245);
-            ctx.fillStyle = "#00e5ff"; ctx.font = "bold 36px monospace"; ctx.fillText("ROOT // HALWEST", 256, 425);
-            const iconDataUrl = canvas.toDataURL("image/png");
-            document.getElementById("app-icon").href = iconDataUrl;
-            const manifestObj = { name: "دادە AI // HALWEST", short_name: "دادە AI", start_url: window.location.href, display: "standalone", background_color: "#020403", theme_color: "#020403", icons: [{ src: iconDataUrl, sizes: "512x512", type: "image/png" }] };
-            document.getElementById("app-manifest").href = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: "application/json" }));
-        } catch (e) {}
-    }
-
-    function verifyPin() {
-        const entered = document.getElementById("pin-unlock-input").value;
-        if (entered === appPin) { document.getElementById("pin-screen").style.display = "none"; document.getElementById("pin-unlock-input").value = ""; }
-        else { document.getElementById("pin-unlock-input").style.borderColor = "var(--danger)"; document.getElementById("pin-unlock-input").value = ""; }
-    }
-
-    window.addEventListener("DOMContentLoaded", async () => {
-        applyTheme(currentTheme);
-        initMatrixRain();
-        setupPWAAssets();
-        updateBrainModeUI();
-
-        if (!isGuestSession) {
-            if (!apiKey) {
-                const idbEnc = await loadFromIndexedDB("halwest_vault_key");
-                const cacheEnc = idbEnc ? "" : await loadFromCacheStorage();
-                const recovered = vaultDecrypt(idbEnc || cacheEnc);
-                if (recovered && recovered.startsWith("AIza")) {
-                    apiKey = recovered;
-                }
-            }
-            if (apiKey) {
-                syncOwnerVaultEverywhere(apiKey);
-            }
-        }
-
-        if (isGuestSession) {
-            document.getElementById("role-badge").innerText = "GUEST // PROTECTED";
-            document.getElementById("owner-mem-btn").style.display = "none";
-            document.getElementById("owner-share-btn").style.display = "none";
-            document.getElementById("owner-only-settings").style.display = "none";
-            document.getElementById("chip-tg").style.display = "none";
-        } else if (appPin) {
-            document.getElementById("pin-screen").style.display = "flex";
-        }
-
-        renderTabs();
-        renderActiveChat();
-
-        if (!getActiveApiKey()) {
-            openSettings();
-        } else {
-            discoverActiveModels();
-        }
+  }
+
+  function refreshWorkerUI() {
+    const entries = getWorkerEntries();
+    const today = nowDetails().dateStr;
+
+    let todayParts = 0;
+    let todayLabor = 0;
+    let totalDebt = 0;
+
+    entries.forEach((item) => {
+      totalDebt += Number(item.debt || 0);
+      if (item.date === today) {
+        todayParts += Number(item.partsPrice || 0);
+        todayLabor += Number(item.laborPrice || 0);
+      }
     });
 
-    function renderTabs() {
-        const bar = document.getElementById("tabs-bar"); bar.innerHTML = "";
-        const addBtn = document.createElement("button"); addBtn.className = "new-tab-btn"; addBtn.innerText = "+ ژووری نوێ"; addBtn.onclick = createNewTab;
-        bar.appendChild(addBtn);
-        sessions.forEach(s => {
-            const tab = document.createElement("div"); tab.className = "chat-tab" + (s.id === activeSessionId ? " active" : "");
-            const titleSpan = document.createElement("span"); titleSpan.innerText = s.title;
-            titleSpan.onclick = () => { activeSessionId = s.id; persistAllState(); renderTabs(); renderActiveChat(); };
-            tab.appendChild(titleSpan);
-            if (sessions.length > 1) {
-                const closeBtn = document.createElement("span"); closeBtn.className = "tab-close"; closeBtn.innerText = "×";
-                closeBtn.onclick = (e) => { e.stopPropagation(); sessions = sessions.filter(x => x.id !== s.id); if (activeSessionId === s.id) activeSessionId = sessions[0].id; persistAllState(); renderTabs(); renderActiveChat(); };
-                tab.appendChild(closeBtn);
+    document.getElementById("todayPartsSum").textContent = formatNum(todayParts);
+    document.getElementById("todayLaborSum").textContent = formatNum(todayLabor);
+    document.getElementById("todayGrandSum").textContent = formatNum(todayParts + todayLabor);
+    document.getElementById("workerDebtSum").textContent = formatNum(totalDebt);
+
+    renderEntriesTable();
+  }
+
+  function renderEntriesTable() {
+    const tbody = document.getElementById("entriesTbody");
+    const q = (document.getElementById("searchLog").value || "").trim().toLowerCase();
+    const entries = getWorkerEntries().filter((x) => {
+      if (!q) return true;
+      return (
+        String(x.itemName || "").toLowerCase().includes(q) ||
+        String(x.customerName || "").toLowerCase().includes(q) ||
+        String(x.date || "").toLowerCase().includes(q)
+      );
+    });
+
+    tbody.innerHTML = "";
+    if (!entries.length) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--muted);">هیچ تۆمارێک نییە.</td></tr>`;
+      return;
+    }
+
+    entries.forEach((x) => {
+      const debtBadge = x.debt > 0
+        ? `<span class="badge badge-debt">قەرز: ${formatNum(x.debt)}</span>`
+        : `<span class="badge badge-paid">نەقد</span>`;
+
+      const wText = x.warrantyMonths > 0
+        ? `${x.warrantyMonths} مانگ (تا ${x.warrantyEnd})`
+        : "-";
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><div>${x.date}</div><small style="color:var(--muted);">${x.time}</small></td>
+        <td><strong>${escapeHtml(x.itemName)}</strong></td>
+        <td>${formatNum(x.partsPrice)}</td>
+        <td>${formatNum(x.laborPrice)}</td>
+        <td><strong>${formatNum(x.total)}</strong></td>
+        <td><div>${escapeHtml(x.customerName || "-")}</div>${debtBadge}</td>
+        <td>${wText}</td>
+        <td><button class="btn btn-sm btn-danger" type="button" onclick="deleteEntry('${x.id}')">ڕەشکردنەوە</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function saveCatalogItem(e) {
+    e.preventDefault();
+    const barcode = document.getElementById("catBarcode").value.trim();
+    const name = document.getElementById("catName").value.trim();
+    const price = Number(document.getElementById("catPrice").value || 0);
+    if (!barcode || !name) return;
+
+    const existingIdx = state.catalog.findIndex((c) => c.barcode === barcode);
+    if (existingIdx !== -1) {
+      state.catalog[existingIdx] = { barcode, name, price };
+    } else {
+      state.catalog.push({ barcode, name, price });
+    }
+    persistState();
+    document.getElementById("catBarcode").value = "";
+    document.getElementById("catName").value = "";
+    document.getElementById("catPrice").value = "0";
+    renderCatalogTable();
+  }
+
+  function deleteCatalogItem(barcode) {
+    state.catalog = state.catalog.filter((c) => c.barcode !== barcode);
+    persistState();
+    renderCatalogTable();
+  }
+
+  function renderCatalogTable() {
+    const tbody = document.getElementById("catalogTbody");
+    tbody.innerHTML = "";
+    if (!state.catalog.length) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">هیچ کاڵایەک بە بارکۆد تۆمار نەکراوە.</td></tr>`;
+      return;
+    }
+    state.catalog.forEach((c) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${escapeHtml(c.barcode)}</td>
+        <td>${escapeHtml(c.name)}</td>
+        <td>${formatNum(c.price)}</td>
+        <td><button class="btn btn-sm btn-danger" type="button" onclick="deleteCatalogItem('${escapeAttr(c.barcode)}')">سڕینەوە</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function applyScannedBarcode(code) {
+    const clean = String(code || "").trim();
+    if (!clean) return;
+
+    if (scanTarget === "catalog") {
+      document.getElementById("catBarcode").value = clean;
+      document.getElementById("scannerStatus").textContent = `بارکۆد خوێندرایەوە: ${clean} — ناو و نرخی بنووسە.`;
+      stopCamera();
+      return;
+    }
+
+    const found = state.catalog.find((c) => c.barcode === clean);
+    if (found) {
+      document.getElementById("itemName").value = found.name;
+      document.getElementById("partsPrice").value = found.price;
+      document.getElementById("scannerStatus").textContent = `دۆزرایەوە: ${found.name} (${formatNum(found.price)})`;
+    } else {
+      document.getElementById("itemName").value = `کاڵا (${clean})`;
+      document.getElementById("scannerStatus").textContent = `بارکۆدی نوێ (${clean}) — نرخ و ناوەکەی ڕێکبخە.`;
+    }
+    stopCamera();
+  }
+
+  async function toggleCamera(mode) {
+    if (camStream) {
+      stopCamera();
+      return;
+    }
+    scanTarget = mode;
+    document.getElementById("scannerBox").classList.remove("hidden");
+    document.getElementById("scannerModeTitle").textContent =
+      mode === "catalog" ? "خوێندنەوەی بارکۆد بۆ ناساندنی کاڵا" : "خوێندنەوەی بارکۆد لە کاتی فرۆشتن";
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      document.getElementById("scannerStatus").textContent = "کامێرا لەم وێبگەڕەدا پشتگیری ناکرێت؛ بارکۆدەکە بە دەست بنووسە.";
+      return;
+    }
+
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } }
+      });
+      const video = document.getElementById("camPreview");
+      video.srcObject = camStream;
+
+      if ("BarcodeDetector" in window) {
+        const detector = new BarcodeDetector();
+        scanTimer = setInterval(async () => {
+          if (!video.videoWidth || !video.videoHeight) return;
+          try {
+            const codes = await detector.detect(video);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              applyScannedBarcode(codes[0].rawValue);
             }
-            bar.appendChild(tab);
-        });
+          } catch (_) {}
+        }, 350);
+      } else {
+        document.getElementById("scannerStatus").textContent =
+          "کامێرا کراوەیە — ئەگەر بە شێوەی خۆکار نەخوێندرایەوە، کۆدی بارکۆدەکە لە خانەکە بنووسە.";
+      }
+    } catch (err) {
+      document.getElementById("scannerStatus").textContent = "ڕێگەپێدانی کامێرا نەدرا یان بەردەست نییە.";
     }
+  }
 
-    function createNewTab() {
-        const newSession = { id: "tab_" + Date.now(), title: "ژوور #" + (sessions.length + 1), history: [] };
-        sessions.unshift(newSession); activeSessionId = newSession.id; persistAllState(); renderTabs(); renderActiveChat();
+  function stopCamera() {
+    if (scanTimer) {
+      clearInterval(scanTimer);
+      scanTimer = null;
     }
-
-    function renderActiveChat() {
-        const box = document.getElementById("chat-box"); box.innerHTML = "";
-        const current = getActiveSession();
-        if (current.history.length === 0) {
-            renderMessage(isGuestSession
-                ? `بەخێربێیت بۆ **دادە AI** (دروستکراوی **HALWEST**).\n\n* سیستەمەکە ئامادەیە و دەتوانیت پرسیار بکەیت، وێنەی **4K** یان ڤیدیۆی **Veo** دروست بکەیت، فایل باربکەیت، یان دوگمەی **🤖 LIVE** بەکاربهێنیت.`
-                : `فەرموو **سەرۆک هەڵوێست**، سیستەمی **دادە AI [VAULT v43]** ئامادەیە:\n\n* **🎬 ستۆدیۆی ڤیدیۆی Veo AI:** وێنەیەک هەڵبژێرە لەگەڵ پڕۆمپت و دەقی کوردی (لە ڕێگەی دوگمەی **🎬 VEO** یان ناردنی وێنە لە چات) تا بیکات بە ڤیدیۆ.\n* **🔐 پاشەکەوتکردنی هەمیشەیی کلیل (5-Layer Vault):** تەنها یەک جار داخل دەکرێت و بۆ هەمیشە دەمێنێتەوە.\n* **📂 خوێندنەوە و دەستکاریکردنی هەموو جۆرە فایلێک و داگرتنەوەی.**`, "ai");
-        } else {
-            current.history.forEach(item => {
-                const txt = item.parts?.[0]?.text || "";
-                if (txt || item.imageUrl) renderMessage(txt, item.role === "user" ? "user" : "ai", item.imageUrl || null);
-            });
-        }
+    if (camStream) {
+      camStream.getTracks().forEach((t) => t.stop());
+      camStream = null;
     }
+    const video = document.getElementById("camPreview");
+    if (video) video.srcObject = null;
+    document.getElementById("scannerBox").classList.add("hidden");
+  }
 
-    function openSettings() {
-        const activeK = getActiveApiKey();
-        const inp = document.getElementById("api-key-input");
-        inp.value = activeK ? activeK : "";
-        inp.placeholder = "AIzaSy... (کلیلەکەت لێرە بنووسە)";
-        document.getElementById("voice-select-input").value = selectedVoiceName;
-        if (!isGuestSession) {
-            document.getElementById("guest-quota-input").value = ownerGuestQuota;
-            document.getElementById("tg-bot-token-input").value = "";
-            document.getElementById("tg-bot-token-input").placeholder = tgBotToken ? "•••••••••••• (Bot Token پاشەکەوت کراوە)" : "123456789:ABCdef...";
-            document.getElementById("tg-channel-id-input").value = tgChannelId;
-            document.getElementById("pin-setting-input").value = appPin;
-            document.getElementById("custom-memory-input").value = customMemory;
-        }
-        document.getElementById("modal").style.display = "flex";
-    }
+  function buildReceiptHtml(sizeClass) {
+    const workerObj = WORKERS.find((w) => w.id === currentWorkerId);
+    const workerName = workerObj ? workerObj.name : "وەستا";
+    const customer = document.getElementById("recCustomer").value.trim() || "-";
+    const item = document.getElementById("recItem").value.trim() || "کاڵا / خزمەتگوزاری";
+    const price = Number(document.getElementById("recPrice").value || 0);
+    const months = Number(document.getElementById("recWarrantyMonths").value || 0);
+    const { dateStr, timeStr } = nowDetails();
+    const endDate = months > 0 ? addMonthsToDate(dateStr, months) : "بێ زەمان";
 
-    async function saveSettings() {
-        const typedKey = sanitizeAsciiKey(document.getElementById("api-key-input").value);
-        if (typedKey) {
-            if (isGuestSession) {
-                localStorage.setItem("halwest_guest_own_key", vaultEncrypt(typedKey));
-            } else {
-                apiKey = typedKey;
-                syncOwnerVaultEverywhere(typedKey);
-            }
-        }
-        selectedVoiceName = document.getElementById("voice-select-input").value || "Zephyr";
-        localStorage.setItem("halwest_voice_name", selectedVoiceName);
+    return `
+      <div class="paper-sheet paper-${sizeClass}">
+        <div class="receipt-head">
+          <div style="font-weight:800; font-size:1.1em;">${escapeHtml(state.shopName)}</div>
+          <div>وەستا: ${escapeHtml(workerName)}</div>
+          <div>بەروار: ${dateStr} | کات: ${timeStr}</div>
+        </div>
+        <div><strong>کڕیار:</strong> ${escapeHtml(customer)}</div>
+        <div style="margin-top:4px;"><strong>کاڵا:</strong> ${escapeHtml(item)}</div>
+        <div style="margin-top:4px;"><strong>نرخ:</strong> ${formatNum(price)}</div>
 
-        if (!isGuestSession) {
-            ownerGuestQuota = parseInt(document.getElementById("guest-quota-input").value, 10) || 25;
-            localStorage.setItem("halwest_guest_quota", String(ownerGuestQuota));
-            const typedBot = sanitizeAsciiKey(document.getElementById("tg-bot-token-input").value);
-            if (typedBot) { tgBotToken = typedBot; localStorage.setItem("halwest_tg_token", vaultEncrypt(tgBotToken)); }
-            tgChannelId = document.getElementById("tg-channel-id-input").value.trim();
-            appPin = document.getElementById("pin-setting-input").value.trim();
-            customMemory = document.getElementById("custom-memory-input").value.trim();
-            localStorage.setItem("halwest_tg_channel", tgChannelId);
-            localStorage.setItem("halwest_pin", appPin);
-            localStorage.setItem("halwest_custom_memory", customMemory);
-        }
-        persistAllState();
-        document.getElementById("modal").style.display = "none";
-        discoverActiveModels();
-    }
+        <div class="warranty-box">
+          <div><strong>زەمان:</strong> ${months > 0 ? months + " مانگ" : "نییە"}</div>
+          <div><strong>بەرواری فرۆشتن:</strong> ${dateStr}</div>
+          <div><strong>تەواوبوونی زەمان:</strong> ${endDate}</div>
+        </div>
 
-    function openImageModal() { if (!getActiveApiKey()) { openSettings(); return; } document.getElementById("img-modal").style.display = "flex"; }
+        <div class="stamp-box">
+          جێگەی مۆر و واژۆ
+        </div>
+      </div>
+    `;
+  }
 
-    async function saveImageToDevice(imageUrl, btnElement) {
-        const oldText = btnElement ? btnElement.innerText : "";
-        if (btnElement) btnElement.innerText = "⏳ داگرتن...";
-        try {
-            const res = await fetch(imageUrl);
-            const blob = await res.blob();
-            const file = new File([blob], "DADA_AI_" + Date.now() + ".png", { type: "image/png" });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({ files: [file], title: "دادە AI" });
-                if (btnElement) { btnElement.innerText = "✓ پاشەکەوت کرا"; setTimeout(() => btnElement.innerText = oldText, 2000); }
-                return;
-            }
-        } catch (e) {}
-        const win = window.open();
-        if (win) win.document.write(`<body style="margin:0;background:#020403;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;color:#00ff66;font-family:sans-serif;"><p style="margin-bottom:12px;">پەنجەت لەسەر وێنەکە ڕابگرە و Save to Photos دابگرە</p><img src="${imageUrl}" style="max-width:95%;max-height:85vh;border:1.5px solid #00ff66;"/></body>`);
-        if (btnElement) btnElement.innerText = oldText;
-    }
+  function renderReceiptPreview() {
+    const size = document.getElementById("paperSize").value || "A5";
+    document.getElementById("receiptPreviewContainer").innerHTML = buildReceiptHtml(size);
+  }
 
-    function extractReadableStringsFromBinary(arrayBuffer, maxStrings = 900) {
-        const bytes = new Uint8Array(arrayBuffer);
-        const strings = [];
-        let current = "";
-        for (let i = 0; i < bytes.length; i++) {
-            const b = bytes[i];
-            if (b >= 32 && b <= 126) {
-                current += String.fromCharCode(b);
-            } else {
-                if (current.length >= 5) {
-                    strings.push(current);
-                    if (strings.length >= maxStrings) break;
-                }
-                current = "";
-            }
-        }
-        return strings.join("\n");
-    }
+  function printReceipt() {
+    const size = document.getElementById("paperSize").value || "A5";
+    const printArea = document.getElementById("printArea");
+    printArea.innerHTML = buildReceiptHtml(size);
+    window.print();
+  }
 
-    async function readUniversalFileSmartly(file, userQuery = "") {
-        const MAX_BYTES = 100 * 1024 * 1024;
-        if (file.size > MAX_BYTES) throw new Error("قەبارەی فایلەکە لە 100MB زیاترە.");
+  function exportBackupFile() {
+    const { stampFile } = nowDetails();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Fitteri_Kamal_Backup_${stampFile}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    document.getElementById("fileStatus").textContent = `فایلی باکەپ داگیرا بە کاتی: ${stampFile}`;
+  }
 
-        const lowerName = file.name.toLowerCase();
-        const isLikelyBinary = /\.(dylib|so|dll|exe|bin|macho|o|a|ipa|zip|dat)$/i.test(lowerName);
+  function importBackupFile(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        state = Object.assign(defaultState(), imported);
+        persistState();
+        initWorkerCards();
+        if (currentWorkerId) refreshWorkerUI();
+        document.getElementById("fileStatus").textContent = "زانیارییەکانی فایل بە سەرکەوتوویی گەڕێندرانەوە.";
+      } catch (e) {
+        alert("فایلەکە دروست نییە یان زیانی پێگەیشتووە.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
 
-        if (isLikelyBinary) {
-            const slice = file.slice(0, Math.min(file.size, 8 * 1024 * 1024));
-            const buf = await slice.arrayBuffer();
-            const extractedSymbols = extractReadableStringsFromBinary(buf, 1100);
-            const sizeKB = (file.size / 1024).toFixed(1);
-            return `[Binary Inspection: ${file.name} (${sizeKB} KB) — Extracted Classes, Methods, URLs & Strings]:\n\n${extractedSymbols}`;
-        }
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-        if (file.size <= 2 * 1024 * 1024) {
-            return await file.text();
-        }
+  function escapeAttr(s) {
+    return String(s || "").replace(/'/g, "\\'");
+  }
 
-        const keywords = (userQuery || "").split(/[\s,.:;()\[\]{}]+/).filter(w => w.length >= 3);
-        const CHUNK_SIZE = 2 * 1024 * 1024;
-        let offset = 0, collectedSnippets = [], firstChunkSample = "";
-        while (offset < file.size && collectedSnippets.join("\n").length < 36000) {
-            const slice = file.slice(offset, offset + CHUNK_SIZE);
-            const chunkText = await slice.text();
-            if (offset === 0) firstChunkSample = chunkText.substring(0, 14000);
-            if (keywords.length > 0) {
-                const lines = chunkText.split("\n");
-                for (let i = 0; i < lines.length; i++) {
-                    const low = lines[i].toLowerCase();
-                    if (keywords.some(kw => low.includes(kw.toLowerCase()))) {
-                        collectedSnippets.push(`// [Offset ${Math.round(offset / 1024)}KB]\n` + lines.slice(Math.max(0, i - 10), Math.min(lines.length, i + 20)).join("\n"));
-                        i += 20;
-                        if (collectedSnippets.join("\n").length >= 34000) break;
-                    }
-                }
-            }
-            offset += CHUNK_SIZE;
-        }
-        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-        return collectedSnippets.length > 0 ? `[بەشی دۆزراوە لە فایلی ${sizeMB} MB]:\n\n` + collectedSnippets.join("\n\n") : `[سەرەتای فایلی ${sizeMB} MB]:\n\n${firstChunkSample}`;
-    }
-
-    function handleFileSelect(event) {
-        const file = event.target.files[0]; if (!file) return;
-        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-        if (file.size > 100 * 1024 * 1024) { alert("زۆرترین قەبارە 100MBـە."); return; }
-        document.getElementById("attachment-name").innerText = `📎 ${file.name} (${sizeMB} MB)`;
-        document.getElementById("attachment-bar").style.display = "flex";
-        const isMedia = file.type.startsWith("image/") || file.type.startsWith("audio/") || file.type.startsWith("video/") || file.type === "application/pdf";
-        if (isMedia && file.size < 20 * 1024 * 1024) {
-            const reader = new FileReader();
-            reader.onload = () => {
-                currentAttachment = { name: file.name, mimeType: file.type || "application/octet-stream", base64: reader.result.split(",")[1], previewUrl: file.type.startsWith("image/") ? reader.result : null };
-            };
-            reader.readAsDataURL(file);
-        } else {
-            currentAttachment = { name: file.name, mimeType: "text/plain", fileObject: file };
-        }
-    }
-    function clearAttachment() { currentAttachment = null; document.getElementById("file-input").value = ""; document.getElementById("attachment-bar").style.display = "none"; }
-
-    function detectCodeExtension(codeEl, codeText) {
-        const cls = (codeEl.className || "").toLowerCase();
-        if (cls.includes("python") || cls.includes("py")) return "py";
-        if (cls.includes("html")) return "html";
-        if (cls.includes("css")) return "css";
-        if (cls.includes("javascript") || cls.includes("js")) return "js";
-        if (cls.includes("swift")) return "swift";
-        if (cls.includes("sql")) return "sql";
-        if (cls.includes("json")) return "json";
-        if (cls.includes("cpp") || cls.includes("c++")) return "cpp";
-        if (codeText.includes("%hook") || codeText.includes("%orig")) return "xm";
-        if (codeText.includes("#import <Metal") || codeText.includes("@implementation")) return "mm";
-        if (codeText.includes("<!DOCTYPE html>") || codeText.includes("<html")) return "html";
-        return "txt";
-    }
-
-    function enhanceCodeBlocks(container) {
-        container.querySelectorAll("pre").forEach(pre => {
-            if (pre.parentElement.classList.contains("code-wrap")) return;
-            const wrap = document.createElement("div"); wrap.className = "code-wrap";
-            pre.parentNode.insertBefore(wrap, pre); wrap.appendChild(pre);
-            const toolbar = document.createElement("div"); toolbar.className = "code-toolbar";
-            const codeEl = pre.querySelector("code") || pre;
-            const ext = detectCodeExtension(codeEl, pre.innerText);
-            if (ext === "html") {
-                const runBtn = document.createElement("button"); runBtn.className = "code-action-btn run"; runBtn.innerText = "▶️ RUN";
-                runBtn.onclick = () => openCodeSandbox(pre.innerText); toolbar.appendChild(runBtn);
-            }
-            const dlBtn = document.createElement("button"); dlBtn.className = "code-action-btn dl"; dlBtn.innerText = `💾 .${ext}`;
-            dlBtn.onclick = () => downloadEditedFile(`DADA_CODE_${Date.now()}.${ext}`, pre.innerText, dlBtn);
-            const copyBtn = document.createElement("button"); copyBtn.className = "code-action-btn"; copyBtn.innerText = "COPY";
-            copyBtn.onclick = () => { navigator.clipboard.writeText(pre.innerText); copyBtn.innerText = "COPIED ✓"; setTimeout(() => copyBtn.innerText = "COPY", 1800); };
-            toolbar.appendChild(dlBtn); toolbar.appendChild(copyBtn); wrap.appendChild(toolbar);
-        });
-    }
-
-    function renderMessage(text, sender, imageUrl = null) {
-        const box = document.getElementById("chat-box");
-        const div = document.createElement("div"); div.className = "msg " + sender;
-        div.innerHTML = sender === "ai" ? (typeof marked !== "undefined" ? marked.parse(text) : text) : text.replace(/\n/g, "<br>");
-        if (imageUrl) {
-            const img = document.createElement("img"); img.src = imageUrl; img.className = "chat-img"; div.appendChild(img);
-            if (sender === "ai") {
-                lastGeneratedImageUrl = imageUrl;
-                const dl = document.createElement("button"); dl.className = "dl-btn"; dl.innerText = "⬇️ داگرتنی وێنەی 4K";
-                dl.onclick = () => saveImageToDevice(imageUrl, dl); div.appendChild(dl);
-            }
-        }
-        if (sender === "ai" && text) {
-            const actionsRow = document.createElement("div"); actionsRow.className = "msg-actions";
-            const copyAllBtn = document.createElement("button"); copyAllBtn.className = "mini-tool-btn"; copyAllBtn.innerText = "📋 کۆپی";
-            copyAllBtn.onclick = () => { navigator.clipboard.writeText(text); copyAllBtn.innerText = "✓"; setTimeout(() => copyAllBtn.innerText = "📋 کۆپی", 1500); };
-            actionsRow.appendChild(copyAllBtn);
-            if (!isGuestSession) {
-                const tgPostBtn = document.createElement("button"); tgPostBtn.className = "mini-tool-btn"; tgPostBtn.innerText = "✈️ تێلێگرام";
-                tgPostBtn.onclick = () => openTelegramWithPost(text, imageUrl); actionsRow.appendChild(tgPostBtn);
-            }
-            const pdfBtn = document.createElement("button"); pdfBtn.className = "mini-tool-btn"; pdfBtn.innerText = "📄 PDF";
-            pdfBtn.onclick = () => exportTextAsPDF(text); actionsRow.appendChild(pdfBtn);
-            const csvBtn = document.createElement("button"); csvBtn.className = "mini-tool-btn"; csvBtn.innerText = "📊 Excel";
-            csvBtn.onclick = () => exportTextAsCSV(text); actionsRow.appendChild(csvBtn);
-            div.appendChild(actionsRow);
-        }
-        box.appendChild(div);
-        if (sender === "ai") enhanceCodeBlocks(div);
-        box.scrollTop = box.scrollHeight;
-    }
-
-    async function enhanceImagePromptFast(kurdishPrompt) {
-        const cleanKey = getActiveApiKey();
-        try {
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(cleanKey)}`, {
-                method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: `Convert this Kurdish image prompt "${kurdishPrompt}" into an ultra-detailed, photorealistic, masterpiece English prompt for Imagen 3 / Gemini Image (8k resolution, dramatic lighting, hyper-detailed textures, sharp focus, no text/watermarks). Return ONLY the English prompt.` }] }],
-                    generationConfig: { temperature: 0.4, maxOutputTokens: 100, thinkingConfig: { thinkingBudget: 0 } }
-                })
-            });
-            const data = await res.json();
-            const en = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-            if (res.ok && en) return en;
-        } catch (e) {}
-        return kurdishPrompt + ", masterpiece, 8k resolution, ultra detailed, photorealistic, cinematic lighting, sharp focus, no watermark";
-    }
-
-    async function generateAIImage(promptText) {
-        const cleanKey = getActiveApiKey();
-        if (!cleanKey) { openSettings(); return; }
-        if (!checkAndConsumeGuestQuota()) return;
-        if (Date.now() - lastLiveImageTriggerTime < 1500) return;
-        lastLiveImageTriggerTime = Date.now();
-        const t0 = performance.now();
-
-        const session = getActiveSession();
-        const userLabel = "🎨 [وێنەی 4K]: " + promptText;
-        renderMessage(userLabel, "user");
-        session.history.push({ role: "user", parts: [{ text: userLabel }] });
-
-        const loading = document.createElement("div"); loading.className = "msg ai"; loading.innerText = "⚡ دروستکردنی وێنە بە هێزی Gemini & Imagen 3...";
-        document.getElementById("chat-box").appendChild(loading); document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
-
-        const englishPrompt = await enhanceImagePromptFast(promptText);
-        const finishWithSavedImage = (imgUrl, engineName) => {
-            lastGeneratedImageUrl = imgUrl;
-            const sec = ((performance.now() - t0) / 1000).toFixed(1);
-            const caption = `وێنەکەت بە کوالێتیی **Ultra-HD (${engineName})** لە **${sec} چرکەدا** ئامادە کرا:`;
-            loading.remove(); renderMessage(caption, "ai", imgUrl);
-            session.history.push({ role: "model", parts: [{ text: caption }], imageUrl: imgUrl }); persistAllState();
-        };
-
-        for (const model of cachedGeminiImageModels) {
-            try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
-                    method: "POST", headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ contents: [{ parts: [{ text: "Generate a breathtaking ultra-high-resolution photorealistic image (no text, no watermark): " + englishPrompt }] }], generationConfig: { responseModalities: ["IMAGE", "TEXT"] } })
-                });
-                const data = await res.json();
-                const imgPart = (data.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
-                if (res.ok && imgPart) {
-                    finishWithSavedImage(`data:${imgPart.inlineData.mimeType || "image/png"};base64,${imgPart.inlineData.data}`, "Gemini Image");
-                    return;
-                }
-            } catch (e) {}
-        }
-
-        for (const imagenModel of ["imagen-3.0-generate-002", "imagen-3.0-generate-001"]) {
-            try {
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${imagenModel}:predict?key=${encodeURIComponent(cleanKey)}`, {
-                    method: "POST", headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        instances: [{ prompt: englishPrompt }],
-                        parameters: { sampleCount: 1, aspectRatio: "1:1" }
-                    })
-                });
-                const data = await res.json();
-                const b64 = data.predictions?.[0]?.bytesBase64Encoded;
-                if (res.ok && b64) {
-                    finishWithSavedImage(`data:image/png;base64,${b64}`, "Imagen 3");
-                    return;
-                }
-            } catch (e) {}
-        }
-
-        for (const fbModel of ["flux", "turbo"]) {
-            try {
-                const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(englishPrompt)}?model=${fbModel}&width=1024&height=1024&seed=${Math.floor(Math.random() * 99999999)}&nologo=true`;
-                const imgRes = await fetch(url);
-                if (imgRes.ok) {
-                    const blob = await imgRes.blob();
-                    if (blob.size > 3000) { const reader = new FileReader(); reader.onloadend = () => finishWithSavedImage(reader.result, "Flux HD"); reader.readAsDataURL(blob); return; }
-                }
-            } catch (e) {}
-        }
-        loading.remove(); renderMessage("⚠️ سێرڤەری وێنە لەم چرکەیەدا وەڵامی نەدایەوە.", "ai");
-    }
-
-    function submitImagePrompt() {
-        const prompt = document.getElementById("img-prompt-input").value.trim(); if (!prompt) return;
-        document.getElementById("img-prompt-input").value = ""; document.getElementById("img-modal").style.display = "none";
-        generateAIImage(prompt);
-    }
-
-    function isVideoRequest(text) {
-        const t = normalizeKurdishInput(text).toLowerCase();
-        return (/(ڤیدیۆ|فیدیۆ|video|veo|animate|ڕیڵز|تیکتۆک)/.test(t) &&
-                /(دروست|بکە|بكه|بۆم|بگۆڕە|چێبکە|پێبدە|بنێرە|بێنە|دەوێت|generate|create|make|turn|convert)/.test(t));
-    }
-
-    function isImageRequest(text) {
-        const t = normalizeKurdishInput(text).toLowerCase();
-        return (/(وێن|ڕەسم|رەسم|وین|رسەم|image|photo|picture|draw|render|4k|wallpaper)/.test(t) &&
-                /(دروست|بکە|بكه|بۆم|بکێش|چێبکە|پێبدە|بمدەرێ|بنێرە|بێنە|پیشان|نیشان|دەوێت|generate|create|make|give|send|show)/.test(t));
-    }
-    function isPoetryRequest(text) { return /(شیعر|شعر|هۆنراوە|غەزەل|poem|poetry)/i.test(normalizeKurdishInput(text)); }
-
-    async function sendMessage() {
-        const input = document.getElementById("user-input");
-        const rawText = input.value.trim();
-        if (!rawText && !currentAttachment) return;
-
-        const cleanKey = getActiveApiKey();
-        if (!cleanKey) { openSettings(); return; }
-        if (!checkAndConsumeGuestQuota()) return;
-
-        const text = normalizeKurdishInput(rawText);
-        if (isPoetryRequest(text)) startPoetryMusic();
-
-        // ئەگەر وێنەیەک هاوپێچ کرابوو و داوای گۆڕینی بۆ ڤیدیۆ کرا، یان بە دەق داوای دروستکردنی ڤیدیۆ کرا
-        if (isVideoRequest(text) || (currentAttachment && currentAttachment.mimeType.startsWith("image/") && /ڤیدیۆ|video|veo|قسە|بجوڵ/i.test(text))) {
-            input.value = "";
-            const imgRef = (currentAttachment && currentAttachment.mimeType.startsWith("image/"))
-                ? { base64: currentAttachment.base64, mimeType: currentAttachment.mimeType, previewUrl: currentAttachment.previewUrl }
-                : null;
-            clearAttachment();
-            const aspect = /16:9|ئاسۆیی|landscape/i.test(text) ? "16:9" : "9:16";
-            await generateAIVideo(rawText || "Animate this image naturally", imgRef, aspect);
-            return;
-        }
-
-        if (!currentAttachment && text) {
-            const ipIntent = extractIpOrLocationIntent(text);
-            if (ipIntent.triggered) { input.value = ""; await scanIpAndShowMap(ipIntent.targetIp); return; }
-            const launchPayload = detectAppLaunchIntent(text);
-            if (launchPayload) { input.value = ""; renderMessage(rawText, "user"); launchDirectUrl(launchPayload.app.scheme, launchPayload.app.name, launchPayload.app.webUrl); return; }
-        }
-        if (!currentAttachment && isImageRequest(text)) { input.value = ""; await generateAIImage(text); return; }
-
-        const session = getActiveSession();
-        if (session.history.length === 0 && text) { session.title = text.substring(0, 18) + (text.length > 18 ? "..." : ""); renderTabs(); }
-
-        input.value = "";
-        const userParts = [];
-        let displayLabel = rawText, historyLabel = text;
-        const attachedObj = currentAttachment, previewImg = attachedObj?.previewUrl || null;
-        clearAttachment();
-
-        if (attachedObj) {
-            if (attachedObj.base64) {
-                userParts.push({ inline_data: { mime_type: attachedObj.mimeType, data: attachedObj.base64 } });
-                displayLabel = (rawText ? rawText + "\n" : "") + `📎 [${attachedObj.name}]`;
-                historyLabel = displayLabel;
-            } else if (attachedObj.fileObject) {
-                const sizeMB = (attachedObj.fileObject.size / (1024 * 1024)).toFixed(2);
-                displayLabel = (rawText ? rawText + "\n" : "") + `📂 [${attachedObj.name} — ${sizeMB} MB]`;
-                historyLabel = displayLabel;
-                const smartExtracted = await readUniversalFileSmartly(attachedObj.fileObject, text);
-                const editHint = `(تێبینی گرنگ: ناوی ڕەسەنی فایلەکە "${attachedObj.name}"ـە. هەموو ناوەڕۆک و پێکهاتەکەی بخوێنەرەوە. ئەگەر داوای دەستکاریکردن، لابردن، یان زیادکردنی هەر شتێک کرا، تەواوی فایلە نوێیەکە لە ناو تاگی [[EDITED_FILE: ${attachedObj.name}]] ... [[/EDITED_FILE]] دابنێ تا یەکسەر داونلۆد بکرێت.)`;
-                userParts.push({ text: `${text || "ئەم فایلەم بە وردی بۆ بخوێنەرەوە و شیکاری بکە:"}\n${editHint}\n\n--- FILE: ${attachedObj.name} ---\n${smartExtracted}\n--- EOF ---` });
-            }
-        }
-        if (text && (!attachedObj || attachedObj.base64)) userParts.push({ text: text });
-        else if (!text && attachedObj?.base64) userParts.push({ text: "بە وردی سەیری ئەم فایل/میدیایە بکە و شیکاری بکە." });
-
-        renderMessage(displayLabel, "user", previewImg);
-        const loading = document.createElement("div"); loading.className = "msg ai";
-        loading.innerText = attachedObj ? "⚙️ خەریکی خوێندنەوەی وردی فایلەکە و جێبەجێکردنی گۆڕانکارییەکانم..." : (isProBrainMode ? "🧠 شیکارکردنی قووڵ..." : "⚡ وەڵامدانەوەی خێرا...");
-        document.getElementById("chat-box").appendChild(loading); document.getElementById("chat-box").scrollTop = document.getElementById("chat-box").scrollHeight;
-
-        const cleanHistoryForApi = session.history.slice(-16).map(h => ({ role: h.role, parts: h.parts }));
-        const tempHistory = [...cleanHistoryForApi, { role: "user", parts: userParts }];
-        let reply = "", lastErrorMsg = "";
-
-        for (const model of getOrderedTextModels()) {
-            try {
-                const bodyPayload = {
-                    systemInstruction: { parts: [{ text: getFullSystemPrompt() }] },
-                    contents: tempHistory,
-                    generationConfig: { temperature: 0.35, topP: 0.95 }
-                };
-                if (!isProBrainMode) bodyPayload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
-                if (!previewImg && !attachedObj) bodyPayload.tools = [{ google_search: {} }];
-
-                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
-                    method: "POST", headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(bodyPayload)
-                });
-                const data = await res.json();
-                if (!res.ok) { lastErrorMsg = data.error?.message || ("HTTP " + res.status); continue; }
-                const rawVisible = (data.candidates?.[0]?.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join("\n");
-                if (rawVisible) {
-                    reply = processModelReplyAndMemory(rawVisible);
-                    session.history.push({ role: "user", parts: [{ text: historyLabel }], imageUrl: previewImg });
-                    session.history.push({ role: "model", parts: [{ text: reply || "فایلەکە دەستکاری کرا و ئامادەیە بۆ داگرتن." }] });
-                    persistAllState();
-                    break;
-                }
-            } catch (e) { lastErrorMsg = e.message; }
-        }
-        loading.remove();
-        if (reply) renderMessage(reply, "ai");
-        else if (lastErrorMsg) renderMessage(`⚠️ پەیوەندی سەرکەوتوو نەبوو (${lastErrorMsg}).`, "ai");
-    }
-
-    async function sendFileToLiveSession(event) {
-        const file = event.target.files[0]; if (!file) return; event.target.value = "";
-        if (!isCallActive || !liveSocket || liveSocket.readyState !== WebSocket.OPEN) { alert("سەرەتا پەنجە بنێ بە 🤖 LIVE."); return; }
-        if (file.size > 100 * 1024 * 1024) { alert("قەبارەی فایلەکە لە 100MB زیاترە."); return; }
-        const status = document.getElementById("call-status"), sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-        status.innerText = `📤 خوێندنەوەی ${file.name} (${sizeMB} MB)...`;
-        if (file.type.startsWith("image/")) {
-            const reader = new FileReader();
-            reader.onload = () => {
-                const dataUrl = reader.result;
-                renderMessage(`📎 [نێردرا بۆ LIVE]: ${file.name}`, "user", dataUrl);
-                liveSocket.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: file.type, data: dataUrl.split(",")[1] }] } }));
-                liveSocket.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `وێنەی (${file.name}) نێردرا. بیبینە و بە دەنگ وەڵام بدەرەوە.` }] }], turnComplete: true } }));
-                status.innerText = "🔵 دادە AI سەیری وێنەکە دەکات...";
-            };
-            reader.readAsDataURL(file);
-        } else {
-            const content = await readUniversalFileSmartly(file, "");
-            renderMessage(`📂 [نێردرا بۆ LIVE — ${sizeMB} MB]: ${file.name}`, "user");
-            liveSocket.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: `فایلی (${file.name}) نێردرا:\n\n${content.substring(0, 16000)}\n\nیەکسەر شیکاری بکە.` }] }], turnComplete: true } }));
-            status.innerText = "🔵 دادە AI فایلەکە دەخوێنێتەوە...";
-        }
-    }
-
-    function captureCameraSnapshot() {
-        const videoEl = document.getElementById("live-video");
-        if (!camStream || videoEl.videoWidth === 0) return null;
-        const canvas = document.getElementById("cam-canvas");
-        canvas.width = 480; canvas.height = Math.round((videoEl.videoHeight / videoEl.videoWidth) * 480);
-        canvas.getContext("2d").drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-        return canvas.toDataURL("image/jpeg", 0.72);
-    }
-
-    async function toggleLiveCamera(facingMode = "user") {
-        const videoEl = document.getElementById("live-video"), frontBtn = document.getElementById("front-cam-btn"), backBtn = document.getElementById("back-cam-btn");
-        if (camStream && activeCamFacing === facingMode) { stopLiveCamera(); return; }
-        if (camStream) stopLiveCamera();
-        try {
-            camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode }, width: { ideal: 640 }, height: { ideal: 480 } } });
-            activeCamFacing = facingMode; videoEl.srcObject = camStream; videoEl.style.display = "block";
-            if (facingMode === "user") { videoEl.classList.add("mirror"); frontBtn.classList.add("active"); backBtn.classList.remove("active"); document.getElementById("call-status").innerText = "🤳 کامێرای پێشەوە کارایە"; }
-            else { videoEl.classList.remove("mirror"); backBtn.classList.add("active"); frontBtn.classList.remove("active"); document.getElementById("call-status").innerText = "📷 کامێرای پشتەوە کارایە"; }
-            camInterval = setInterval(() => {
-                if (!isCallActive || !liveSocket || liveSocket.readyState !== WebSocket.OPEN || !camStream) return;
-                const snap = captureCameraSnapshot(); if (!snap) return;
-                liveSocket.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "image/jpeg", data: snap.split(",")[1] }] } }));
-            }, 1100);
-        } catch (err) { document.getElementById("call-status").innerText = "⚠️ مۆڵەتی کامێرا نەدرا"; }
-    }
-
-    function stopLiveCamera() {
-        if (camInterval) { clearInterval(camInterval); camInterval = null; }
-        if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-        activeCamFacing = "";
-        const videoEl = document.getElementById("live-video");
-        videoEl.srcObject = null; videoEl.style.display = "none"; videoEl.classList.remove("mirror");
-        document.getElementById("front-cam-btn").classList.remove("active"); document.getElementById("back-cam-btn").classList.remove("active");
-    }
-
-    function startRobotLipSyncLoop() {
-        const bars = document.querySelectorAll("#robot-mouth .mouth-bar"), freqData = new Uint8Array(32), weights = [0.45, 0.75, 1.0, 1.2, 1.0, 0.75, 0.45];
-        function animate() {
-            if (!isCallActive) return;
-            let energy = 0;
-            if (activeSources.length > 0 && outAnalyser) {
-                outAnalyser.getByteFrequencyData(freqData);
-                let sum = 0; for (let i = 1; i < 12; i++) sum += freqData[i];
-                energy = (sum / 11) / 255;
-            } else energy = Math.min(currentMicLevel * 3.5, 0.7);
-            for (let i = 0; i < bars.length; i++) {
-                const wave = Math.sin(performance.now() * 0.025 + i) * 0.25 + 0.85;
-                bars[i].style.transform = `scaleY(${Math.max(1, Math.min(1 + (energy * 3.6 * weights[i] * wave), 4.5)).toFixed(2)})`;
-            }
-            animFrameId = requestAnimationFrame(animate);
-        }
-        animFrameId = requestAnimationFrame(animate);
-    }
-
-    function stopAllAudioPlayback() { activeSources.forEach(src => { try { src.stop(); } catch (e) {} }); activeSources = []; if (audioCtx) nextPlayTime = audioCtx.currentTime; }
-    function floatTo16BitPCMBase64(float32Array) {
-        const buffer = new ArrayBuffer(float32Array.length * 2), view = new DataView(buffer);
-        for (let i = 0; i < float32Array.length; i++) { let s = Math.max(-1, Math.min(1, float32Array[i])); view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true); }
-        let binary = ""; const bytes = new Uint8Array(buffer);
-        for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
-        return btoa(binary);
-    }
-    function downsampleBuffer(buffer, inRate, outRate) {
-        if (inRate === outRate) return buffer;
-        const ratio = inRate / outRate, newLength = Math.round(buffer.length / ratio), result = new Float32Array(newLength);
-        let offsetResult = 0, offsetBuffer = 0;
-        while (offsetResult < result.length) {
-            const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
-            let accum = 0, count = 0;
-            for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) { accum += buffer[i]; count++; }
-            result[offsetResult] = accum / (count || 1); offsetResult++; offsetBuffer = nextOffsetBuffer;
-        }
-        return result;
-    }
-
-    function playPCMChunk(base64Data) {
-        if (!audioCtx || !isCallActive) return;
-        const binary = atob(base64Data), bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-        const samples = new Int16Array(bytes.buffer), audioBuffer = audioCtx.createBuffer(1, samples.length, 24000), channel = audioBuffer.getChannelData(0);
-        for (let i = 0; i < samples.length; i++) channel[i] = samples[i] / 32768.0;
-        const source = audioCtx.createBufferSource(); source.buffer = audioBuffer; source.connect(outAnalyser);
-        const now = audioCtx.currentTime; if (nextPlayTime < now) nextPlayTime = now + 0.015;
-        source.start(nextPlayTime); nextPlayTime += audioBuffer.duration; activeSources.push(source);
-        const core = document.getElementById("neural-core"), status = document.getElementById("call-status");
-        core.className = "neural-core speaking"; status.innerText = "🔵 وەڵامت دەدەمەوە...";
-        source.onended = () => { activeSources = activeSources.filter(s => s !== source); if (activeSources.length === 0 && isCallActive) { core.className = "neural-core"; status.innerText = "🟢 گوێم لێتە..."; } };
-    }
-
-    async function startLiveCall() {
-        const cleanKey = getActiveApiKey();
-        if (!cleanKey) { openSettings(); return; }
-        if (!checkAndConsumeGuestQuota()) return;
-        if (isCallActive) return;
-        isCallActive = true; liveTranscriptBuffer = "";
-        document.getElementById("robot-stage").style.display = "flex";
-        try {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
-            if (audioCtx.state === "suspended") await audioCtx.resume();
-            nextPlayTime = audioCtx.currentTime;
-            outAnalyser = audioCtx.createAnalyser(); outAnalyser.fftSize = 64; outAnalyser.connect(audioCtx.destination);
-            micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-            startRobotLipSyncLoop(); connectLiveSocket(0);
-        } catch (err) { document.getElementById("call-status").innerText = "⚠️ تکایە مۆڵەتی مایکرۆفۆن بدە"; }
-    }
-
-    function connectLiveSocket(modelIndex) {
-        if (!isCallActive) return;
-        if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; }
-        if (modelIndex >= cachedLiveModels.length) { document.getElementById("call-status").innerText = "⚠️ پەیوەندی سەرکەوتوو نەبوو"; return; }
-        const cleanKey = getActiveApiKey(), modelName = cachedLiveModels[modelIndex];
-        const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(cleanKey)}`;
-        const core = document.getElementById("neural-core"), status = document.getElementById("call-status");
-        status.innerText = "⚡ بەستنەوە...";
-        let receivedSetupComplete = false;
-        liveSocket = new WebSocket(wsUrl);
-        liveConnectTimeout = setTimeout(() => { if (!receivedSetupComplete && isCallActive) { try { liveSocket.close(); } catch (e) {} connectLiveSocket(modelIndex + 1); } }, 5000);
-        liveSocket.onopen = () => {
-            liveSocket.send(JSON.stringify({
-                setup: {
-                    model: modelName,
-                    generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: selectedVoiceName || "Zephyr" } } } },
-                    systemInstruction: { parts: [{ text: getFullSystemPrompt() }] }
-                }
-            }));
-        };
-        liveSocket.onmessage = async (event) => {
-            if (!isCallActive) return;
-            const textData = event.data instanceof Blob ? await event.data.text() : event.data;
-            const msg = JSON.parse(textData);
-            if (msg.setupComplete && !receivedSetupComplete) {
-                receivedSetupComplete = true; if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; }
-                core.className = "neural-core"; status.innerText = "🟢 گوێم لێتە!"; startMicStreaming(); return;
-            }
-            if (msg.serverContent?.interrupted) { stopAllAudioPlayback(); liveTranscriptBuffer = ""; core.className = "neural-core"; status.innerText = "🟢 گوێم لێتە..."; return; }
-            for (const part of (msg.serverContent?.modelTurn?.parts || [])) {
-                if (part.inlineData?.data) {
-                    if (!receivedSetupComplete) { receivedSetupComplete = true; if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; } startMicStreaming(); }
-                    playPCMChunk(part.inlineData.data);
-                }
-                if (part.text && !part.thought) liveTranscriptBuffer += part.text;
-            }
-            if (msg.serverContent?.turnComplete && liveTranscriptBuffer.trim()) {
-                const finalVoiceText = processModelReplyAndMemory(liveTranscriptBuffer.trim());
-                if (finalVoiceText) renderMessage("🤖 " + finalVoiceText, "ai");
-                const session = getActiveSession(); session.history.push({ role: "model", parts: [{ text: finalVoiceText || "فەرمانەکە جێبەجێ کرا." }] });
-                persistAllState(); liveTranscriptBuffer = "";
-            }
-        };
-        liveSocket.onerror = () => { if (!receivedSetupComplete && isCallActive) { if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; } connectLiveSocket(modelIndex + 1); } };
-        liveSocket.onclose = () => { if (!isCallActive) return; if (!receivedSetupComplete) { if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; } connectLiveSocket(modelIndex + 1); } };
-    }
-
-    function startMicStreaming() {
-        if (!audioCtx || !micStream || micProcessor) return;
-        const source = audioCtx.createMediaStreamSource(micStream);
-        micProcessor = audioCtx.createScriptProcessor(512, 1, 1);
-        micProcessor.onaudioprocess = (e) => {
-            if (!isCallActive || !liveSocket || liveSocket.readyState !== WebSocket.OPEN) return;
-            const inputData = e.inputBuffer.getChannelData(0);
-            let sum = 0; for (let i = 0; i < inputData.length; i++) sum += inputData[i] * inputData[i];
-            currentMicLevel = Math.sqrt(sum / inputData.length);
-            liveSocket.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: floatTo16BitPCMBase64(downsampleBuffer(inputData, audioCtx.sampleRate, 16000)) }] } }));
-        };
-        source.connect(micProcessor); micProcessor.connect(audioCtx.destination);
-    }
-
-    function endLiveCall() {
-        isCallActive = false; stopPoetryMusic();
-        if (liveConnectTimeout) { clearTimeout(liveConnectTimeout); liveConnectTimeout = null; }
-        stopLiveCamera(); if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
-        stopAllAudioPlayback();
-        if (micProcessor) { try { micProcessor.disconnect(); } catch (e) {} micProcessor = null; }
-        if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
-        if (liveSocket) { try { liveSocket.close(); } catch (e) {} liveSocket = null; }
-        if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
-        document.getElementById("robot-stage").style.display = "none";
-    }
+  initWorkerCards();
 </script>
 </body>
 </html>
