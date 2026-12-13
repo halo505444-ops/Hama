@@ -6,17 +6,23 @@
   <title>فیتەری کەمال محمد</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #14181f;
-      --muted: #5c6675;
-      --line: #dfe4ec;
-      --accent: #0f52ba;
-      --accent-soft: #eaf1fc;
-      --ok: #157347;
-      --warn: #b45309;
-      --danger: #b91c1c;
-      --radius: 12px;
+      --bg: #0b0d10;
+      --bg-elev: #12161c;
+      --card: #161b22;
+      --card-hover: #1c222b;
+      --text: #f3f5f8;
+      --muted: #9aa4b2;
+      --line: #28303d;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --radius: 14px;
     }
 
     * {
@@ -27,33 +33,129 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #151a22 0%, var(--bg) 55%);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      min-height: 100vh;
     }
 
     header.topbar {
-      background: var(--card);
+      background: rgba(18, 22, 28, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
-      padding: 12px 16px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
     .brand-title {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       margin: 0;
+      color: var(--accent);
+      letter-spacing: 0.2px;
     }
 
     .brand-sub {
       font-size: 0.78rem;
       color: var(--muted);
+    }
+
+    /* دوگمەی منیوی سێ هێڵەکە لە سەرەوە */
+    .menu-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #1b222c;
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .menu-btn:hover {
+      background: #232c38;
+      border-color: var(--accent);
+    }
+
+    .menu-btn span {
+      width: 21px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+      display: block;
+    }
+
+    /* لیستەی بەندەکان کە لە سەرەوە دەکرێتەوە */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      z-index: 40;
+    }
+
+    .nav-drawer {
+      position: fixed;
+      top: 66px;
+      left: 16px;
+      width: min(310px, calc(100vw - 32px));
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 10px;
+      z-index: 50;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .drawer-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 2px;
+    }
+
+    .drawer-item {
+      width: 100%;
+      background: var(--bg-elev);
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-align: right;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.14s ease;
+    }
+
+    .drawer-item:hover {
+      background: var(--card-hover);
+      border-color: var(--line);
+    }
+
+    .drawer-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .container {
@@ -68,36 +170,40 @@
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
     }
 
     .worker-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
       gap: 12px;
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
     .worker-btn {
-      background: var(--card);
-      border: 2px solid var(--line);
+      background: var(--bg-elev);
+      border: 1.5px solid var(--line);
       border-radius: var(--radius);
       padding: 16px;
       text-align: right;
+      color: var(--text);
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
     .worker-btn:hover,
     .worker-btn.active {
       border-color: var(--accent);
       background: var(--accent-soft);
+      transform: translateY(-1px);
     }
 
     .worker-name {
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: 1.06rem;
+      font-weight: 800;
       display: block;
       margin-bottom: 4px;
+      color: #fff;
     }
 
     .worker-meta {
@@ -113,10 +219,10 @@
     }
 
     .stat-box {
-      background: var(--bg);
+      background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 12px 14px;
     }
 
     .stat-label {
@@ -126,96 +232,102 @@
     }
 
     .stat-val {
-      font-size: 1.15rem;
+      font-size: 1.2rem;
       font-weight: 800;
-      margin-top: 2px;
+      margin-top: 3px;
       display: block;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .tab-btn {
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 9px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
       color: #fff;
-      border-color: var(--accent);
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
     }
 
     label {
       display: block;
       font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-      color: var(--text);
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #d6dce5;
     }
 
     input, select, textarea {
       width: 100%;
-      padding: 9px 11px;
+      padding: 10px 12px;
       border: 1px solid var(--line);
-      border-radius: 8px;
-      font-size: 0.95rem;
+      border-radius: 10px;
+      font-size: 0.94rem;
       font-family: inherit;
-      background: #fff;
+      background: var(--bg-elev);
       color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    input::placeholder {
+      color: #6f7987;
     }
 
     .btn {
       border: 1px solid var(--line);
-      background: #fff;
+      background: var(--bg-elev);
       color: var(--text);
       padding: 9px 14px;
-      border-radius: 8px;
+      border-radius: 10px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      border-color: #394456;
     }
 
     .btn-primary {
       background: var(--accent);
-      color: #fff;
+      color: #111317;
       border-color: var(--accent);
     }
 
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
     .btn-ok {
-      background: var(--ok);
-      color: #fff;
-      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .btn-ok:hover {
+      background: rgba(34, 197, 94, 0.22);
     }
 
     .btn-danger {
-      background: #fff;
+      background: var(--danger-soft);
       color: var(--danger);
-      border-color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.22);
     }
 
     .btn-sm {
-      padding: 5px 10px;
+      padding: 6px 10px;
       font-size: 0.8rem;
     }
 
@@ -223,7 +335,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     table {
@@ -234,41 +346,57 @@
 
     th, td {
       border-bottom: 1px solid var(--line);
-      padding: 9px 8px;
+      padding: 10px 8px;
       text-align: right;
       vertical-align: middle;
     }
 
     th {
-      background: var(--bg);
+      background: var(--bg-elev);
       font-weight: 700;
       color: var(--muted);
     }
 
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
     .table-wrap {
       overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--line);
     }
 
     .badge {
       display: inline-block;
       padding: 2px 8px;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 0.76rem;
       font-weight: 700;
+      margin-top: 2px;
     }
 
     .badge-paid {
-      background: #dcfce7;
+      background: var(--ok-soft);
       color: var(--ok);
     }
 
     .badge-debt {
-      background: #fef3c7;
+      background: var(--warn-soft);
       color: var(--warn);
     }
 
     .hidden {
       display: none !important;
+    }
+
+    .preview-shell {
+      margin-top: 14px;
+      background: #10141a;
+      border: 1px solid var(--line);
+      padding: 14px;
+      border-radius: 12px;
+      overflow: auto;
     }
 
     /* چاپکردنی وەسڵ و زەمان بۆ A5, A6, A7, A8 بە بێ بڕین */
@@ -298,8 +426,9 @@
       margin: 0 auto;
       background: #fff;
       color: #000;
-      border: 1px solid #222;
-      padding: 3mm;
+      border: 1.5px solid #111;
+      border-radius: 4px;
+      padding: 3.5mm;
       box-sizing: border-box;
       overflow-wrap: anywhere;
     }
@@ -311,38 +440,38 @@
 
     .receipt-head {
       text-align: center;
-      border-bottom: 1px dashed #333;
-      padding-bottom: 4px;
-      margin-bottom: 6px;
+      border-bottom: 1.5px dashed #222;
+      padding-bottom: 5px;
+      margin-bottom: 7px;
     }
 
     .warranty-box {
-      border: 1px solid #333;
-      padding: 4px;
-      margin-top: 6px;
+      border: 1px solid #222;
+      padding: 5px;
+      margin-top: 7px;
       font-size: 0.88em;
     }
 
     .stamp-box {
-      border: 1px dashed #444;
-      padding: 6px;
-      margin-top: 6px;
+      border: 1.5px dashed #333;
+      padding: 7px;
+      margin-top: 7px;
       text-align: center;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     #scannerBox {
-      margin-top: 10px;
+      margin-top: 12px;
       border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px;
-      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg-elev);
     }
 
     video#camPreview {
       width: 100%;
       max-height: 260px;
-      border-radius: 8px;
+      border-radius: 10px;
       background: #000;
       display: block;
     }
@@ -355,17 +484,41 @@
     <h1 class="brand-title">فیتەری کەمال محمد</h1>
     <div class="brand-sub" id="activeWorkerBanner">هەڵبژاردنی وەستا</div>
   </div>
-  <div class="actions-row" style="margin-top:0;">
-    <button class="btn btn-sm" type="button" onclick="openWorkerSelect()">گۆڕینی وەستا</button>
-    <button class="btn btn-sm btn-ok" type="button" onclick="exportBackupFile()">هەڵگرتنی فایل</button>
-  </div>
+
+  <!-- دوگمەی سێ هێڵەی سەرەوە بۆ هەڵگرتن و کردنەوەی بەندەکان -->
+  <button class="menu-btn" type="button" aria-label="منیوی بەندەکان" onclick="toggleDrawer()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
 </header>
+
+<div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="closeDrawer()"></div>
+
+<nav id="navDrawer" class="nav-drawer hidden" aria-label="بەندەکانی سیستەم">
+  <div class="drawer-title">بەندەکانی سیستەم</div>
+  <button class="drawer-item active" type="button" data-nav="tabLog" onclick="selectDrawerTab('tabLog')">
+    <span>تۆمار و لیستی فرۆشتن</span>
+  </button>
+  <button class="drawer-item" type="button" data-nav="tabBarcode" onclick="selectDrawerTab('tabBarcode')">
+    <span>بارکۆد و کاڵاکان</span>
+  </button>
+  <button class="drawer-item" type="button" data-nav="tabReceipt" onclick="selectDrawerTab('tabReceipt')">
+    <span>وەسڵ و زەمان (چاپ)</span>
+  </button>
+  <button class="drawer-item" type="button" data-nav="tabFile" onclick="selectDrawerTab('tabFile')">
+    <span>فایل و باکەپ</span>
+  </button>
+  <button class="drawer-item" type="button" onclick="openWorkerSelectFromDrawer()">
+    <span>گۆڕینی وەستا</span>
+  </button>
+</nav>
 
 <main class="container">
 
-  <!-- ١. شاشەی هەڵبژاردنی وەستا (ڕاستەوخۆ تۆماری وەستاکە دەکرێتەوە) -->
+  <!-- ١. شاشەی هەڵبژاردنی وەستا -->
   <section id="workerSelectView" class="card">
-    <h2 style="margin-top:0; font-size:1.05rem;">کام وەستا کار دەکات؟</h2>
+    <h2 style="margin-top:0; font-size:1.08rem; color:#fff;">کام وەستا کار دەکات؟</h2>
     <p style="color:var(--muted); margin-top:4px; font-size:0.9rem;">
       ناوی وەستا هەڵبژێرە تا ڕاستەوخۆ بچیتە سەر تۆمارکردنی فرۆشتن، نرخ، حەقدەست و زانیارییەکانی.
     </p>
@@ -383,11 +536,11 @@
       </div>
       <div class="stat-box">
         <span class="stat-label">حەقدەستی ئەمڕۆ</span>
-        <span class="stat-val" id="todayLaborSum">0</span>
+        <span class="stat-val" id="todayLaborSum" style="color:var(--accent);">0</span>
       </div>
       <div class="stat-box">
         <span class="stat-label">کۆی گشتی ئەمڕۆ</span>
-        <span class="stat-val" id="todayGrandSum">0</span>
+        <span class="stat-val" id="todayGrandSum" style="color:var(--ok);">0</span>
       </div>
       <div class="stat-box">
         <span class="stat-label">قەرزی ماوە لای کڕیار</span>
@@ -395,21 +548,13 @@
       </div>
     </div>
 
-    <!-- بەشە سادەکان -->
-    <div class="tabs">
-      <button class="tab-btn active" type="button" data-tab="tabLog" onclick="switchTab('tabLog')">تۆمار و لیستی فرۆشتن</button>
-      <button class="tab-btn" type="button" data-tab="tabBarcode" onclick="switchTab('tabBarcode')">بارکۆد و کاڵاکان</button>
-      <button class="tab-btn" type="button" data-tab="tabReceipt" onclick="switchTab('tabReceipt')">وەسڵ و زەمان (چاپ)</button>
-      <button class="tab-btn" type="button" data-tab="tabFile" onclick="switchTab('tabFile')">فایل و باکەپ</button>
-    </div>
-
-    <!-- بەشی سەرەکی: تۆمارکردن لە سەرەوە + لیستی هەموو فرۆشتنەکان لە خوارەوە -->
+    <!-- بەندی یەکەم: تۆمارکردن لە سەرەوە + لیستی هەموو فرۆشتنەکان لە خوارەوە -->
     <div id="tabLog" class="card">
-      <h3 style="margin-top:0;">تۆمارکردنی فرۆشتن و کار</h3>
+      <h3 style="margin-top:0; color:#fff;">تۆمارکردنی فرۆشتن و کار</h3>
       <form id="entryForm" onsubmit="saveEntry(event)">
         <div class="form-grid">
           <div>
-            <label for="itemName">ناوی کاڵا / ئیش (بۆ نموونە فیتپەمپ، پلاک)</label>
+            <label for="itemName">ناوی کاڵا / ئیش (فیتپەمپ، پلاک...)</label>
             <input id="itemName" type="text" required placeholder="ناوی کاڵا یان ئیش بنووسە" />
           </div>
           <div>
@@ -421,8 +566,8 @@
             <input id="laborPrice" type="number" min="0" step="any" value="0" required />
           </div>
           <div>
-            <label for="customerName">ناوی کڕیار / ئۆتۆمبێل (ئارەزوومەندانە)</label>
-            <input id="customerName" type="text" placeholder="ناو یان ڕەقەم" />
+            <label for="customerName">ناوی کڕیار / ئۆتۆمبێل</label>
+            <input id="customerName" type="text" placeholder="ناو یان ڕەقەم (ئارەزوومەندانە)" />
           </div>
           <div>
             <label for="paymentStatus">بارودۆخی پارە</label>
@@ -436,7 +581,7 @@
             <input id="paidAmount" type="number" min="0" step="any" value="0" />
           </div>
           <div>
-            <label for="warrantyMonths">ماوەی زەمان (مانگ - ئەگەر هەیە)</label>
+            <label for="warrantyMonths">ماوەی زەمان (مانگ)</label>
             <input id="warrantyMonths" type="number" min="0" step="1" value="0" />
           </div>
         </div>
@@ -448,8 +593,8 @@
       </form>
 
       <div id="scannerBox" class="hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <strong id="scannerModeTitle">سکانەری بارکۆد</strong>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong id="scannerModeTitle" style="color:var(--accent);">سکانەری بارکۆد</strong>
           <button class="btn btn-sm btn-danger" type="button" onclick="stopCamera()">داخستنی کامێرا</button>
         </div>
         <video id="camPreview" autoplay playsinline></video>
@@ -461,9 +606,9 @@
       <hr style="border:none; border-top:1px solid var(--line); margin:18px 0;" />
 
       <!-- لیستی خوارەوە: هەموو ئەو شتانەی فرۆشتووتن بە بەروار و کات + دوگمەی ڕەشکردنەوە -->
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-        <h3 style="margin:0;">لیستی فرۆشتن و کارە تۆمارکراوەکان</h3>
-        <input id="searchLog" type="text" style="max-width:240px;" placeholder="گەڕان بە ناو یان بەروار..." oninput="renderEntriesTable()" />
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h3 style="margin:0; color:#fff;">لیستی فرۆشتن و کارە تۆمارکراوەکان</h3>
+        <input id="searchLog" type="text" style="max-width:250px;" placeholder="گەڕان بە ناو یان بەروار..." oninput="renderEntriesTable()" />
       </div>
 
       <div class="table-wrap">
@@ -485,9 +630,9 @@
       </div>
     </div>
 
-    <!-- بەشی بارکۆد و ناساندنی کاڵا -->
+    <!-- بەندی دووەم: بارکۆد و ناساندنی کاڵا -->
     <div id="tabBarcode" class="card hidden">
-      <h3 style="margin-top:0;">ناساندنی کاڵا بە بارکۆد</h3>
+      <h3 style="margin-top:0; color:#fff;">ناساندنی کاڵا بە بارکۆد</h3>
       <p style="color:var(--muted); font-size:0.88rem;">
         بارکۆد بە کامێرا بخوێنەرەوە یان بینووسە، ناو و نرخی بۆ دابنێ تا لە کاتی فرۆشتندا خۆکارانە ناو و نرخەکە بهێنێت.
       </p>
@@ -527,9 +672,9 @@
       </div>
     </div>
 
-    <!-- بەشی وەسڵ و زەمان بۆ کڕیار + چاپکردنی بێ بڕین (A5, A6, A7, A8) -->
+    <!-- بەندی سێیەم: وەسڵ و زەمان بۆ کڕیار + چاپکردنی بێ بڕین (A5, A6, A7, A8) -->
     <div id="tabReceipt" class="card hidden">
-      <h3 style="margin-top:0;">دروستکردن و چاپکردنی وەسڵ و زەمان</h3>
+      <h3 style="margin-top:0; color:#fff;">دروستکردن و چاپکردنی وەسڵ و زەمان</h3>
       <div class="form-grid">
         <div>
           <label for="recCustomer">ناوی کڕیار</label>
@@ -563,14 +708,14 @@
         <button class="btn btn-ok" type="button" onclick="printReceipt()">چاپکردنی وەسڵ</button>
       </div>
 
-      <div style="margin-top:14px; background:var(--bg); padding:12px; border-radius:10px; overflow:auto;">
+      <div class="preview-shell">
         <div id="receiptPreviewContainer"></div>
       </div>
     </div>
 
-    <!-- بەشی فایل و باکەپ بە بەروار، کاتژمێر، خولەک و چرکە -->
+    <!-- بەندی چوارەم: فایل و باکەپ بە بەروار، کاتژمێر، خولەک و چرکە -->
     <div id="tabFile" class="card hidden">
-      <h3 style="margin-top:0;">هەڵگرتنی زانیارییەکان لە فایل (بە بەروار، کات و چرکە)</h3>
+      <h3 style="margin-top:0; color:#fff;">هەڵگرتنی زانیارییەکان لە فایل (بە بەروار، کات و چرکە)</h3>
       <p style="color:var(--muted); font-size:0.88rem;">
         زانیارییەکان خۆکارانە لەناو ئامێرەکەت دەمێننەوە؛ بەم دوگمەیە فایلێکی باکەپ دابەزێنە کە کات و چرکەی لەسەر تۆمار دەکرێت.
       </p>
@@ -601,6 +746,7 @@
 
   let state = loadState();
   let currentWorkerId = null;
+  let activeTabId = "tabLog";
   let camStream = null;
   let scanTimer = null;
   let scanTarget = "log";
@@ -634,6 +780,32 @@
     } catch (e) {
       alert("کێشەیەک لە پاشەکەوتکردنی ناوخۆیی ڕوویدا.");
     }
+  }
+
+  function toggleDrawer() {
+    const drawer = document.getElementById("navDrawer");
+    const backdrop = document.getElementById("drawerBackdrop");
+    const willOpen = drawer.classList.contains("hidden");
+    drawer.classList.toggle("hidden", !willOpen);
+    backdrop.classList.toggle("hidden", !willOpen);
+  }
+
+  function closeDrawer() {
+    document.getElementById("navDrawer").classList.add("hidden");
+    document.getElementById("drawerBackdrop").classList.add("hidden");
+  }
+
+  function selectDrawerTab(tabId) {
+    closeDrawer();
+    if (!currentWorkerId) {
+      selectWorker("kamal");
+    }
+    switchTab(tabId);
+  }
+
+  function openWorkerSelectFromDrawer() {
+    closeDrawer();
+    openWorkerSelect();
   }
 
   function nowDetails() {
@@ -683,6 +855,7 @@
     document.getElementById("activeWorkerBanner").textContent = `وەستای چالاک: ${worker.name}`;
     document.getElementById("workerSelectView").classList.add("hidden");
     document.getElementById("workerWorkspaceView").classList.remove("hidden");
+    switchTab(activeTabId || "tabLog");
     refreshWorkerUI();
   }
 
@@ -696,11 +869,12 @@
 
   function switchTab(tabId) {
     stopCamera();
+    activeTabId = tabId;
     ["tabLog", "tabBarcode", "tabReceipt", "tabFile"].forEach((id) => {
       document.getElementById(id).classList.toggle("hidden", id !== tabId);
     });
-    document.querySelectorAll(".tab-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.tab === tabId);
+    document.querySelectorAll(".drawer-item[data-nav]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.nav === tabId);
     });
     if (tabId === "tabBarcode") renderCatalogTable();
     if (tabId === "tabReceipt") renderReceiptPreview();
