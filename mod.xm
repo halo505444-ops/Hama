@@ -13,6 +13,12 @@ static IMP gOrigBecomeKeyWindow = NULL;
 static IMP gOrigSetHidden = NULL;
 static IMP gOrigDidAddSubview = NULL;
 
+typedef UIWindow *(*ModInitFrameFn)(__unsafe_unretained id, SEL, CGRect);
+typedef UIWindow *(*ModInitSceneFn)(__unsafe_unretained id, SEL, id);
+typedef void (*ModVoidFn)(__unsafe_unretained id, SEL);
+typedef void (*ModBoolFn)(__unsafe_unretained id, SEL, BOOL);
+typedef void (*ModSubviewFn)(__unsafe_unretained id, SEL, __unsafe_unretained UIView *);
+
 @interface ModRuntimeBanner : NSObject
 + (void)start;
 + (void)attachToWindow:(UIWindow *)window;
@@ -141,42 +147,42 @@ static IMP gOrigDidAddSubview = NULL;
 
 @end
 
-static UIWindow *Mod_initWithFrame(UIWindow *self, SEL _cmd, CGRect frame) {
-    UIWindow *(*orig)(id, SEL, CGRect) = (void *)gOrigInitWithFrame;
+static UIWindow *Mod_initWithFrame(__unsafe_unretained UIWindow *self, SEL _cmd, CGRect frame) {
+    ModInitFrameFn orig = (ModInitFrameFn)gOrigInitWithFrame;
     UIWindow *w = orig ? orig(self, _cmd, frame) : self;
     [ModRuntimeBanner attachToWindow:w];
     return w;
 }
 
-static UIWindow *Mod_initWithScene(UIWindow *self, SEL _cmd, id scene) {
-    UIWindow *(*orig)(id, SEL, id) = (void *)gOrigInitWithScene;
+static UIWindow *Mod_initWithScene(__unsafe_unretained UIWindow *self, SEL _cmd, id scene) {
+    ModInitSceneFn orig = (ModInitSceneFn)gOrigInitWithScene;
     UIWindow *w = orig ? orig(self, _cmd, scene) : self;
     [ModRuntimeBanner attachToWindow:w];
     return w;
 }
 
-static void Mod_makeKeyAndVisible(UIWindow *self, SEL _cmd) {
-    void (*orig)(id, SEL) = (void *)gOrigMakeKeyAndVisible;
+static void Mod_makeKeyAndVisible(__unsafe_unretained UIWindow *self, SEL _cmd) {
+    ModVoidFn orig = (ModVoidFn)gOrigMakeKeyAndVisible;
     if (orig) orig(self, _cmd);
     [ModRuntimeBanner attachToWindow:self];
 }
 
-static void Mod_becomeKeyWindow(UIWindow *self, SEL _cmd) {
-    void (*orig)(id, SEL) = (void *)gOrigBecomeKeyWindow;
+static void Mod_becomeKeyWindow(__unsafe_unretained UIWindow *self, SEL _cmd) {
+    ModVoidFn orig = (ModVoidFn)gOrigBecomeKeyWindow;
     if (orig) orig(self, _cmd);
     [ModRuntimeBanner attachToWindow:self];
 }
 
-static void Mod_setHidden(UIWindow *self, SEL _cmd, BOOL hidden) {
-    void (*orig)(id, SEL, BOOL) = (void *)gOrigSetHidden;
+static void Mod_setHidden(__unsafe_unretained UIWindow *self, SEL _cmd, BOOL hidden) {
+    ModBoolFn orig = (ModBoolFn)gOrigSetHidden;
     if (orig) orig(self, _cmd, hidden);
     if (!hidden) {
         [ModRuntimeBanner attachToWindow:self];
     }
 }
 
-static void Mod_didAddSubview(UIWindow *self, SEL _cmd, UIView *subview) {
-    void (*orig)(id, SEL, UIView *) = (void *)gOrigDidAddSubview;
+static void Mod_didAddSubview(__unsafe_unretained UIWindow *self, SEL _cmd, __unsafe_unretained UIView *subview) {
+    ModSubviewFn orig = (ModSubviewFn)gOrigDidAddSubview;
     if (orig) orig(self, _cmd, subview);
     if (subview.tag != kModBannerTag) {
         UIView *banner = [self viewWithTag:kModBannerTag];
