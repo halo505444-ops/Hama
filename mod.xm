@@ -2,10 +2,10 @@
 
 static NSString *const kImageURLString = @"https://raw.githubusercontent.com/halo505444-ops/Hama/main/MAMAHALAKAKO.PNG";
 
-// ڕێکخستنی شێوەی وێنەکە (بچووک و لە سەرەوەتر، وەک وێنەی دووەم)
-static const CGFloat kImageWidth  = 110.0; // بچووککراو
-static const CGFloat kImageHeight = 36.0;  // تەنک و ڕێک
-static const CGFloat kTopOffset   = 18.0;  // زۆر نزیک سەرەوەی شاشە
+// ڕێکخستنی نوێ: تۆزێک گەورەتر و تۆزێک لە خوارەوەتر
+static const CGFloat kImageWidth  = 132.0;
+static const CGFloat kImageHeight = 44.0;
+static const CGFloat kTopOffset   = 32.0;
 
 static UIImageView *gOverlayImageView = nil;
 
