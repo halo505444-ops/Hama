@@ -1,215 +1,112 @@
 #import <UIKit/UIKit.h>
-#import <objc/runtime.h>
-#import <objc/message.h>
 
-static NSString *const kModImageURL = @"https://raw.githubusercontent.com/halo505444-ops/my-mod/main/MAMAHALAKAKO.PNG";
-static NSString *const kModImageLocalPath = @"/Library/Application Support/my-mod/MAMAHALAKAKO.PNG";
-static NSInteger const kModBannerTag = 987654;
+// لینکی ڕاستەوخۆی (Raw) وێنەکە لە GitHub
+static NSString *const kImageURLString = @"https://raw.githubusercontent.com/halo505444-ops/Hama/main/MAMAHALAKAKO.PNG";
 
-static IMP gOrigInitWithFrame = NULL;
-static IMP gOrigInitWithScene = NULL;
-static IMP gOrigMakeKeyAndVisible = NULL;
-static IMP gOrigBecomeKeyWindow = NULL;
-static IMP gOrigSetHidden = NULL;
-static IMP gOrigDidAddSubview = NULL;
+// ڕێکخستنی قەبارە و شوێنی وێنەکە
+static const CGFloat kImageWidth  = 220.0; // پانی وێنەکە (گەورەکراو)
+static const CGFloat kImageHeight = 140.0; // بەرزی وێنەکە (گەورەکراو)
+static const CGFloat kTopOffset   = 110.0; // دووری لە سەرەوەی شاشە (هێنراوەتە خوارەوەتر)
 
-typedef UIWindow *(*ModInitFrameFn)(__unsafe_unretained id, SEL, CGRect);
-typedef UIWindow *(*ModInitSceneFn)(__unsafe_unretained id, SEL, id);
-typedef void (*ModVoidFn)(__unsafe_unretained id, SEL);
-typedef void (*ModBoolFn)(__unsafe_unretained id, SEL, BOOL);
-typedef void (*ModSubviewFn)(__unsafe_unretained id, SEL, __unsafe_unretained UIView *);
+static UIImageView *gOverlayImageView = nil;
 
-@interface ModRuntimeBanner : NSObject
-+ (void)start;
-+ (void)attachToWindow:(UIWindow *)window;
-+ (void)attachToAllWindows;
-@end
-
-@implementation ModRuntimeBanner
-
-+ (UIImage *)cachedImage {
-    static UIImage *img = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        img = [UIImage imageWithContentsOfFile:kModImageLocalPath];
-        if (!img) {
-            img = [UIImage imageNamed:@"MAMAHALAKAKO"];
-        }
-        if (!img) {
-            NSURL *url = [NSURL URLWithString:kModImageURL];
-            if (url) {
-                NSData *data = [NSData dataWithContentsOfURL:url];
-                if (data) {
-                    img = [UIImage imageWithData:data];
-                }
-            }
-        }
-    });
-    return img;
-}
-
-+ (void)addBannerView:(UIImage *)image toWindow:(UIWindow *)window {
-    if (!image || !window) return;
-    if ([window viewWithTag:kModBannerTag]) return;
-
-    UIImageView *imageView = [[UIImageView alloc] initWithImage:image];
-    imageView.tag = kModBannerTag;
-    imageView.translatesAutoresizingMaskIntoConstraints = NO;
-    imageView.contentMode = UIViewContentModeScaleAspectFit;
-    imageView.backgroundColor = [UIColor clearColor];
-    imageView.opaque = NO;
-    imageView.layer.backgroundColor = [UIColor clearColor].CGColor;
-    imageView.userInteractionEnabled = NO;
-
-    [window addSubview:imageView];
-    window.clipsToBounds = NO;
-    [window bringSubviewToFront:imageView];
-
-    CGFloat topInset = 0;
-    if (@available(iOS 11.0, *)) {
-        topInset = window.safeAreaInsets.top;
-    }
-
-    CGFloat maxWidth = 180.0;
-    CGFloat aspect = (image.size.height > 0) ? (image.size.width / image.size.height) : 1.0;
-    CGFloat height = MIN(52.0, maxWidth / MAX(aspect, 0.1));
-    CGFloat width = height * aspect;
-
-    [NSLayoutConstraint activateConstraints:@[
-        [imageView.centerXAnchor constraintEqualToAnchor:window.centerXAnchor],
-        [imageView.topAnchor constraintEqualToAnchor:window.topAnchor constant:MAX(topInset - 6.0, 0.0)],
-        [imageView.widthAnchor constraintEqualToConstant:width],
-        [imageView.heightAnchor constraintEqualToConstant:height]
-    ]];
-}
-
-+ (void)attachToWindow:(UIWindow *)window {
-    if (!window || ![window isKindOfClass:[UIWindow class]]) return;
-    if (CGRectGetWidth(window.bounds) < 50 || CGRectGetHeight(window.bounds) < 50) return;
-
-    dispatch_async(dispatch_get_main_queue(), ^{
-        UIView *existing = [window viewWithTag:kModBannerTag];
-        if (existing) {
-            existing.hidden = NO;
-            existing.alpha = 1.0;
-            [window bringSubviewToFront:existing];
-            return;
-        }
-
-        UIImage *img = [self cachedImage];
-        if (img) {
-            [self addBannerView:img toWindow:window];
-            return;
-        }
-
-        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-            UIImage *loaded = [self cachedImage];
-            if (!loaded) return;
-            dispatch_async(dispatch_get_main_queue(), ^{
-                [self addBannerView:loaded toWindow:window];
-            });
-        });
-    });
-}
-
-+ (void)attachToAllWindows {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        if (@available(iOS 13.0, *)) {
-            for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
-                if ([scene isKindOfClass:[UIWindowScene class]]) {
-                    for (UIWindow *w in ((UIWindowScene *)scene).windows) {
-                        [self attachToWindow:w];
+static UIWindow *getActiveKeyWindow(void) {
+    if (@available(iOS 13.0, *)) {
+        for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
+            if (scene.activationState == UISceneActivationStateForegroundActive &&
+                [scene isKindOfClass:[UIWindowScene class]]) {
+                UIWindowScene *windowScene = (UIWindowScene *)scene;
+                for (UIWindow *window in windowScene.windows) {
+                    if (window.isKeyWindow) {
+                        return window;
                     }
                 }
             }
         }
-        for (UIWindow *w in [UIApplication sharedApplication].windows) {
-            [self attachToWindow:w];
-        }
-    });
-}
-
-+ (void)onNotify:(NSNotification *)note {
-    if ([note.object isKindOfClass:[UIWindow class]]) {
-        [self attachToWindow:note.object];
-    } else {
-        [self attachToAllWindows];
     }
+    return [UIApplication sharedApplication].keyWindow;
 }
 
-+ (void)start {
-    NSNotificationCenter *nc = [NSNotificationCenter defaultCenter];
-    [nc addObserver:self selector:@selector(onNotify:) name:UIWindowDidBecomeVisibleNotification object:nil];
-    [nc addObserver:self selector:@selector(onNotify:) name:UIWindowDidBecomeKeyNotification object:nil];
-    [nc addObserver:self selector:@selector(onNotify:) name:UIApplicationDidBecomeActiveNotification object:nil];
-    [self attachToAllWindows];
-}
-
-@end
-
-static UIWindow *Mod_initWithFrame(__unsafe_unretained UIWindow *self, SEL _cmd, CGRect frame) {
-    ModInitFrameFn orig = (ModInitFrameFn)gOrigInitWithFrame;
-    UIWindow *w = orig ? orig(self, _cmd, frame) : self;
-    [ModRuntimeBanner attachToWindow:w];
-    return w;
-}
-
-static UIWindow *Mod_initWithScene(__unsafe_unretained UIWindow *self, SEL _cmd, id scene) {
-    ModInitSceneFn orig = (ModInitSceneFn)gOrigInitWithScene;
-    UIWindow *w = orig ? orig(self, _cmd, scene) : self;
-    [ModRuntimeBanner attachToWindow:w];
-    return w;
-}
-
-static void Mod_makeKeyAndVisible(__unsafe_unretained UIWindow *self, SEL _cmd) {
-    ModVoidFn orig = (ModVoidFn)gOrigMakeKeyAndVisible;
-    if (orig) orig(self, _cmd);
-    [ModRuntimeBanner attachToWindow:self];
-}
-
-static void Mod_becomeKeyWindow(__unsafe_unretained UIWindow *self, SEL _cmd) {
-    ModVoidFn orig = (ModVoidFn)gOrigBecomeKeyWindow;
-    if (orig) orig(self, _cmd);
-    [ModRuntimeBanner attachToWindow:self];
-}
-
-static void Mod_setHidden(__unsafe_unretained UIWindow *self, SEL _cmd, BOOL hidden) {
-    ModBoolFn orig = (ModBoolFn)gOrigSetHidden;
-    if (orig) orig(self, _cmd, hidden);
-    if (!hidden) {
-        [ModRuntimeBanner attachToWindow:self];
-    }
-}
-
-static void Mod_didAddSubview(__unsafe_unretained UIWindow *self, SEL _cmd, __unsafe_unretained UIView *subview) {
-    ModSubviewFn orig = (ModSubviewFn)gOrigDidAddSubview;
-    if (orig) orig(self, _cmd, subview);
-    if (subview.tag != kModBannerTag) {
-        UIView *banner = [self viewWithTag:kModBannerTag];
-        if (banner) {
-            [self bringSubviewToFront:banner];
-        }
-    }
-}
-
-static void ModReplaceSelector(Class cls, SEL sel, IMP replacement, IMP *outOrig) {
-    Method m = class_getInstanceMethod(cls, sel);
-    if (!m) return;
-    *outOrig = method_getImplementation(m);
-    method_setImplementation(m, replacement);
-}
-
-__attribute__((constructor))
-static void ModInitEntry(void) {
-    Class winCls = [UIWindow class];
-    ModReplaceSelector(winCls, @selector(initWithFrame:), (IMP)Mod_initWithFrame, &gOrigInitWithFrame);
-    ModReplaceSelector(winCls, @selector(initWithWindowScene:), (IMP)Mod_initWithScene, &gOrigInitWithScene);
-    ModReplaceSelector(winCls, @selector(makeKeyAndVisible), (IMP)Mod_makeKeyAndVisible, &gOrigMakeKeyAndVisible);
-    ModReplaceSelector(winCls, @selector(becomeKeyWindow), (IMP)Mod_becomeKeyWindow, &gOrigBecomeKeyWindow);
-    ModReplaceSelector(winCls, @selector(setHidden:), (IMP)Mod_setHidden, &gOrigSetHidden);
-    ModReplaceSelector(winCls, @selector(didAddSubview:), (IMP)Mod_didAddSubview, &gOrigDidAddSubview);
-
+static void removeOverlayImage(void) {
     dispatch_async(dispatch_get_main_queue(), ^{
-        [ModRuntimeBanner start];
+        if (gOverlayImageView) {
+            gOverlayImageView.image = nil;
+            gOverlayImageView.hidden = YES;
+            [gOverlayImageView removeFromSuperview];
+            gOverlayImageView = nil;
+        }
     });
+}
+
+static void loadRemoteBannerImage(void) {
+    NSURL *url = [NSURL URLWithString:kImageURLString];
+    if (!url) {
+        removeOverlayImage();
+        return;
+    }
+
+    // بەکارنەهێنانی Cache بۆ ئەوەی هەر کاتێک لە GitHub ڕەشت کردەوە یەکسەر بزانێت
+    NSURLSessionConfiguration *config = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+    config.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
+    config.URLCache = nil;
+
+    NSURLSession *session = [NSURLSession sessionWithConfiguration:config];
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url
+                                                           cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                                       timeoutInterval:10.0];
+
+    NSURLSessionDataTask *task = [session dataTaskWithRequest:request
+                                            completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSHTTPURLResponse *httpResponse = (NSHTTPURLResponse *)response;
+
+        // ئەگەر هەڵە هەبوو یان فایلەکە لە GitHub ڕەشکرابووەوە (بۆ نموونە 404)
+        if (error || !httpResponse || httpResponse.statusCode != 200 || !data || data.length == 0) {
+            removeOverlayImage();
+            return;
+        }
+
+        UIImage *image = [UIImage imageWithData:data];
+        if (!image) {
+            removeOverlayImage();
+            return;
+        }
+
+        dispatch_async(dispatch_get_main_queue(), ^{
+            UIWindow *window = getActiveKeyWindow();
+            if (!window) return;
+
+            if (!gOverlayImageView) {
+                gOverlayImageView = [[UIImageView alloc] initWithFrame:CGRectZero];
+                gOverlayImageView.contentMode = UIViewContentModeScaleAspectFit;
+                gOverlayImageView.userInteractionEnabled = NO; // ڕێگری لە دەستلێدان ناکات لە کاتی یاریدا
+                gOverlayImageView.backgroundColor = [UIColor clearColor];
+                [window addSubview:gOverlayImageView];
+            }
+
+            CGFloat screenWidth = window.bounds.size.width;
+            gOverlayImageView.frame = CGRectMake((screenWidth - kImageWidth) / 2.0,
+                                                 kTopOffset,
+                                                 kImageWidth,
+                                                 kImageHeight);
+            gOverlayImageView.image = image;
+            gOverlayImageView.hidden = NO;
+            [window bringSubviewToFront:gOverlayImageView];
+        });
+    }];
+    [task resume];
+}
+
+%ctor {
+    // دوای کردنەوەی بەرنامەکە بە کەمێک دەست دەکات بە خوێندنەوەی وێنەکە
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        loadRemoteBannerImage();
+    });
+
+    // هەر کاتێک بەرنامەکە گەڕایەوە سەر شاشە دووبارە پشکنین دەکات لە GitHub
+    [[NSNotificationCenter defaultCenter] addObserverForName:UIApplicationDidBecomeActiveNotification
+                                                      object:nil
+                                                       queue:[NSOperationQueue mainQueue]
+                                                  usingBlock:^(NSNotification *note) {
+        loadRemoteBannerImage();
+    }];
 }
