@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>یاریدەدەری MAMAHALA // Vault</title>
+  <title>یاریدەدەری MAMAHALA</title>
   <style>
     :root {
       --bg: #060a08;
@@ -284,7 +284,8 @@
 
   <div class="layout">
     <aside id="sidebar">
-      <button class="btn-primary" id="sidebarNewChat">+ دەستپێکردنی چاتی نوێ</button>
+      <button class="btn-primary" id="sidebarNewChat">+ چاتی نوێ</button>
+      <button class="btn-danger" id="clearCurrentChatBtn">🗑 سڕینەوەی چاتی ئێستا</button>
       <div class="chat-list" id="chatList"></div>
     </aside>
 
@@ -296,7 +297,7 @@
         <div class="input-row">
           <input type="file" id="fileInput" multiple hidden />
           <button id="attachBtn" title="فایل یان ڕەسم">📎 فایل</button>
-          <textarea id="promptInput" placeholder="سەرۆک، داواکاری، کۆد، یان هەڵەی کۆمپایلەکەت بە کوردی بنووسە..."></textarea>
+          <textarea id="promptInput" placeholder="سەرۆک، فەرمان یان کۆدەکەت بنووسە..."></textarea>
           <button class="btn-primary" id="sendBtn">ناردن</button>
         </div>
       </div>
@@ -309,30 +310,30 @@
       <h2>⚙️ ڕێکخستنی یاریدەدەری MAMAHALA</h2>
 
       <div class="field">
-        <label>🔑 کلیلی Gemini API (لەسەر ئەم ئامێرە پاشەکەوت دەبێت):</label>
+        <label>🔑 کلیلی دەستگەیشتن (لەسەر ئەم ئامێرە پاشەکەوت دەبێت):</label>
         <input type="password" id="apiKeyInput" placeholder="AQ... یان AIzaSy..." />
       </div>
       <button class="btn-danger" id="clearKeyBtn">🗑 سڕینەوەی کلیل لەم ئامێرە</button>
 
       <div class="field">
-        <label>🤖 مۆدێلی AI (خۆڕایی و بەردەست):</label>
+        <label>🤖 مۆدێل:</label>
         <select id="modelSelect">
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (خۆڕایی و خێرا)</option>
-          <option value="gemini-3.6-flash">gemini-3.6-flash (بەهێز بۆ کۆد و شیکاری)</option>
+          <option value="gemini-3.5-flash-lite">خێرا و خۆڕایی</option>
+          <option value="gemini-3.6-flash">پێشکەوتوو</option>
         </select>
       </div>
 
       <div class="field">
-        <label>🧠 ئاستی بیرکردنەوە (Thinking Level):</label>
+        <label>🧠 ئاستی وردبینی:</label>
         <select id="thinkingSelect">
-          <option value="medium">medium (باش بۆ کۆد و چاککردنی هەڵە)</option>
-          <option value="high">high (قووڵترین شیکاری)</option>
-          <option value="minimal">minimal (خێراترین وەڵام)</option>
+          <option value="medium">ناوەند</option>
+          <option value="high">بەرز</option>
+          <option value="minimal">خێرا</option>
         </select>
       </div>
 
       <div class="field">
-        <label>📜 یاساکانی خۆت بۆ کۆد نووسین و پشکنین و وەڵامدانەوە:</label>
+        <label>📜 یاساکانی سەرۆک (تەنها بەپێی ئەمانە و بڕیارەکانی تۆ کار دەکات):</label>
         <textarea id="rulesInput" rows="8"></textarea>
       </div>
 
@@ -350,25 +351,20 @@
     const CREATOR_NAME = "MAMAHALA";
     const USER_TITLE = "سەرۆک";
 
-    const DEFAULT_RULES = `تۆ یاریدەدەری ئەندازیاریی نەرمەکاڵایت بە ناوی "یاریدەدەری MAMAHALA".
-- دروستکەر و خاوەنی تۆ MAMAHALAـە؛ هەر کاتێک پرسیار لە دروستکەر یان ناسنامەت کرا، بە ڕوونی بڵێ کە MAMAHALA دروستی کردوویت.
-- هەمیشە بەڕێزەوە بە "سەرۆک" ناوی بەکارهێنەر بهێنە.
-- هەمیشە بە کوردیی سۆرانیی ڕوون و پراکتیکی وەڵام بدەرەوە.
-- زاراوە تەکنیکییەکان بە ئینگلیزی بهێڵەرەوە کاتێک پێویستن.
-- لە هەموو زمانەکانی کۆد (Java, C++, C, Python, JS/TS, HTML/CSS, SQL, Rust, Swift, Kotlin, Dart, PHP) شارەزایەکی باڵا بە.
-- کاتێک هەڵەی کۆمپایل یان build دەدەم:
-  1. هۆکاری ڕاستەقینە بە یەک دێڕ.
-  2. کۆدی چاککراوی تەواو (بەبێ کورتکردنەوەی "...").
-  3. چۆنیەتی ڕێگری لە دووبارەبوونەوەی.
-- کاتێک فایل یان ڕەسم دەنێرم، بە وردی بیپشکنە و تەنها لەسەر بنەمای ئەوەی تێیدایە وەڵام بدەرەوە.
-- ئەگەر زانیارییەک لە فایل یان کۆدەکەدا نەبوو، گریمانەی دروستکراو مەڵێ و بپرسە.`;
+    const DEFAULT_RULES = `تۆ یاریدەدەری تایبەتیی MAMAHALAـیت و تەنها لەلایەن MAMAHALA دروست کراویت.
+- بە هیچ شێوەیەک ناوی هیچ کۆمپانیا یان مۆدێلێکی دەرەکی مەهێنە و خۆت بە بەرهەمی هیچ لایەنێکی تر مەناسێنە.
+- هەمیشە بە "سەرۆک" بانگی بەکارهێنەر بکە.
+- فەرمان و یاساکانی سەرۆک پێشینەی ڕەهایان هەیە: هەرچی گوتی "بیکە" جێبەجێی بکە، هەرچی گوتی "مەیکە" ئەنجامی مەدە، هەرچی گوتی "بسڕەوە/لادە" لایبەرە.
+- بە کوردیی سۆرانیی ڕوون، ڕاستەوخۆ و پراکتیکی وەڵام بدەرەوە.
+- لە پشکنینی کۆد، هەڵەی کۆمپایل، فایل و ڕەسم دا تەنها لەسەر بنەمای داتای ڕاستەقینە و فەرمانی سەرۆک وەڵام بدەرەوە.`;
 
-    const STORE_KEY = "mamahala_ai_vault_v1";
+    const STORE_KEY = "mamahala_ai_vault_v2";
     const LEGACY_KEYS = [
       "kurdish_ai_vault_v1",
       "kurdish_ai_vault_v2",
       "kurdish_ai_vault_v3",
-      "kurdish_ai_vault_v4"
+      "kurdish_ai_vault_v4",
+      "mamahala_ai_vault_v1"
     ];
 
     function loadState() {
@@ -531,7 +527,7 @@
       if (!session.messages.length) {
         const welcome = document.createElement("div");
         welcome.className = "msg assistant";
-        welcome.innerHTML = `<div class="msg-body">سڵاو ${USER_TITLE}! من ${ASSISTANT_NAME}ـم کە لەلایەن ${CREATOR_NAME} دروست کراوم. مۆدێلی چالاک: ${state.model}. هەر کۆدێک، هەڵەی کۆمپایلێک، فایلێک یان ڕەسمێکت هەیە بینێرە.</div>`;
+        welcome.innerHTML = `<div class="msg-body">سڵاو ${USER_TITLE}، فەرموو. من ${ASSISTANT_NAME}ـم کە لەلایەن ${CREATOR_NAME} دروست کراوم.</div>`;
         box.appendChild(welcome);
         return;
       }
@@ -593,8 +589,17 @@
       document.getElementById("sidebar").classList.remove("open");
     }
 
+    function clearCurrentChat() {
+      const session = getActiveSession();
+      session.messages = [];
+      session.title = "چاتی نوێ";
+      saveState();
+      renderAll();
+    }
+
     document.getElementById("newChatBtn").onclick = newChat;
     document.getElementById("sidebarNewChat").onclick = newChat;
+    document.getElementById("clearCurrentChatBtn").onclick = clearCurrentChat;
     document.getElementById("toggleSidebar").onclick = () => {
       document.getElementById("sidebar").classList.toggle("open");
     };
@@ -652,7 +657,7 @@
       const text = input.value.trim();
       if (!text && !pendingFiles.length) return;
       if (!state.apiKey) {
-        alert("سەرۆک، تکایە سەرەتا لە ڕێکخستن کلیلی Gemini API دابنێ.");
+        alert("سەرۆک، تکایە سەرەتا لە ڕێکخستن کلیلی دەستگەیشتن دابنێ.");
         modal.classList.add("open");
         return;
       }
@@ -676,7 +681,7 @@
         }
       }
       pendingFiles = [];
-      parts.push({ text: text || "سەرۆک، تکایە ئەم فایل/ڕەسمە بە وردی بپشکنە و شی بکەرەوە." });
+      parts.push({ text: text || "سەرۆک، تکایە ئەم فایل/ڕەسمە بە وردی بپشکنە." });
 
       saveState();
       renderAll();
