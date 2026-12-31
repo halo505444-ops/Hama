@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kurdish Code AI // Vault</title>
+  <style>
+    :root {
+      --bg: #070b09;
+      --panel: #0d1512;
+      --border: #1e4d38;
+      --accent: #00e676;
+      --accent-dim: #00a854;
+      --text: #e6f4ec;
+      --muted: #8ab39e;
+      --danger: #ff4d4d;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand { color: var(--accent); font-weight: 700; font-size: 1rem; letter-spacing: 0.3px; }
+    .header-actions { display: flex; gap: 8px; }
+    button {
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #12201a;
+      color: var(--text);
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #03150c;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-danger {
+      background: rgba(255, 77, 77, 0.1);
+      color: #ff8080;
+      border-color: rgba(255, 77, 77, 0.4);
+    }
+    .layout {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+    aside {
+      width: 260px;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 10px;
+      overflow-y: auto;
+      transition: transform 0.2s;
+    }
+    .chat-list { display: flex; flex-direction: column; gap: 6px; }
+    .chat-item {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: #0b120f;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .chat-item.active {
+      border-color: var(--accent);
+      background: rgba(0, 230, 118, 0.08);
+      color: var(--accent);
+    }
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 90%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.94rem;
+    }
+    .msg.user {
+      align-self: flex-start;
+      background: #142a20;
+      border: 1px solid var(--border);
+    }
+    .msg.assistant {
+      align-self: flex-end;
+      background: var(--panel);
+      border: 1px solid #163326;
+    }
+    .msg pre {
+      background: #050807;
+      border: 1px solid #1e4d38;
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      margin: 8px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+    }
+    .composer {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .attach-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+    .attach-chip {
+      background: rgba(0, 230, 118, 0.1);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    textarea {
+      flex: 1;
+      background: #060a08;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-height: 46px;
+      max-height: 150px;
+      resize: vertical;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--accent); }
+    /* Modal Settings */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1.5px solid var(--accent);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 0 28px rgba(0, 230, 118, 0.18);
+    }
+    .modal h2 { color: var(--accent); font-size: 1.1rem; }
+    .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: #060a08;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.9rem;
+    }
+    .modal-footer { display: flex; gap: 8px; margin-top: 6px; }
+    .modal-footer .btn-primary { flex: 1; padding: 11px; }
+    @media (max-width: 720px) {
+      aside {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        z-index: 30;
+        transform: translateX(100%);
+      }
+      aside.open { transform: translateX(0); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-actions">
+      <button id="toggleSidebar">چاتەکان</button>
+      <span class="brand">[AI // VAULT]</span>
+    </div>
+    <div class="header-actions">
+      <button id="newChatBtn">+ چاتی نوێ</button>
+      <button id="openSettings">ڕێکخستن</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar">
+      <button class="btn-primary" id="sidebarNewChat">+ دەستپێکردنی چاتی نوێ</button>
+      <div class="chat-list" id="chatList"></div>
+    </aside>
+
+    <main>
+      <div id="messages"></div>
+
+      <div class="composer">
+        <div class="attach-preview" id="attachPreview"></div>
+        <div class="input-row">
+          <input type="file" id="fileInput" multiple hidden />
+          <button id="attachBtn" title="فایل یان ڕەسم">📎 فایل</button>
+          <textarea id="promptInput" placeholder="داواکاری، کۆد، یان هەڵەی کۆمپایلەکەت بە کوردی بنووسە..."></textarea>
+          <button class="btn-primary" id="sendBtn">ناردن</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h2>⚙️ ڕێکخستنی دادە [AI // VAULT]</h2>
+
+      <div class="field">
+        <label>🔑 کلیلی Gemini API (لەسەر ئامێرەکەت پاشەکەوت دەبێت):</label>
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      </div>
+      <button class="btn-danger" id="clearKeyBtn">🗑 سڕینەوەی کلیل لەم ئامێرە</button>
+
+      <div class="field">
+        <label>🤖 مۆدێلی AI:</label>
+        <select id="modelSelect">
+          <option value="gemini-2.5-pro">gemini-2.5-pro (باشترین بۆ کۆد)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash (خێرا)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>📜 یاساکانی خۆت بۆ کۆد نووسین و وەڵامدانەوە:</label>
+        <textarea id="rulesInput" rows="6"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button id="closeSettings">داخستن</button>
+        <button class="btn-primary" id="saveSettings">پاشەکەوتکردن ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_RULES = `تۆ یاریدەدەری ئەندازیاریی نەرمەکاڵای زۆر پڕۆفیشناڵیت.
+- هەمیشە بە کوردیی سۆرانیی ڕوون و پراکتیکی وەڵام بدەرەوە.
+- زاراوە تەکنیکییەکان بە ئینگلیزی بهێڵەرەوە کاتێک پێویستن.
+- لە هەموو زمانەکانی کۆد (Java, C++, Python, JS/TS, HTML/CSS, SQL, Rust, Swift...) شارەزایەکی باڵا بە.
+- کاتێک هەڵەی کۆمپایل یان build دەدەم: سەرەتا هۆکاری ڕاستەقینە بە یەک دێڕ، پاشان کۆدی چاککراوی تەواو، پاشان چۆنیەتی ڕێگری لە دووبارەبوونەوەی.
+- ئەگەر زانیارییەک لە فایل یان کۆدەکەدا نەبوو، گریمانەی دروستکراو مەڵێ و بپرسە.`;
+
+    const STORE_KEY = "kurdish_ai_vault_v1";
+    let state = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || {
+      apiKey: "",
+      model: "gemini-2.5-pro",
+      rules: DEFAULT_RULES,
+      activeId: null,
+      sessions: []
+    };
+
+    let pendingFiles = [];
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function ensureSession() {
+      if (!state.sessions.length) {
+        const id = Date.now().toString();
+        state.sessions.unshift({ id, title: "چاتی نوێ", messages: [] });
+        state.activeId = id;
+        saveState();
+      } else if (!state.activeId || !state.sessions.some(s => s.id === state.activeId)) {
+        state.activeId = state.sessions[0].id;
+        saveState();
+      }
+    }
+
+    function getActiveSession() {
+      ensureSession();
+      return state.sessions.find(s => s.id === state.activeId);
+    }
+
+    function formatText(text) {
+      const escaped = text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+      return escaped.replace(/```[\w-]*\n([\s\S]*?)```/g, "<pre>$1</pre>");
+    }
+
+    function renderChatList() {
+      const el = document.getElementById("chatList");
+      el.innerHTML = "";
+      state.sessions.forEach(s => {
+        const div = document.createElement("div");
+        div.className = "chat-item" + (s.id === state.activeId ? " active" : "");
+        div.innerHTML = `<span>${s.title}</span><small>(${s.messages.length})</small>`;
+        div.onclick = () => {
+          state.activeId = s.id;
+          saveState();
+          renderAll();
+          document.getElementById("sidebar").classList.remove("open");
+        };
+        el.appendChild(div);
+      });
+    }
+
+    function renderMessages() {
+      const box = document.getElementById("messages");
+      const session = getActiveSession();
+      box.innerHTML = "";
+      if (!session.messages.length) {
+        box.innerHTML = `<div class="msg assistant">سڵاو کاکە! هەر کۆدێک، هەڵەی کۆمپایلێک، فایلێک یان ڕەسمێکت هەیە بینێرە. چاتەکان لێرە پاشەکەوت دەبن و ناسڕدرێنەوە.</div>`;
+        return;
+      }
+      session.messages.forEach(m => {
+        const d = document.createElement("div");
+        d.className = "msg " + m.role;
+        d.innerHTML = formatText(m.content);
+        box.appendChild(d);
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAttachments() {
+      const el = document.getElementById("attachPreview");
+      el.innerHTML = pendingFiles
+        .map((f, i) => `<span class="attach-chip">${f.name} <b style="cursor:pointer" onclick="removeFile(${i})">×</b></span>`)
+        .join("");
+    }
+
+    window.removeFile = (idx) => {
+      pendingFiles.splice(idx, 1);
+      renderAttachments();
+    };
+
+    function renderAll() {
+      renderChatList();
+      renderMessages();
+      renderAttachments();
+    }
+
+    function newChat() {
+      const id = Date.now().toString();
+      state.sessions.unshift({ id, title: "چاتی نوێ", messages: [] });
+      state.activeId = id;
+      saveState();
+      renderAll();
+      document.getElementById("sidebar").classList.remove("open");
+    }
+
+    document.getElementById("newChatBtn").onclick = newChat;
+    document.getElementById("sidebarNewChat").onclick = newChat;
+    document.getElementById("toggleSidebar").onclick = () => {
+      document.getElementById("sidebar").classList.toggle("open");
+    };
+
+    // Settings Modal
+    const modal = document.getElementById("settingsModal");
+    document.getElementById("openSettings").onclick = () => {
+      document.getElementById("apiKeyInput").value = state.apiKey;
+      document.getElementById("modelSelect").value = state.model;
+      document.getElementById("rulesInput").value = state.rules;
+      modal.classList.add("open");
+    };
+    document.getElementById("closeSettings").onclick = () => modal.classList.remove("open");
+    document.getElementById("saveSettings").onclick = () => {
+      state.apiKey = document.getElementById("apiKeyInput").value.trim();
+      state.model = document.getElementById("modelSelect").value;
+      state.rules = document.getElementById("rulesInput").value;
+      saveState();
+      modal.classList.remove("open");
+    };
+    document.getElementById("clearKeyBtn").onclick = () => {
+      state.apiKey = "";
+      document.getElementById("apiKeyInput").value = "";
+      saveState();
+    };
+
+    // Attachments
+    document.getElementById("attachBtn").onclick = () => document.getElementById("fileInput").click();
+    document.getElementById("fileInput").onchange = (e) => {
+      for (const file of e.target.files) pendingFiles.push(file);
+      e.target.value = "";
+      renderAttachments();
+    };
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("promptInput");
+      const text = input.value.trim();
+      if (!text && !pendingFiles.length) return;
+      if (!state.apiKey) {
+        alert("تکایە سەرەتا لە ڕێکخستن کلیلی Gemini API دابنێ.");
+        modal.classList.add("open");
+        return;
+      }
+
+      const session = getActiveSession();
+      const userDisplay = text + (pendingFiles.length ? `\n[فایلەکان: ${pendingFiles.map(f => f.name).join(", ")}]` : "");
+      session.messages.push({ role: "user", content: userDisplay });
+      if (session.title === "چاتی نوێ" && text) {
+        session.title = text.replace(/\n/g, " ").slice(0, 32);
+      }
+      input.value = "";
+
+      const parts = [];
+      for (const file of pendingFiles) {
+        if (file.type.startsWith("image/")) {
+          const b64 = await fileToBase64(file);
+          parts.push({ inlineData: { mimeType: file.type, data: b64 } });
+        } else {
+          const content = await file.text();
+          parts.push({ text: `--- فایل: ${file.name} ---\n${content.slice(0, 25000)}` });
+        }
+      }
+      pendingFiles = [];
+      parts.push({ text: text || "تکایە ئەم فایل/ڕەسمە شی بکەرەوە." });
+
+      saveState();
+      renderAll();
+
+      const historyContents = session.messages.slice(-16, -1).map(m => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: m.content }]
+      }));
+      historyContents.push({ role: "user", parts });
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: state.rules }] },
+            contents: historyContents,
+            generationConfig: { temperature: 0.2 }
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error.message);
+        const answer = data.candidates?.[0]?.content?.parts?.[0]?.text || "هیچ وەڵامێک نەگەڕایەوە.";
+        session.messages.push({ role: "assistant", content: answer });
+      } catch (err) {
+        session.messages.push({ role: "assistant", content: "هەڵە: " + err.message });
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    document.getElementById("sendBtn").onclick = sendMessage;
+    renderAll();
+  </script>
+</body>
+</html>
