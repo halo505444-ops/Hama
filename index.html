@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kurdish Code AI // Vault</title>
+  <title>یاریدەدەری MAMAHALA // Vault</title>
   <style>
     :root {
       --bg: #060a08;
@@ -33,7 +33,7 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .brand { color: var(--accent); font-weight: 800; font-size: 0.98rem; letter-spacing: 0.4px; }
+    .brand { color: var(--accent); font-weight: 800; font-size: 0.96rem; letter-spacing: 0.3px; }
     .header-actions { display: flex; gap: 6px; align-items: center; }
     button {
       cursor: pointer;
@@ -274,7 +274,7 @@
   <header>
     <div class="header-actions">
       <button id="toggleSidebar">چاتەکان</button>
-      <span class="brand">[AI // VAULT]</span>
+      <span class="brand">یاریدەدەری MAMAHALA</span>
     </div>
     <div class="header-actions">
       <button id="newChatBtn">+ چاتی نوێ</button>
@@ -296,7 +296,7 @@
         <div class="input-row">
           <input type="file" id="fileInput" multiple hidden />
           <button id="attachBtn" title="فایل یان ڕەسم">📎 فایل</button>
-          <textarea id="promptInput" placeholder="داواکاری، کۆد، یان هەڵەی کۆمپایلەکەت بە کوردی بنووسە..."></textarea>
+          <textarea id="promptInput" placeholder="سەرۆک، داواکاری، کۆد، یان هەڵەی کۆمپایلەکەت بە کوردی بنووسە..."></textarea>
           <button class="btn-primary" id="sendBtn">ناردن</button>
         </div>
       </div>
@@ -306,7 +306,7 @@
   <!-- Settings Modal -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
-      <h2>⚙️ ڕێکخستنی دادە [AI // VAULT]</h2>
+      <h2>⚙️ ڕێکخستنی یاریدەدەری MAMAHALA</h2>
 
       <div class="field">
         <label>🔑 کلیلی Gemini API (لەسەر ئەم ئامێرە پاشەکەوت دەبێت):</label>
@@ -333,7 +333,7 @@
 
       <div class="field">
         <label>📜 یاساکانی خۆت بۆ کۆد نووسین و پشکنین و وەڵامدانەوە:</label>
-        <textarea id="rulesInput" rows="7"></textarea>
+        <textarea id="rulesInput" rows="8"></textarea>
       </div>
 
       <button class="btn-danger" id="resetLegacyBtn">♻️ پاککردنەوەی ڕێکخستنە کۆنەکان</button>
@@ -346,7 +346,13 @@
   </div>
 
   <script>
-    const DEFAULT_RULES = `تۆ یاریدەدەری ئەندازیاریی نەرمەکاڵای زۆر پڕۆفیشناڵیت.
+    const ASSISTANT_NAME = "یاریدەدەری MAMAHALA";
+    const CREATOR_NAME = "MAMAHALA";
+    const USER_TITLE = "سەرۆک";
+
+    const DEFAULT_RULES = `تۆ یاریدەدەری ئەندازیاریی نەرمەکاڵایت بە ناوی "یاریدەدەری MAMAHALA".
+- دروستکەر و خاوەنی تۆ MAMAHALAـە؛ هەر کاتێک پرسیار لە دروستکەر یان ناسنامەت کرا، بە ڕوونی بڵێ کە MAMAHALA دروستی کردوویت.
+- هەمیشە بەڕێزەوە بە "سەرۆک" ناوی بەکارهێنەر بهێنە.
 - هەمیشە بە کوردیی سۆرانیی ڕوون و پراکتیکی وەڵام بدەرەوە.
 - زاراوە تەکنیکییەکان بە ئینگلیزی بهێڵەرەوە کاتێک پێویستن.
 - لە هەموو زمانەکانی کۆد (Java, C++, C, Python, JS/TS, HTML/CSS, SQL, Rust, Swift, Kotlin, Dart, PHP) شارەزایەکی باڵا بە.
@@ -357,8 +363,13 @@
 - کاتێک فایل یان ڕەسم دەنێرم، بە وردی بیپشکنە و تەنها لەسەر بنەمای ئەوەی تێیدایە وەڵام بدەرەوە.
 - ئەگەر زانیارییەک لە فایل یان کۆدەکەدا نەبوو، گریمانەی دروستکراو مەڵێ و بپرسە.`;
 
-    const STORE_KEY = "kurdish_ai_vault_v4";
-    const LEGACY_KEYS = ["kurdish_ai_vault_v1", "kurdish_ai_vault_v2", "kurdish_ai_vault_v3"];
+    const STORE_KEY = "mamahala_ai_vault_v1";
+    const LEGACY_KEYS = [
+      "kurdish_ai_vault_v1",
+      "kurdish_ai_vault_v2",
+      "kurdish_ai_vault_v3",
+      "kurdish_ai_vault_v4"
+    ];
 
     function loadState() {
       const raw = localStorage.getItem(STORE_KEY);
@@ -520,7 +531,7 @@
       if (!session.messages.length) {
         const welcome = document.createElement("div");
         welcome.className = "msg assistant";
-        welcome.innerHTML = `<div class="msg-body">سڵاو کاکە! مۆدێلی چالاک: ${state.model}. هەر کۆدێک، هەڵەی کۆمپایلێک، فایلێک یان ڕەسمێکت هەیە بینێرە.</div>`;
+        welcome.innerHTML = `<div class="msg-body">سڵاو ${USER_TITLE}! من ${ASSISTANT_NAME}ـم کە لەلایەن ${CREATOR_NAME} دروست کراوم. مۆدێلی چالاک: ${state.model}. هەر کۆدێک، هەڵەی کۆمپایلێک، فایلێک یان ڕەسمێکت هەیە بینێرە.</div>`;
         box.appendChild(welcome);
         return;
       }
@@ -616,7 +627,7 @@
       state.model = "gemini-3.5-flash-lite";
       document.getElementById("modelSelect").value = "gemini-3.5-flash-lite";
       saveState();
-      alert("ڕێکخستنە کۆنەکان پاککرانەوە.");
+      alert("سەرۆک، ڕێکخستنە کۆنەکان پاککرانەوە.");
     };
 
     document.getElementById("attachBtn").onclick = () => document.getElementById("fileInput").click();
@@ -641,7 +652,7 @@
       const text = input.value.trim();
       if (!text && !pendingFiles.length) return;
       if (!state.apiKey) {
-        alert("تکایە سەرەتا لە ڕێکخستن کلیلی Gemini API دابنێ.");
+        alert("سەرۆک، تکایە سەرەتا لە ڕێکخستن کلیلی Gemini API دابنێ.");
         modal.classList.add("open");
         return;
       }
@@ -665,7 +676,7 @@
         }
       }
       pendingFiles = [];
-      parts.push({ text: text || "تکایە ئەم فایل/ڕەسمە بە وردی بپشکنە و شی بکەرەوە." });
+      parts.push({ text: text || "سەرۆک، تکایە ئەم فایل/ڕەسمە بە وردی بپشکنە و شی بکەرەوە." });
 
       saveState();
       renderAll();
@@ -698,10 +709,10 @@
         const data = await res.json();
         if (data.error) throw new Error(data.error.message);
         const outParts = data.candidates?.[0]?.content?.parts || [];
-        const answer = outParts.map(p => p.text || "").join("\n").trim() || "هیچ وەڵامێک نەگەڕایەوە.";
+        const answer = outParts.map(p => p.text || "").join("\n").trim() || "سەرۆک، هیچ وەڵامێک نەگەڕایەوە.";
         session.messages.push({ role: "assistant", content: answer });
       } catch (err) {
-        session.messages.push({ role: "assistant", content: "هەڵە: " + err.message });
+        session.messages.push({ role: "assistant", content: "سەرۆک، هەڵە: " + err.message });
       } finally {
         sendBtn.disabled = false;
         sendBtn.textContent = "ناردن";
