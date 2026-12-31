@@ -6,14 +6,15 @@
   <title>Kurdish Code AI // Vault</title>
   <style>
     :root {
-      --bg: #070b09;
-      --panel: #0d1512;
-      --border: #1e4d38;
+      --bg: #060a08;
+      --panel: #0c1411;
+      --border: #1d4d37;
       --accent: #00e676;
       --accent-dim: #00a854;
-      --text: #e6f4ec;
+      --text: #e8f5ee;
       --muted: #8ab39e;
-      --danger: #ff4d4d;
+      --danger: #ff5252;
+      --code-bg: #040706;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -33,29 +34,30 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .brand { color: var(--accent); font-weight: 700; font-size: 1rem; letter-spacing: 0.3px; }
-    .header-actions { display: flex; gap: 8px; }
+    .brand { color: var(--accent); font-weight: 800; font-size: 0.98rem; letter-spacing: 0.4px; }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
     button {
       cursor: pointer;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: #12201a;
+      background: #112019;
       color: var(--text);
-      padding: 7px 12px;
-      font-size: 0.85rem;
+      padding: 7px 11px;
+      font-size: 0.84rem;
       transition: 0.15s;
     }
     button:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary {
       background: var(--accent);
-      color: #03150c;
+      color: #02140b;
       border-color: var(--accent);
       font-weight: 700;
     }
     .btn-danger {
-      background: rgba(255, 77, 77, 0.1);
-      color: #ff8080;
-      border-color: rgba(255, 77, 77, 0.4);
+      background: rgba(255, 82, 82, 0.1);
+      color: #ff8a8a;
+      border-color: rgba(255, 82, 82, 0.45);
     }
     .layout {
       flex: 1;
@@ -64,7 +66,7 @@
       position: relative;
     }
     aside {
-      width: 260px;
+      width: 265px;
       background: var(--panel);
       border-left: 1px solid var(--border);
       display: flex;
@@ -79,13 +81,15 @@
       padding: 9px 10px;
       border-radius: 10px;
       border: 1px solid transparent;
-      background: #0b120f;
+      background: #0a110e;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 0.85rem;
+      gap: 6px;
     }
+    .chat-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .chat-item.active {
       border-color: var(--accent);
       background: rgba(0, 230, 118, 0.08);
@@ -106,35 +110,75 @@
       gap: 12px;
     }
     .msg {
-      max-width: 90%;
+      max-width: 92%;
       padding: 11px 14px;
       border-radius: 14px;
       line-height: 1.65;
-      white-space: pre-wrap;
       word-break: break-word;
       font-size: 0.94rem;
     }
     .msg.user {
       align-self: flex-start;
-      background: #142a20;
+      background: #13291f;
       border: 1px solid var(--border);
+      white-space: pre-wrap;
     }
     .msg.assistant {
       align-self: flex-end;
       background: var(--panel);
-      border: 1px solid #163326;
+      border: 1px solid #183a2b;
     }
-    .msg pre {
-      background: #050807;
+    .msg-body { white-space: pre-wrap; }
+    .msg-footer {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(29, 77, 55, 0.45);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .copy-msg-btn {
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #09130f;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .code-wrap {
+      margin: 8px 0;
       border: 1px solid #1e4d38;
       border-radius: 10px;
-      padding: 10px;
-      overflow-x: auto;
+      overflow: hidden;
+      background: var(--code-bg);
       direction: ltr;
       text-align: left;
-      margin: 8px 0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0c1a14;
+      padding: 5px 10px;
+      border-bottom: 1px solid #183a2b;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .copy-code-btn {
+      padding: 3px 8px;
+      font-size: 0.73rem;
+      border-radius: 6px;
+      background: #122a20;
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .code-wrap pre {
+      padding: 10px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.84rem;
+      line-height: 1.5;
+      color: #d7fbe8;
+      white-space: pre;
     }
     .composer {
       background: var(--panel);
@@ -164,7 +208,7 @@
     }
     textarea {
       flex: 1;
-      background: #060a08;
+      background: #050907;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -176,11 +220,10 @@
       outline: none;
     }
     textarea:focus, input:focus, select:focus { border-color: var(--accent); }
-    /* Modal Settings */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.8);
       display: none;
       align-items: center;
       justify-content: center;
@@ -190,7 +233,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       max-height: 92vh;
       overflow-y: auto;
       background: var(--panel);
@@ -202,11 +245,11 @@
       gap: 12px;
       box-shadow: 0 0 28px rgba(0, 230, 118, 0.18);
     }
-    .modal h2 { color: var(--accent); font-size: 1.1rem; }
+    .modal h2 { color: var(--accent); font-size: 1.08rem; }
     .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
     .field input, .field select, .field textarea {
       width: 100%;
-      background: #060a08;
+      background: #050907;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -236,7 +279,7 @@
     </div>
     <div class="header-actions">
       <button id="newChatBtn">+ چاتی نوێ</button>
-      <button id="openSettings">ڕێکخستن</button>
+      <button id="openSettings">⚙️ ڕێکخستن</button>
     </div>
   </header>
 
@@ -267,22 +310,24 @@
       <h2>⚙️ ڕێکخستنی دادە [AI // VAULT]</h2>
 
       <div class="field">
-        <label>🔑 کلیلی Gemini API (لەسەر ئامێرەکەت پاشەکەوت دەبێت):</label>
-        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+        <label>🔑 کلیلی Gemini API (لەسەر ئەم ئامێرە پاشەکەوت دەبێت):</label>
+        <input type="password" id="apiKeyInput" placeholder="AQ... یان AIzaSy..." />
       </div>
       <button class="btn-danger" id="clearKeyBtn">🗑 سڕینەوەی کلیل لەم ئامێرە</button>
 
       <div class="field">
-        <label>🤖 مۆدێلی AI:</label>
+        <label>🤖 مۆدێلە خۆڕاییەکان (Free Tier):</label>
         <select id="modelSelect">
-          <option value="gemini-2.5-pro">gemini-2.5-pro (باشترین بۆ کۆد)</option>
-          <option value="gemini-2.5-flash">gemini-2.5-flash (خێرا)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash (باشترین و خێراترین بۆ خۆڕایی)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (زۆر سووک و خێرا)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (زۆر بەهێز بۆ کۆدی قورس)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash (جێگیر و خێرا)</option>
         </select>
       </div>
 
       <div class="field">
-        <label>📜 یاساکانی خۆت بۆ کۆد نووسین و وەڵامدانەوە:</label>
-        <textarea id="rulesInput" rows="6"></textarea>
+        <label>📜 یاساکانی خۆت بۆ کۆد نووسین و پشکنین و وەڵامدانەوە:</label>
+        <textarea id="rulesInput" rows="7"></textarea>
       </div>
 
       <div class="modal-footer">
@@ -296,14 +341,18 @@
     const DEFAULT_RULES = `تۆ یاریدەدەری ئەندازیاریی نەرمەکاڵای زۆر پڕۆفیشناڵیت.
 - هەمیشە بە کوردیی سۆرانیی ڕوون و پراکتیکی وەڵام بدەرەوە.
 - زاراوە تەکنیکییەکان بە ئینگلیزی بهێڵەرەوە کاتێک پێویستن.
-- لە هەموو زمانەکانی کۆد (Java, C++, Python, JS/TS, HTML/CSS, SQL, Rust, Swift...) شارەزایەکی باڵا بە.
-- کاتێک هەڵەی کۆمپایل یان build دەدەم: سەرەتا هۆکاری ڕاستەقینە بە یەک دێڕ، پاشان کۆدی چاککراوی تەواو، پاشان چۆنیەتی ڕێگری لە دووبارەبوونەوەی.
+- لە هەموو زمانەکانی کۆد (Java, C++, C, Python, JS/TS, HTML/CSS, SQL, Rust, Swift, Kotlin, Dart, PHP) شارەزایەکی باڵا بە.
+- کاتێک هەڵەی کۆمپایل یان build دەدەم:
+  1. هۆکاری ڕاستەقینە بە یەک دێڕ.
+  2. کۆدی چاککراوی تەواو (بەبێ کورتکردنەوەی "...").
+  3. چۆنیەتی ڕێگری لە دووبارەبوونەوەی.
+- کاتێک فایل یان ڕەسم دەنێرم، بە وردی بیپشکنە و تەنها لەسەر بنەمای ئەوەی تێیدایە وەڵام بدەرەوە.
 - ئەگەر زانیارییەک لە فایل یان کۆدەکەدا نەبوو، گریمانەی دروستکراو مەڵێ و بپرسە.`;
 
-    const STORE_KEY = "kurdish_ai_vault_v1";
+    const STORE_KEY = "kurdish_ai_vault_v2";
     let state = JSON.parse(localStorage.getItem(STORE_KEY) || "null") || {
       apiKey: "",
-      model: "gemini-2.5-pro",
+      model: "gemini-2.5-flash",
       rules: DEFAULT_RULES,
       activeId: null,
       sessions: []
@@ -332,12 +381,84 @@
       return state.sessions.find(s => s.id === state.activeId);
     }
 
-    function formatText(text) {
-      const escaped = text
+    function escapeHtml(str) {
+      return str
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
-      return escaped.replace(/```[\w-]*\n([\s\S]*?)```/g, "<pre>$1</pre>");
+    }
+
+    async function copyToClipboard(text, btn, doneLabel = "کۆپی کرا ✓") {
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = btn.textContent;
+        btn.textContent = doneLabel;
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        const old = btn.textContent;
+        btn.textContent = doneLabel;
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      }
+    }
+
+    function buildFormattedElement(rawText) {
+      const container = document.createElement("div");
+      container.className = "msg-body";
+
+      const regex = /```([\w+-]*)\n([\s\S]*?)```/g;
+      let lastIndex = 0;
+      let match;
+
+      while ((match = regex.exec(rawText)) !== null) {
+        if (match.index > lastIndex) {
+          const textPart = document.createElement("span");
+          textPart.textContent = rawText.slice(lastIndex, match.index);
+          container.appendChild(textPart);
+        }
+
+        const lang = match[1] || "code";
+        const code = match[2];
+
+        const wrap = document.createElement("div");
+        wrap.className = "code-wrap";
+
+        const bar = document.createElement("div");
+        bar.className = "code-bar";
+
+        const langSpan = document.createElement("span");
+        langSpan.textContent = lang;
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "copy-code-btn";
+        copyBtn.textContent = "Copy Code";
+        copyBtn.onclick = () => copyToClipboard(code, copyBtn, "Copied ✓");
+
+        bar.appendChild(langSpan);
+        bar.appendChild(copyBtn);
+
+        const pre = document.createElement("pre");
+        pre.innerHTML = escapeHtml(code);
+
+        wrap.appendChild(bar);
+        wrap.appendChild(pre);
+        container.appendChild(wrap);
+
+        lastIndex = regex.lastIndex;
+      }
+
+      if (lastIndex < rawText.length) {
+        const tail = document.createElement("span");
+        tail.textContent = rawText.slice(lastIndex);
+        container.appendChild(tail);
+      }
+
+      return container;
     }
 
     function renderChatList() {
@@ -346,7 +467,12 @@
       state.sessions.forEach(s => {
         const div = document.createElement("div");
         div.className = "chat-item" + (s.id === state.activeId ? " active" : "");
-        div.innerHTML = `<span>${s.title}</span><small>(${s.messages.length})</small>`;
+        const title = document.createElement("span");
+        title.textContent = s.title;
+        const cnt = document.createElement("small");
+        cnt.textContent = `(${s.messages.length})`;
+        div.appendChild(title);
+        div.appendChild(cnt);
         div.onclick = () => {
           state.activeId = s.id;
           saveState();
@@ -361,14 +487,33 @@
       const box = document.getElementById("messages");
       const session = getActiveSession();
       box.innerHTML = "";
+
       if (!session.messages.length) {
-        box.innerHTML = `<div class="msg assistant">سڵاو کاکە! هەر کۆدێک، هەڵەی کۆمپایلێک، فایلێک یان ڕەسمێکت هەیە بینێرە. چاتەکان لێرە پاشەکەوت دەبن و ناسڕدرێنەوە.</div>`;
+        const welcome = document.createElement("div");
+        welcome.className = "msg assistant";
+        welcome.innerHTML = `<div class="msg-body">سڵاو کاکە! هەر کۆدێک، هەڵەی کۆمپایلێک، فایلێک یان ڕەسمێکت هەیە بینێرە. چاتەکان لێرە پاشەکەوت دەبن و ناسڕدرێنەوە.</div>`;
+        box.appendChild(welcome);
         return;
       }
+
       session.messages.forEach(m => {
         const d = document.createElement("div");
         d.className = "msg " + m.role;
-        d.innerHTML = formatText(m.content);
+
+        if (m.role === "assistant") {
+          d.appendChild(buildFormattedElement(m.content));
+          const footer = document.createElement("div");
+          footer.className = "msg-footer";
+          const copyBtn = document.createElement("button");
+          copyBtn.className = "copy-msg-btn";
+          copyBtn.textContent = "کۆپیکردنی هەموو وەڵامەکە";
+          copyBtn.onclick = () => copyToClipboard(m.content, copyBtn);
+          footer.appendChild(copyBtn);
+          d.appendChild(footer);
+        } else {
+          d.textContent = m.content;
+        }
+
         box.appendChild(d);
       });
       box.scrollTop = box.scrollHeight;
@@ -376,15 +521,22 @@
 
     function renderAttachments() {
       const el = document.getElementById("attachPreview");
-      el.innerHTML = pendingFiles
-        .map((f, i) => `<span class="attach-chip">${f.name} <b style="cursor:pointer" onclick="removeFile(${i})">×</b></span>`)
-        .join("");
+      el.innerHTML = "";
+      pendingFiles.forEach((f, i) => {
+        const chip = document.createElement("span");
+        chip.className = "attach-chip";
+        chip.textContent = f.name + " ";
+        const x = document.createElement("b");
+        x.textContent = "×";
+        x.style.cursor = "pointer";
+        x.onclick = () => {
+          pendingFiles.splice(i, 1);
+          renderAttachments();
+        };
+        chip.appendChild(x);
+        el.appendChild(chip);
+      });
     }
-
-    window.removeFile = (idx) => {
-      pendingFiles.splice(idx, 1);
-      renderAttachments();
-    };
 
     function renderAll() {
       renderChatList();
@@ -448,6 +600,7 @@
 
     async function sendMessage() {
       const input = document.getElementById("promptInput");
+      const sendBtn = document.getElementById("sendBtn");
       const text = input.value.trim();
       if (!text && !pendingFiles.length) return;
       if (!state.apiKey) {
@@ -471,11 +624,11 @@
           parts.push({ inlineData: { mimeType: file.type, data: b64 } });
         } else {
           const content = await file.text();
-          parts.push({ text: `--- فایل: ${file.name} ---\n${content.slice(0, 25000)}` });
+          parts.push({ text: `--- فایل: ${file.name} ---\n${content.slice(0, 35000)}` });
         }
       }
       pendingFiles = [];
-      parts.push({ text: text || "تکایە ئەم فایل/ڕەسمە شی بکەرەوە." });
+      parts.push({ text: text || "تکایە ئەم فایل/ڕەسمە بە وردی بپشکنە و شی بکەرەوە." });
 
       saveState();
       renderAll();
@@ -486,11 +639,17 @@
       }));
       historyContents.push({ role: "user", parts });
 
+      sendBtn.disabled = true;
+      sendBtn.textContent = "چاوەڕێ...";
+
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`;
         const res = await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": state.apiKey
+          },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: state.rules }] },
             contents: historyContents,
@@ -503,6 +662,9 @@
         session.messages.push({ role: "assistant", content: answer });
       } catch (err) {
         session.messages.push({ role: "assistant", content: "هەڵە: " + err.message });
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "ناردن";
       }
 
       saveState();
