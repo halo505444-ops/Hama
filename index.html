@@ -13,6 +13,7 @@
       --text: #e8f5ee;
       --muted: #8ab39e;
       --danger: #ff5252;
+      --warn: #ffb74d;
       --code-bg: #040706;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -100,6 +101,16 @@
       flex-direction: column;
       overflow: hidden;
     }
+    #statusBar {
+      background: #09120e;
+      border-bottom: 1px solid rgba(29, 77, 55, 0.5);
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
     #messages {
       flex: 1;
       overflow-y: auto;
@@ -109,7 +120,7 @@
       gap: 12px;
     }
     .msg {
-      max-width: 92%;
+      max-width: 94%;
       padding: 11px 14px;
       border-radius: 14px;
       line-height: 1.65;
@@ -134,14 +145,29 @@
       border-top: 1px solid rgba(29, 77, 55, 0.45);
       display: flex;
       justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
     }
-    .copy-msg-btn {
+    .copy-msg-btn, .cont-msg-btn, .zip-msg-btn {
       font-size: 0.75rem;
       padding: 4px 9px;
       border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .copy-msg-btn {
       background: #09130f;
       color: var(--accent);
-      border: 1px solid var(--border);
+    }
+    .cont-msg-btn {
+      background: #09130f;
+      color: var(--warn);
+      border-color: rgba(255, 183, 77, 0.45);
+    }
+    .zip-msg-btn {
+      background: var(--accent);
+      color: #02140b;
+      border-color: var(--accent);
+      font-weight: 700;
     }
     .code-wrap {
       margin: 8px 0;
@@ -157,18 +183,29 @@
       justify-content: space-between;
       align-items: center;
       background: #0c1a14;
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-bottom: 1px solid #183a2b;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: var(--muted);
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    .copy-code-btn {
-      padding: 3px 8px;
+    .code-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .copy-code-btn, .download-code-btn {
+      padding: 3px 9px;
       font-size: 0.73rem;
       border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .copy-code-btn {
       background: #122a20;
       color: var(--accent);
-      border: 1px solid var(--border);
+    }
+    .download-code-btn {
+      background: var(--accent);
+      color: #02140b;
+      border-color: var(--accent);
+      font-weight: 700;
     }
     .code-wrap pre {
       padding: 10px;
@@ -212,8 +249,8 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
-      min-height: 46px;
-      max-height: 150px;
+      min-height: 48px;
+      max-height: 180px;
       resize: vertical;
       font-size: 0.95rem;
       outline: none;
@@ -232,7 +269,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       max-height: 92vh;
       overflow-y: auto;
       background: var(--panel);
@@ -254,6 +291,13 @@
       border-radius: 10px;
       padding: 10px;
       font-size: 0.9rem;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text);
     }
     .modal-footer { display: flex; gap: 8px; margin-top: 6px; }
     .modal-footer .btn-primary { flex: 1; padding: 11px; }
@@ -290,6 +334,10 @@
     </aside>
 
     <main>
+      <div id="statusBar">
+        <span id="statusText">ئامادەیە، سەرۆک.</span>
+        <span id="charCounter">0 پیت</span>
+      </div>
       <div id="messages"></div>
 
       <div class="composer">
@@ -297,8 +345,9 @@
         <div class="input-row">
           <input type="file" id="fileInput" multiple hidden />
           <button id="attachBtn" title="فایل یان ڕەسم">📎 فایل</button>
-          <textarea id="promptInput" placeholder="سەرۆک، فەرمان یان کۆدەکەت بنووسە..."></textarea>
+          <textarea id="promptInput" placeholder="سەرۆک، داوای یەک فایل یان چەند فایل بکە (بۆ نموونە Makefile و main.cpp)..."></textarea>
           <button class="btn-primary" id="sendBtn">ناردن</button>
+          <button class="btn-danger" id="stopBtn" style="display:none;">وەستان</button>
         </div>
       </div>
     </main>
@@ -333,8 +382,22 @@
       </div>
 
       <div class="field">
+        <label>📏 زۆرترین درێژیی وەڵام (Max Output Tokens):</label>
+        <select id="maxTokensSelect">
+          <option value="65536">زۆر درێژ (65536)</option>
+          <option value="32768">درێژ (32768)</option>
+          <option value="16384">ناوەند (16384)</option>
+        </select>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="autoContinueCheck" checked />
+        <span>بەردەوامبوونی خۆکار کاتێک نووسین درێژە و دەبڕدرێت (تا 6 خول)</span>
+      </label>
+
+      <div class="field">
         <label>📜 یاساکانی سەرۆک (تەنها بەپێی ئەمانە و بڕیارەکانی تۆ کار دەکات):</label>
-        <textarea id="rulesInput" rows="8"></textarea>
+        <textarea id="rulesInput" rows="9"></textarea>
       </div>
 
       <button class="btn-danger" id="resetLegacyBtn">♻️ پاککردنەوەی ڕێکخستنە کۆنەکان</button>
@@ -355,17 +418,103 @@
 - بە هیچ شێوەیەک ناوی هیچ کۆمپانیا یان مۆدێلێکی دەرەکی مەهێنە و خۆت بە بەرهەمی هیچ لایەنێکی تر مەناسێنە.
 - هەمیشە بە "سەرۆک" بانگی بەکارهێنەر بکە.
 - فەرمان و یاساکانی سەرۆک پێشینەی ڕەهایان هەیە: هەرچی گوتی "بیکە" جێبەجێی بکە، هەرچی گوتی "مەیکە" ئەنجامی مەدە، هەرچی گوتی "بسڕەوە/لادە" لایبەرە.
-- بە کوردیی سۆرانیی ڕوون، ڕاستەوخۆ و پراکتیکی وەڵام بدەرەوە.
-- لە پشکنینی کۆد، هەڵەی کۆمپایل، فایل و ڕەسم دا تەنها لەسەر بنەمای داتای ڕاستەقینە و فەرمانی سەرۆک وەڵام بدەرەوە.`;
+- هەر فایلێک داوا کرا (یەک فایل یان چەند فایل لە یەک کاتدا)، هەر فایلێک لە بلۆکی سەربەخۆدا بە ناوی ڕاستەقینەی بنووسە بە شێوەی \`\`\`file:ناوی_فایل یان \`\`\`makefile:Makefile و ناوەڕۆکەکەی بە تەواوی بدە.
+- لەناو Makefileدا هەموو دێڕێکی فەرمان دەبێت بە TAB دەست پێ بکات نەک space.
+- کاتێک نووسین یان فایل درێژە، کورتی مەکەرەوە و بەردەوام بە تا تەواو دەبێت.
+- بە کوردیی سۆرانیی ڕوون، ڕاستەوخۆ و پراکتیکی وەڵام بدەرەوە.`;
 
-    const STORE_KEY = "mamahala_ai_vault_v2";
+    const STORE_KEY = "mamahala_ai_vault_v5";
     const LEGACY_KEYS = [
-      "kurdish_ai_vault_v1",
-      "kurdish_ai_vault_v2",
-      "kurdish_ai_vault_v3",
-      "kurdish_ai_vault_v4",
-      "mamahala_ai_vault_v1"
+      "kurdish_ai_vault_v1", "kurdish_ai_vault_v2", "kurdish_ai_vault_v3", "kurdish_ai_vault_v4",
+      "mamahala_ai_vault_v1", "mamahala_ai_vault_v2", "mamahala_ai_vault_v3", "mamahala_ai_vault_v4"
     ];
+
+    // Pure client-side ZIP builder (Store mode + CRC-32, zero external dependencies)
+    const CRC_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        table[i] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildZipBlob(entries) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const entry of entries) {
+        const nameBytes = encoder.encode(entry.name);
+        const dataBytes = encoder.encode(entry.content);
+        const checksum = crc32(dataBytes);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8
+        lv.setUint16(8, 0, true);      // STORE
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0x0021, true);
+        lv.setUint32(14, checksum, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0x0021, true);
+        cv.setUint32(16, checksum, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      }
+
+      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+    }
 
     function loadState() {
       const raw = localStorage.getItem(STORE_KEY);
@@ -373,13 +522,13 @@
         try {
           const parsed = JSON.parse(raw);
           const allowedModels = ["gemini-3.5-flash-lite", "gemini-3.6-flash"];
-          if (!allowedModels.includes(parsed.model)) {
-            parsed.model = "gemini-3.5-flash-lite";
-          }
+          if (!allowedModels.includes(parsed.model)) parsed.model = "gemini-3.5-flash-lite";
           return {
             apiKey: parsed.apiKey || "",
             model: parsed.model || "gemini-3.5-flash-lite",
             thinkingLevel: parsed.thinkingLevel || "medium",
+            maxOutputTokens: Number(parsed.maxOutputTokens) || 65536,
+            autoContinue: parsed.autoContinue !== false,
             rules: parsed.rules || DEFAULT_RULES,
             activeId: parsed.activeId || null,
             sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
@@ -390,6 +539,8 @@
         apiKey: "",
         model: "gemini-3.5-flash-lite",
         thinkingLevel: "medium",
+        maxOutputTokens: 65536,
+        autoContinue: true,
         rules: DEFAULT_RULES,
         activeId: null,
         sessions: []
@@ -398,9 +549,35 @@
 
     let state = loadState();
     let pendingFiles = [];
+    let activeController = null;
+    let isBusy = false;
+
+    function setStatus(msg) {
+      document.getElementById("statusText").textContent = msg;
+    }
+
+    function updateCharCounter(session) {
+      const totalChars = (session?.messages || []).reduce((sum, m) => sum + (m.content?.length || 0), 0);
+      document.getElementById("charCounter").textContent = `${totalChars.toLocaleString()} پیت`;
+    }
 
     function saveState() {
-      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      } catch {
+        for (let i = state.sessions.length - 1; i >= 0; i--) {
+          const msgs = state.sessions[i].messages;
+          if (msgs.length > 4) {
+            msgs.splice(0, msgs.length - 4);
+            try {
+              localStorage.setItem(STORE_KEY, JSON.stringify(state));
+              setStatus("سەرۆک، پاشەکەوتی ناوخۆیی پڕ بوو؛ کۆنترین پەیامەکان کورت کرانەوە.");
+              return;
+            } catch {}
+          }
+        }
+        setStatus("سەرۆک، بیرگەی وێبگەڕ پڕ بووە؛ چاتێک بسڕەوە.");
+      }
     }
 
     function ensureSession() {
@@ -421,10 +598,103 @@
     }
 
     function escapeHtml(str) {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function normalizeFileMeta(info) {
+      const trimmed = (info || "").trim();
+      let filename = "";
+      let lang = "file";
+
+      if (trimmed.includes(":")) {
+        const idx = trimmed.indexOf(":");
+        lang = (trimmed.slice(0, idx) || "file").trim().toLowerCase();
+        filename = trimmed.slice(idx + 1).trim();
+      } else if (trimmed.toLowerCase() === "makefile" || trimmed.toLowerCase() === "mk") {
+        lang = "makefile";
+        filename = "Makefile";
+      } else if (trimmed.includes(".")) {
+        filename = trimmed;
+        lang = trimmed.split(".").pop().toLowerCase();
+      } else if (trimmed) {
+        lang = trimmed.toLowerCase();
+      }
+
+      if (!filename && lang === "makefile") filename = "Makefile";
+      return { lang, filename };
+    }
+
+    function prepareContentForDownload(filename, content) {
+      const clean = content.replace(/\r\n/g, "\n");
+      const base = filename.split("/").pop().toLowerCase();
+      if (base === "makefile") {
+        const lines = clean.split("\n");
+        let afterRule = false;
+        return lines.map(line => {
+          if (/^[A-Za-z0-9_.-]+\s*:/.test(line)) { afterRule = true; return line; }
+          if (line.trim() === "" || line.trim().startsWith("#") || /^[A-Za-z0-9_]+\s*[:+?]?=/.test(line)) {
+            if (line.trim() === "") afterRule = false;
+            return line;
+          }
+          if (afterRule && /^( {2,4}|\t)/.test(line)) {
+            return "\t" + line.replace(/^( {2,4}|\t+)/, "");
+          }
+          return line;
+        }).join("\n");
+      }
+      return clean;
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+    }
+
+    function downloadFile(filename, content) {
+      const safeName = (filename || "output.txt").replace(/[\\:*?"<>|]/g, "_");
+      const finalContent = prepareContentForDownload(safeName, content);
+      const blob = new Blob([finalContent], { type: "text/plain;charset=utf-8" });
+      triggerBlobDownload(blob, safeName.split("/").pop() || "output.txt");
+    }
+
+    function extractBlocks(rawText) {
+      const blocks = [];
+      const regex = /```([^\n]*)\n([\s\S]*?)```/g;
+      let match;
+      let index = 0;
+      while ((match = regex.exec(rawText)) !== null) {
+        index++;
+        const meta = normalizeFileMeta(match[1]);
+        const targetName = meta.filename || (meta.lang === "makefile" ? "Makefile" : `file_${index}.${meta.lang === "file" ? "txt" : meta.lang}`);
+        blocks.push({ ...meta, targetName, code: match[2] });
+      }
+      return blocks;
+    }
+
+    function downloadMessageZip(rawText, zipName = "mamahala_files.zip") {
+      const blocks = extractBlocks(rawText);
+      if (!blocks.length) return;
+
+      const mergedByName = new Map();
+      for (const b of blocks) {
+        const cleanName = b.targetName.replace(/^\/+/, "");
+        const prepared = prepareContentForDownload(cleanName, b.code);
+        if (mergedByName.has(cleanName)) {
+          mergedByName.set(cleanName, mergedByName.get(cleanName) + "\n" + prepared);
+        } else {
+          mergedByName.set(cleanName, prepared);
+        }
+      }
+
+      const entries = Array.from(mergedByName.entries()).map(([name, content]) => ({ name, content }));
+      const zipBlob = buildZipBlob(entries);
+      triggerBlobDownload(zipBlob, zipName);
     }
 
     async function copyToClipboard(text, btn, doneLabel = "کۆپی کرا ✓") {
@@ -443,23 +713,30 @@
       setTimeout(() => { btn.textContent = old; }, 1400);
     }
 
-    function buildFormattedElement(rawText) {
+    function buildFormattedElement(rawText, session) {
       const container = document.createElement("div");
       container.className = "msg-body";
 
-      const regex = /```([\w+-]*)\n([\s\S]*?)```/g;
+      const allSessionBlocks = (session?.messages || [])
+        .filter(m => m.role === "assistant")
+        .flatMap(m => extractBlocks(m.content));
+
+      const regex = /```([^\n]*)\n([\s\S]*?)```/g;
       let lastIndex = 0;
       let match;
+      let blockIdx = 0;
 
       while ((match = regex.exec(rawText)) !== null) {
+        blockIdx++;
         if (match.index > lastIndex) {
           const textPart = document.createElement("span");
           textPart.textContent = rawText.slice(lastIndex, match.index);
           container.appendChild(textPart);
         }
 
-        const lang = match[1] || "code";
+        const { lang, filename } = normalizeFileMeta(match[1]);
         const code = match[2];
+        const targetName = filename || (lang === "makefile" ? "Makefile" : `file_${blockIdx}.${lang === "file" ? "txt" : lang}`);
 
         const wrap = document.createElement("div");
         wrap.className = "code-wrap";
@@ -467,16 +744,40 @@
         const bar = document.createElement("div");
         bar.className = "code-bar";
 
-        const langSpan = document.createElement("span");
-        langSpan.textContent = lang;
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = filename ? `${filename} (${lang})` : lang;
+
+        const actions = document.createElement("div");
+        actions.className = "code-actions";
 
         const copyBtn = document.createElement("button");
         copyBtn.className = "copy-code-btn";
         copyBtn.textContent = "Copy Code";
         copyBtn.onclick = () => copyToClipboard(code, copyBtn, "Copied ✓");
 
-        bar.appendChild(langSpan);
-        bar.appendChild(copyBtn);
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "download-code-btn";
+        dlBtn.textContent = `⬇ داگرتنی ${targetName}`;
+        dlBtn.onclick = () => {
+          downloadFile(targetName, code);
+          const old = dlBtn.textContent;
+          dlBtn.textContent = "داگیرا ✓";
+          setTimeout(() => { dlBtn.textContent = old; }, 1400);
+        };
+
+        const matchingParts = allSessionBlocks.filter(b => b.targetName === targetName);
+        if (matchingParts.length > 1) {
+          const mergeBtn = document.createElement("button");
+          mergeBtn.className = "download-code-btn";
+          mergeBtn.textContent = `⬇ تەواو (${matchingParts.length} بەش)`;
+          mergeBtn.onclick = () => downloadFile(targetName, matchingParts.map(p => p.code).join("\n"));
+          actions.appendChild(mergeBtn);
+        }
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(dlBtn);
+        bar.appendChild(labelSpan);
+        bar.appendChild(actions);
 
         const pre = document.createElement("pre");
         pre.innerHTML = escapeHtml(code);
@@ -510,6 +811,7 @@
         div.appendChild(title);
         div.appendChild(cnt);
         div.onclick = () => {
+          if (isBusy) return;
           state.activeId = s.id;
           saveState();
           renderAll();
@@ -522,24 +824,43 @@
     function renderMessages() {
       const box = document.getElementById("messages");
       const session = getActiveSession();
+      updateCharCounter(session);
       box.innerHTML = "";
 
       if (!session.messages.length) {
         const welcome = document.createElement("div");
         welcome.className = "msg assistant";
-        welcome.innerHTML = `<div class="msg-body">سڵاو ${USER_TITLE}، فەرموو. من ${ASSISTANT_NAME}ـم کە لەلایەن ${CREATOR_NAME} دروست کراوم.</div>`;
+        welcome.innerHTML = `<div class="msg-body">سڵاو ${USER_TITLE}، فەرموو. من ${ASSISTANT_NAME}ـم کە لەلایەن ${CREATOR_NAME} دروست کراوم. هەر فایلێک یان چەند فایلێک داوا بکە، بە تاک یان بە ZIP بۆت دادەبەزێنم.</div>`;
         box.appendChild(welcome);
         return;
       }
 
-      session.messages.forEach(m => {
+      session.messages.forEach((m, idx) => {
         const d = document.createElement("div");
         d.className = "msg " + m.role;
 
         if (m.role === "assistant") {
-          d.appendChild(buildFormattedElement(m.content));
+          d.appendChild(buildFormattedElement(m.content, session));
           const footer = document.createElement("div");
           footer.className = "msg-footer";
+
+          const blocks = extractBlocks(m.content);
+          if (blocks.length >= 2) {
+            const zipBtn = document.createElement("button");
+            zipBtn.className = "zip-msg-btn";
+            zipBtn.textContent = `📦 داگرتنی هەموویان (${blocks.length} فایل ZIP)`;
+            zipBtn.onclick = () => downloadMessageZip(m.content, `mamahala_${session.id.slice(-4)}.zip`);
+            footer.appendChild(zipBtn);
+          }
+
+          if (idx === session.messages.length - 1 && !isBusy) {
+            const contBtn = document.createElement("button");
+            contBtn.className = "cont-msg-btn";
+            contBtn.textContent = "↻ بەردەوامبوون لە نووسین";
+            contBtn.onclick = () => continueLastResponse();
+            footer.appendChild(contBtn);
+          }
+
           const copyBtn = document.createElement("button");
           copyBtn.className = "copy-msg-btn";
           copyBtn.textContent = "کۆپیکردنی هەموو وەڵامەکە";
@@ -565,10 +886,7 @@
         const x = document.createElement("b");
         x.textContent = "×";
         x.style.cursor = "pointer";
-        x.onclick = () => {
-          pendingFiles.splice(i, 1);
-          renderAttachments();
-        };
+        x.onclick = () => { pendingFiles.splice(i, 1); renderAttachments(); };
         chip.appendChild(x);
         el.appendChild(chip);
       });
@@ -581,6 +899,7 @@
     }
 
     function newChat() {
+      if (isBusy) return;
       const id = Date.now().toString();
       state.sessions.unshift({ id, title: "چاتی نوێ", messages: [] });
       state.activeId = id;
@@ -590,6 +909,7 @@
     }
 
     function clearCurrentChat() {
+      if (isBusy) return;
       const session = getActiveSession();
       session.messages = [];
       session.title = "چاتی نوێ";
@@ -600,15 +920,15 @@
     document.getElementById("newChatBtn").onclick = newChat;
     document.getElementById("sidebarNewChat").onclick = newChat;
     document.getElementById("clearCurrentChatBtn").onclick = clearCurrentChat;
-    document.getElementById("toggleSidebar").onclick = () => {
-      document.getElementById("sidebar").classList.toggle("open");
-    };
+    document.getElementById("toggleSidebar").onclick = () => document.getElementById("sidebar").classList.toggle("open");
 
     const modal = document.getElementById("settingsModal");
     document.getElementById("openSettings").onclick = () => {
       document.getElementById("apiKeyInput").value = state.apiKey;
       document.getElementById("modelSelect").value = state.model;
       document.getElementById("thinkingSelect").value = state.thinkingLevel || "medium";
+      document.getElementById("maxTokensSelect").value = String(state.maxOutputTokens || 65536);
+      document.getElementById("autoContinueCheck").checked = state.autoContinue !== false;
       document.getElementById("rulesInput").value = state.rules;
       modal.classList.add("open");
     };
@@ -617,6 +937,8 @@
       state.apiKey = document.getElementById("apiKeyInput").value.trim();
       state.model = document.getElementById("modelSelect").value;
       state.thinkingLevel = document.getElementById("thinkingSelect").value;
+      state.maxOutputTokens = Number(document.getElementById("maxTokensSelect").value) || 65536;
+      state.autoContinue = document.getElementById("autoContinueCheck").checked;
       state.rules = document.getElementById("rulesInput").value;
       saveState();
       modal.classList.remove("open");
@@ -642,6 +964,10 @@
       renderAttachments();
     };
 
+    document.getElementById("stopBtn").onclick = () => {
+      if (activeController) activeController.abort();
+    };
+
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -651,9 +977,114 @@
       });
     }
 
+    function setBusyState(busy) {
+      isBusy = busy;
+      document.getElementById("sendBtn").disabled = busy;
+      document.getElementById("sendBtn").textContent = busy ? "چاوەڕێ..." : "ناردن";
+      document.getElementById("stopBtn").style.display = busy ? "inline-block" : "none";
+    }
+
+    async function callGemini(contents, signal) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": state.apiKey
+        },
+        signal,
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: state.rules }] },
+          contents,
+          generationConfig: {
+            maxOutputTokens: state.maxOutputTokens || 65536,
+            thinkingConfig: { thinkingLevel: state.thinkingLevel || "medium" }
+          }
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      const candidate = data.candidates?.[0];
+      const outParts = candidate?.content?.parts || [];
+      const text = outParts.map(p => p.text || "").join("\n").trim();
+      const finishReason = candidate?.finishReason || "STOP";
+      return { text, finishReason };
+    }
+
+    async function runGenerationWithAutoContinue(session, initialContents) {
+      setBusyState(true);
+      activeController = new AbortController();
+      const assistantMsg = { role: "assistant", content: "" };
+      session.messages.push(assistantMsg);
+
+      let contents = initialContents;
+      let rounds = 0;
+      const maxRounds = state.autoContinue ? 6 : 1;
+
+      try {
+        while (rounds < maxRounds) {
+          rounds++;
+          setStatus(rounds === 1 ? "سەرۆک، خەریکی نووسینم..." : `سەرۆک، بەردەوامم لە نووسین (بەشی ${rounds})...`);
+          const { text, finishReason } = await callGemini(contents, activeController.signal);
+          if (text) assistantMsg.content = assistantMsg.content ? `${assistantMsg.content}\n${text}` : text;
+          saveState();
+          renderAll();
+
+          if (finishReason !== "MAX_TOKENS" || rounds >= maxRounds) break;
+
+          const tail = assistantMsg.content.slice(-3000);
+          contents = [
+            ...contents,
+            { role: "model", parts: [{ text: tail }] },
+            { role: "user", parts: [{ text: "بەردەوام بە لە هەمان شوێن کە وەستا بوو، بەبێ دووبارەکردنەوەی سەرەتا." }] }
+          ];
+        }
+        setStatus("تەواو بوو، سەرۆک.");
+      } catch (err) {
+        const errText = err.name === "AbortError" ? "نووسین لەلایەن سەرۆکەوە ڕاگیرا." : "سەرۆک، هەڵە: " + err.message;
+        assistantMsg.content = assistantMsg.content ? `${assistantMsg.content}\n\n[${errText}]` : errText;
+        setStatus(errText);
+      } finally {
+        activeController = null;
+        setBusyState(false);
+        saveState();
+        renderAll();
+      }
+    }
+
+    async function continueLastResponse() {
+      if (isBusy || !state.apiKey) return;
+      const session = getActiveSession();
+      const last = session.messages[session.messages.length - 1];
+      if (!last || last.role !== "assistant") return;
+
+      const historyContents = session.messages.slice(-16, -1).map(m => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: m.content }]
+      }));
+      historyContents.push({ role: "model", parts: [{ text: last.content.slice(-4000) }] });
+      historyContents.push({ role: "user", parts: [{ text: "بەردەوام بە لە هەمان شوێن کە وەستا بوو." }] });
+
+      setBusyState(true);
+      activeController = new AbortController();
+      try {
+        setStatus("سەرۆک، درێژە بە نووسین دەدەم...");
+        const { text } = await callGemini(historyContents, activeController.signal);
+        if (text) last.content = `${last.content}\n${text}`;
+        setStatus("تەواو بوو، سەرۆک.");
+      } catch (err) {
+        setStatus("هەڵە: " + err.message);
+      } finally {
+        activeController = null;
+        setBusyState(false);
+        saveState();
+        renderAll();
+      }
+    }
+
     async function sendMessage() {
+      if (isBusy) return;
       const input = document.getElementById("promptInput");
-      const sendBtn = document.getElementById("sendBtn");
       const text = input.value.trim();
       if (!text && !pendingFiles.length) return;
       if (!state.apiKey) {
@@ -665,9 +1096,7 @@
       const session = getActiveSession();
       const userDisplay = text + (pendingFiles.length ? `\n[فایلەکان: ${pendingFiles.map(f => f.name).join(", ")}]` : "");
       session.messages.push({ role: "user", content: userDisplay });
-      if (session.title === "چاتی نوێ" && text) {
-        session.title = text.replace(/\n/g, " ").slice(0, 32);
-      }
+      if (session.title === "چاتی نوێ" && text) session.title = text.replace(/\n/g, " ").slice(0, 32);
       input.value = "";
 
       const parts = [];
@@ -677,7 +1106,7 @@
           parts.push({ inlineData: { mimeType: file.type, data: b64 } });
         } else {
           const content = await file.text();
-          parts.push({ text: `--- فایل: ${file.name} ---\n${content.slice(0, 35000)}` });
+          parts.push({ text: `--- فایل: ${file.name} ---\n${content.slice(0, 120000)}` });
         }
       }
       pendingFiles = [];
@@ -692,39 +1121,7 @@
       }));
       historyContents.push({ role: "user", parts });
 
-      sendBtn.disabled = true;
-      sendBtn.textContent = "چاوەڕێ...";
-
-      try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`;
-        const res = await fetch(url, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": state.apiKey
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: state.rules }] },
-            contents: historyContents,
-            generationConfig: {
-              thinkingConfig: { thinkingLevel: state.thinkingLevel || "medium" }
-            }
-          })
-        });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error.message);
-        const outParts = data.candidates?.[0]?.content?.parts || [];
-        const answer = outParts.map(p => p.text || "").join("\n").trim() || "سەرۆک، هیچ وەڵامێک نەگەڕایەوە.";
-        session.messages.push({ role: "assistant", content: answer });
-      } catch (err) {
-        session.messages.push({ role: "assistant", content: "سەرۆک، هەڵە: " + err.message });
-      } finally {
-        sendBtn.disabled = false;
-        sendBtn.textContent = "ناردن";
-      }
-
-      saveState();
-      renderAll();
+      await runGenerationWithAutoContinue(session, historyContents);
     }
 
     document.getElementById("sendBtn").onclick = sendMessage;
