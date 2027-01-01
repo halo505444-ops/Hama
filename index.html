@@ -28,15 +28,46 @@
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .header-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
     }
-    .brand { color: var(--accent); font-weight: 800; font-size: 0.96rem; letter-spacing: 0.3px; }
-    .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand {
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
     button {
       cursor: pointer;
       border-radius: 10px;
@@ -44,7 +75,9 @@
       background: #112019;
       color: var(--text);
       padding: 7px 11px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: 0.15s;
     }
     button:hover { border-color: var(--accent); }
@@ -72,6 +105,7 @@
       padding: 3px;
       border-radius: 10px;
       border: 1px solid var(--border);
+      flex-shrink: 0;
     }
     .mode-tab.active {
       background: var(--accent);
@@ -84,6 +118,7 @@
       display: flex;
       overflow: hidden;
       position: relative;
+      min-height: 0;
     }
     aside {
       width: 265px;
@@ -95,6 +130,7 @@
       gap: 10px;
       overflow-y: auto;
       transition: transform 0.2s;
+      flex-shrink: 0;
     }
     .chat-list { display: flex; flex-direction: column; gap: 6px; }
     .chat-item {
@@ -120,17 +156,20 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      min-width: 0;
+      min-height: 0;
     }
     #statusBar {
       background: #09120e;
       border-bottom: 1px solid rgba(29, 77, 55, 0.5);
-      padding: 5px 14px;
+      padding: 6px 12px;
       font-size: 0.78rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
+      flex-shrink: 0;
     }
     #messages, #terminalView {
       flex: 1;
@@ -139,6 +178,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      min-height: 0;
     }
     #terminalView {
       display: none;
@@ -260,7 +300,9 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      flex-shrink: 0;
     }
+    .composer.hidden { display: none; }
     .attach-preview { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; color: var(--accent); }
     .attach-chip {
       background: rgba(0, 230, 118, 0.1);
@@ -276,8 +318,8 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
-      min-height: 48px;
-      max-height: 180px;
+      min-height: 46px;
+      max-height: 160px;
       resize: vertical;
       font-size: 0.95rem;
       outline: none;
@@ -337,24 +379,30 @@
 </head>
 <body>
   <header>
-    <div class="header-actions">
-      <button id="toggleSidebar">چاتەکان</button>
-      <span class="brand">یاریدەدەری MAMAHALA</span>
-      <div class="mode-tabs">
-        <button class="mode-tab active" id="tabChat">چات و Agent</button>
-        <button class="mode-tab" id="tabTerm">Terminal / Pyodide / C++</button>
+    <div class="header-top">
+      <div class="brand-wrap">
+        <button id="toggleSidebar" type="button">چاتەکان</button>
+        <span class="brand">یاریدەدەری MAMAHALA</span>
+      </div>
+      <div class="header-actions">
+        <button id="openSettings" type="button">⚙️ ڕێکخستن</button>
       </div>
     </div>
-    <div class="header-actions">
-      <button id="newChatBtn">+ چاتی نوێ</button>
-      <button id="openSettings">⚙️ ڕێکخستن</button>
+    <div class="header-sub">
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" id="tabChat" type="button">چات و Agent</button>
+        <button class="mode-tab" id="tabTerm" type="button">Terminal / Pyodide / C++</button>
+      </div>
+      <div class="header-actions">
+        <button id="newChatBtn" type="button">+ چاتی نوێ</button>
+      </div>
     </div>
   </header>
 
   <div class="layout">
     <aside id="sidebar">
-      <button class="btn-primary" id="sidebarNewChat">+ چاتی نوێ</button>
-      <button class="btn-danger" id="clearCurrentChatBtn">🗑 سڕینەوەی چاتی ئێستا</button>
+      <button class="btn-primary" id="sidebarNewChat" type="button">+ چاتی نوێ</button>
+      <button class="btn-danger" id="clearCurrentChatBtn" type="button">🗑 سڕینەوەی چاتی ئێستا</button>
       <div class="chat-list" id="chatList"></div>
     </aside>
 
@@ -369,29 +417,29 @@
 
       <div id="terminalView">
         <div class="term-toolbar">
-          <button id="initPyodideBtn" class="btn-primary">⚡ Pyodide</button>
-          <button id="runCppBtn" class="btn-warn">⚙ رەنکردنی C/C++</button>
-          <button id="vfsListBtn">ls</button>
-          <button id="vfsZipBtn" class="btn-primary">📦 ZIPی VFS</button>
-          <button id="clearTermBtn" class="btn-danger">پاککردنەوە</button>
+          <button id="initPyodideBtn" class="btn-primary" type="button">⚡ Pyodide</button>
+          <button id="runCppBtn" class="btn-warn" type="button">⚙ رەنکردنی C/C++</button>
+          <button id="vfsListBtn" type="button">ls</button>
+          <button id="vfsZipBtn" class="btn-primary" type="button">📦 ZIPی VFS</button>
+          <button id="clearTermBtn" class="btn-danger" type="button">پاککردنەوە</button>
         </div>
         <div class="term-log" id="termLog">MAMAHALA Terminal ready.
 Commands: ls | cat &lt;file&gt; | rm &lt;file&gt; | py &lt;code&gt; | cpp &lt;file&gt; | bridge &lt;cmd&gt;
 </div>
         <div class="term-row">
           <input id="termInput" placeholder="ls | cat main.cpp | py print(123) | cpp main.cpp | bridge ls" />
-          <button id="termRunBtn" class="btn-primary">جێبەجێکردن</button>
+          <button id="termRunBtn" class="btn-primary" type="button">جێبەجێکردن</button>
         </div>
       </div>
 
-      <div class="composer">
+      <div class="composer" id="composer">
         <div class="attach-preview" id="attachPreview"></div>
         <div class="input-row">
           <input type="file" id="fileInput" multiple hidden />
-          <button id="attachBtn" title="فایل یان ڕەسم">📎 فایل</button>
+          <button id="attachBtn" type="button" title="فایل یان ڕەسم">📎 فایل</button>
           <textarea id="promptInput" placeholder="سەرۆک، داوای یەک فایل، چەند فایل (ZIP)، Makefile، یان کۆدی Python / C/C++ بکە..."></textarea>
-          <button class="btn-primary" id="sendBtn">ناردن</button>
-          <button class="btn-danger" id="stopBtn" style="display:none;">وەستان</button>
+          <button class="btn-primary" id="sendBtn" type="button">ناردن</button>
+          <button class="btn-danger" id="stopBtn" type="button" style="display:none;">وەستان</button>
         </div>
       </div>
     </main>
@@ -406,7 +454,7 @@ Commands: ls | cat &lt;file&gt; | rm &lt;file&gt; | py &lt;code&gt; | cpp &lt;fi
         <label>🔑 کلیلی دەستگەیشتن (لەسەر ئەم ئامێرە پاشەکەوت دەبێت):</label>
         <input type="password" id="apiKeyInput" placeholder="AQ... یان AIzaSy..." />
       </div>
-      <button class="btn-danger" id="clearKeyBtn">🗑 سڕینەوەی کلیل لەم ئامێرە</button>
+      <button class="btn-danger" id="clearKeyBtn" type="button">🗑 سڕینەوەی کلیل لەم ئامێرە</button>
 
       <div class="field">
         <label>🤖 مۆدێل:</label>
@@ -471,11 +519,11 @@ Commands: ls | cat &lt;file&gt; | rm &lt;file&gt; | py &lt;code&gt; | cpp &lt;fi
         <textarea id="rulesInput" rows="9"></textarea>
       </div>
 
-      <button class="btn-danger" id="resetLegacyBtn">♻️ پاککردنەوەی ڕێکخستنە کۆنەکان</button>
+      <button class="btn-danger" id="resetLegacyBtn" type="button">♻️ پاککردنەوەی ڕێکخستنە کۆنەکان</button>
 
       <div class="modal-footer">
-        <button id="closeSettings">داخستن</button>
-        <button class="btn-primary" id="saveSettings">پاشەکەوتکردن ✓</button>
+        <button id="closeSettings" type="button">داخستن</button>
+        <button class="btn-primary" id="saveSettings" type="button">پاشەکەوتکردن ✓</button>
       </div>
     </div>
   </div>
@@ -514,76 +562,40 @@ Commands: ls | cat &lt;file&gt; | rm &lt;file&gt; | py &lt;code&gt; | cpp &lt;fi
 
     function crc32(bytes) {
       let crc = 0xFFFFFFFF;
-      for (let i = 0; i < bytes.length; i++) {
-        crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
-      }
+      for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
       return (crc ^ 0xFFFFFFFF) >>> 0;
     }
 
     function buildZipBlob(entries) {
       const encoder = new TextEncoder();
-      const localParts = [];
-      const centralParts = [];
+      const localParts = [], centralParts = [];
       let offset = 0;
-
       for (const entry of entries) {
         const nameBytes = encoder.encode(entry.name);
         const dataBytes = encoder.encode(entry.content);
         const checksum = crc32(dataBytes);
-
         const localHeader = new Uint8Array(30 + nameBytes.length);
         const lv = new DataView(localHeader.buffer);
-        lv.setUint32(0, 0x04034b50, true);
-        lv.setUint16(4, 20, true);
-        lv.setUint16(6, 0x0800, true);
-        lv.setUint16(8, 0, true);
-        lv.setUint16(10, 0, true);
-        lv.setUint16(12, 0x0021, true);
-        lv.setUint32(14, checksum, true);
-        lv.setUint32(18, dataBytes.length, true);
-        lv.setUint32(22, dataBytes.length, true);
-        lv.setUint16(26, nameBytes.length, true);
-        lv.setUint16(28, 0, true);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+        lv.setUint16(12, 0x0021, true); lv.setUint32(14, checksum, true); lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true); lv.setUint16(26, nameBytes.length, true);
         localHeader.set(nameBytes, 30);
         localParts.push(localHeader, dataBytes);
-
         const centralHeader = new Uint8Array(46 + nameBytes.length);
         const cv = new DataView(centralHeader.buffer);
-        cv.setUint32(0, 0x02014b50, true);
-        cv.setUint16(4, 20, true);
-        cv.setUint16(6, 20, true);
-        cv.setUint16(8, 0x0800, true);
-        cv.setUint16(10, 0, true);
-        cv.setUint16(12, 0, true);
-        cv.setUint16(14, 0x0021, true);
-        cv.setUint32(16, checksum, true);
-        cv.setUint32(20, dataBytes.length, true);
-        cv.setUint32(24, dataBytes.length, true);
-        cv.setUint16(28, nameBytes.length, true);
-        cv.setUint16(30, 0, true);
-        cv.setUint16(32, 0, true);
-        cv.setUint16(34, 0, true);
-        cv.setUint16(36, 0, true);
-        cv.setUint32(38, 0, true);
-        cv.setUint32(42, offset, true);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true); cv.setUint16(14, 0x0021, true); cv.setUint32(16, checksum, true);
+        cv.setUint32(20, dataBytes.length, true); cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true); cv.setUint32(42, offset, true);
         centralHeader.set(nameBytes, 46);
         centralParts.push(centralHeader);
-
         offset += localHeader.length + dataBytes.length;
       }
-
       const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
       const eocd = new Uint8Array(22);
       const ev = new DataView(eocd.buffer);
-      ev.setUint32(0, 0x06054b50, true);
-      ev.setUint16(4, 0, true);
-      ev.setUint16(6, 0, true);
-      ev.setUint16(8, entries.length, true);
-      ev.setUint16(10, entries.length, true);
-      ev.setUint32(12, centralSize, true);
-      ev.setUint32(16, offset, true);
-      ev.setUint16(20, 0, true);
-
+      ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
       return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
     }
 
@@ -612,19 +624,9 @@ Commands: ls | cat &lt;file&gt; | rm &lt;file&gt; | py &lt;code&gt; | cpp &lt;fi
         } catch {}
       }
       return {
-        apiKey: "",
-        model: "gemini-3.5-flash-lite",
-        thinkingLevel: "medium",
-        maxOutputTokens: 65536,
-        cppCompiler: "gcc-head",
-        autoContinue: true,
-        autoAgent: true,
-        maxRetries: 4,
-        bridgeUrl: "",
-        rules: DEFAULT_RULES,
-        activeId: null,
-        sessions: [],
-        vfs: {}
+        apiKey: "", model: "gemini-3.5-flash-lite", thinkingLevel: "medium", maxOutputTokens: 65536,
+        cppCompiler: "gcc-head", autoContinue: true, autoAgent: true, maxRetries: 4, bridgeUrl: "",
+        rules: DEFAULT_RULES, activeId: null, sessions: [], vfs: {}
       };
     }
 
@@ -634,104 +636,58 @@ Commands: ls | cat &lt;file&gt; | rm &lt;file&gt; | py &lt;code&gt; | cpp &lt;fi
     let isBusy = false;
     let pyodide = null;
 
-    function setStatus(msg) {
-      document.getElementById("statusText").textContent = msg;
-    }
+    const $ = (id) => document.getElementById(id);
 
-    function updateMemoryInfo() {
-      const count = Object.keys(state.vfs || {}).length;
-      document.getElementById("memoryInfo").textContent = `بیرگە: ${count} فایل لە VFS`;
-    }
-
+    function setStatus(msg) { $("statusText").textContent = msg; }
+    function updateMemoryInfo() { $("memoryInfo").textContent = `بیرگە: ${Object.keys(state.vfs || {}).length} فایل لە VFS`; }
     function updateCharCounter(session) {
       const totalChars = (session?.messages || []).reduce((sum, m) => sum + (m.content?.length || 0), 0);
-      document.getElementById("charCounter").textContent = `${totalChars.toLocaleString()} پیت`;
+      $("charCounter").textContent = `${totalChars.toLocaleString()} پیت`;
     }
-
     function appendTerm(text) {
-      const log = document.getElementById("termLog");
+      const log = $("termLog");
       log.textContent += text + "\n";
       log.scrollTop = log.scrollHeight;
     }
-
     function saveState() {
-      try {
-        localStorage.setItem(STORE_KEY, JSON.stringify(state));
-      } catch {
-        for (let i = state.sessions.length - 1; i >= 0; i--) {
-          const msgs = state.sessions[i].messages;
-          if (msgs.length > 4) {
-            msgs.splice(0, msgs.length - 4);
-            try {
-              localStorage.setItem(STORE_KEY, JSON.stringify(state));
-              setStatus("سەرۆک، پاشەکەوتی ناوخۆیی پڕ بوو؛ کۆنترین پەیامەکان کورت کرانەوە.");
-              return;
-            } catch {}
-          }
-        }
-        setStatus("سەرۆک، بیرگەی وێبگەڕ پڕ بووە؛ چاتێک بسڕەوە.");
-      }
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
     }
-
     function ensureSession() {
       if (!state.sessions.length) {
         const id = Date.now().toString();
         state.sessions.unshift({ id, title: "چاتی نوێ", messages: [] });
-        state.activeId = id;
-        saveState();
+        state.activeId = id; saveState();
       } else if (!state.activeId || !state.sessions.some(s => s.id === state.activeId)) {
-        state.activeId = state.sessions[0].id;
-        saveState();
+        state.activeId = state.sessions[0].id; saveState();
       }
     }
-
-    function getActiveSession() {
-      ensureSession();
-      return state.sessions.find(s => s.id === state.activeId);
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    }
+    function getActiveSession() { ensureSession(); return state.sessions.find(s => s.id === state.activeId); }
+    function escapeHtml(str) { return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
     function normalizeFileMeta(info) {
       const trimmed = (info || "").trim();
-      let filename = "";
-      let lang = "file";
-
+      let filename = "", lang = "file";
       if (trimmed.includes(":")) {
         const idx = trimmed.indexOf(":");
         lang = (trimmed.slice(0, idx) || "file").trim().toLowerCase();
         filename = trimmed.slice(idx + 1).trim();
-      } else if (trimmed.toLowerCase() === "makefile" || trimmed.toLowerCase() === "mk") {
-        lang = "makefile";
-        filename = "Makefile";
-      } else if (trimmed.includes(".")) {
-        filename = trimmed;
-        lang = trimmed.split(".").pop().toLowerCase();
-      } else if (trimmed) {
-        lang = trimmed.toLowerCase();
-      }
-
+      } else if (/^(makefile|mk)$/i.test(trimmed)) { lang = "makefile"; filename = "Makefile"; }
+      else if (trimmed.includes(".")) { filename = trimmed; lang = trimmed.split(".").pop().toLowerCase(); }
+      else if (trimmed) lang = trimmed.toLowerCase();
       if (!filename && lang === "makefile") filename = "Makefile";
       return { lang, filename };
     }
 
     function prepareContentForDownload(filename, content) {
       const clean = content.replace(/\r\n/g, "\n");
-      const base = filename.split("/").pop().toLowerCase();
-      if (base === "makefile") {
-        const lines = clean.split("\n");
+      if (filename.split("/").pop().toLowerCase() === "makefile") {
         let afterRule = false;
-        return lines.map(line => {
+        return clean.split("\n").map(line => {
           if (/^[A-Za-z0-9_.-]+\s*:/.test(line)) { afterRule = true; return line; }
-          if (line.trim() === "" || line.trim().startsWith("#") || /^[A-Za-z0-9_]+\s*[:+?]?=/.test(line)) {
-            if (line.trim() === "") afterRule = false;
-            return line;
+          if (!line.trim() || line.trim().startsWith("#") || /^[A-Za-z0-9_]+\s*[:+?]?=/.test(line)) {
+            if (!line.trim()) afterRule = false; return line;
           }
-          if (afterRule && /^( {2,4}|\t)/.test(line)) {
-            return "\t" + line.replace(/^( {2,4}|\t+)/, "");
-          }
+          if (afterRule && /^( {2,4}|\t)/.test(line)) return "\t" + line.replace(/^( {2,4}|\t+)/, "");
           return line;
         }).join("\n");
       }
@@ -741,26 +697,19 @@ Commands: ls | cat &lt;file&gt; | rm &lt;file&gt; | py &lt;code&gt; | cpp &lt;fi
     function triggerBlobDownload(blob, filename) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1200);
     }
 
     function downloadFile(filename, content) {
       const safeName = (filename || "output.txt").replace(/[\\:*?"<>|]/g, "_");
-      const finalContent = prepareContentForDownload(safeName, content);
-      const blob = new Blob([finalContent], { type: "text/plain;charset=utf-8" });
-      triggerBlobDownload(blob, safeName.split("/").pop() || "output.txt");
+      triggerBlobDownload(new Blob([prepareContentForDownload(safeName, content)], { type: "text/plain;charset=utf-8" }), safeName.split("/").pop() || "output.txt");
     }
 
     function extractBlocks(rawText) {
-      const blocks = [];
-      const regex = /```([^\n]*)\n([\s\S]*?)```/g;
-      let match;
-      let index = 0;
+      const blocks = [], regex = /```([^\n]*)\n([\s\S]*?)```/g;
+      let match, index = 0;
       while ((match = regex.exec(rawText)) !== null) {
         index++;
         const meta = normalizeFileMeta(match[1]);
@@ -772,47 +721,26 @@ Commands: ls | cat &lt;file&gt; | rm &lt;file&gt; | py &lt;code&gt; | cpp &lt;fi
 
     function syncBlocksToVfs(rawText) {
       const blocks = extractBlocks(rawText);
-      for (const b of blocks) {
-        const cleanName = b.targetName.replace(/^\/+/, "");
-        state.vfs[cleanName] = prepareContentForDownload(cleanName, b.code);
-      }
-      saveState();
-      updateMemoryInfo();
+      for (const b of blocks) state.vfs[b.targetName.replace(/^\/+/, "")] = prepareContentForDownload(b.targetName, b.code);
+      saveState(); updateMemoryInfo();
       return blocks;
     }
 
     function downloadMessageZip(rawText, zipName = "mamahala_files.zip") {
       const blocks = extractBlocks(rawText);
       if (!blocks.length) return;
-
-      const mergedByName = new Map();
+      const merged = new Map();
       for (const b of blocks) {
         const cleanName = b.targetName.replace(/^\/+/, "");
         const prepared = prepareContentForDownload(cleanName, b.code);
-        if (mergedByName.has(cleanName)) {
-          mergedByName.set(cleanName, mergedByName.get(cleanName) + "\n" + prepared);
-        } else {
-          mergedByName.set(cleanName, prepared);
-        }
+        merged.set(cleanName, merged.has(cleanName) ? merged.get(cleanName) + "\n" + prepared : prepared);
       }
-
-      const entries = Array.from(mergedByName.entries()).map(([name, content]) => ({ name, content }));
-      triggerBlobDownload(buildZipBlob(entries), zipName);
+      triggerBlobDownload(buildZipBlob(Array.from(merged.entries()).map(([name, content]) => ({ name, content }))), zipName);
     }
 
     async function copyToClipboard(text, btn, doneLabel = "کۆپی کرا ✓") {
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-      }
-      const old = btn.textContent;
-      btn.textContent = doneLabel;
+      try { await navigator.clipboard.writeText(text); } catch {}
+      const old = btn.textContent; btn.textContent = doneLabel;
       setTimeout(() => { btn.textContent = old; }, 1400);
     }
 
@@ -832,38 +760,27 @@ Commands: ls | cat &lt;file&gt; | rm &lt;file&gt; | py &lt;code&gt; | cpp &lt;fi
       const py = await initPyodide();
       for (const [name, content] of Object.entries(state.vfs)) {
         const parts = name.split("/").filter(Boolean);
-        if (parts.length > 1) {
-          try { py.FS.mkdirTree(parts.slice(0, -1).join("/")); } catch {}
-        }
+        if (parts.length > 1) { try { py.FS.mkdirTree(parts.slice(0, -1).join("/")); } catch {} }
         py.FS.writeFile(name, content);
       }
       let out = "", errOut = "";
       py.setStdout({ batched: t => { out += t + "\n"; } });
       py.setStderr({ batched: t => { errOut += t + "\n"; } });
-      try {
-        await py.runPythonAsync(code);
-        return { ok: true, output: (out + errOut).trim() || "OK" };
-      } catch (e) {
-        return { ok: false, output: (errOut + "\n" + e.message).trim() };
-      }
+      try { await py.runPythonAsync(code); return { ok: true, output: (out + errOut).trim() || "OK" }; }
+      catch (e) { return { ok: false, output: (errOut + "\n" + e.message).trim() }; }
     }
 
     async function runCppCode(code) {
       if (state.bridgeUrl) {
         const r = await fetch(`${state.bridgeUrl.replace(/\/$/, "")}/exec`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            cmd: "g++ -std=c++17 main.cpp -o main && ./main",
-            files: { ...state.vfs, "main.cpp": code }
-          })
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cmd: "g++ -std=c++17 main.cpp -o main && ./main", files: { ...state.vfs, "main.cpp": code } })
         });
         const d = await r.json();
         return { ok: d.exitCode === 0, output: d.output || "" };
       }
       const res = await fetch("https://wandbox.org/api/compile.json", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ compiler: state.cppCompiler || "gcc-head", code })
       });
       const data = await res.json();
@@ -875,543 +792,279 @@ Commands: ls | cat &lt;file&gt; | rm &lt;file&gt; | py &lt;code&gt; | cpp &lt;fi
     async function runBridgeCommand(cmd) {
       if (!state.bridgeUrl) return { ok: false, output: "Bridge URL is not set." };
       const res = await fetch(`${state.bridgeUrl.replace(/\/$/, "")}/exec`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ cmd, files: state.vfs })
       });
       const data = await res.json();
-      if (data.files && typeof data.files === "object") {
-        Object.assign(state.vfs, data.files);
-        saveState();
-        updateMemoryInfo();
-      }
+      if (data.files) { Object.assign(state.vfs, data.files); saveState(); updateMemoryInfo(); }
       return { ok: data.exitCode === 0, output: data.output || "" };
     }
 
     function buildFormattedElement(rawText, session) {
-      const container = document.createElement("div");
-      container.className = "msg-body";
-
-      const allSessionBlocks = (session?.messages || [])
-        .filter(m => m.role === "assistant")
-        .flatMap(m => extractBlocks(m.content));
-
+      const container = document.createElement("div"); container.className = "msg-body";
+      const allSessionBlocks = (session?.messages || []).filter(m => m.role === "assistant").flatMap(m => extractBlocks(m.content));
       const regex = /```([^\n]*)\n([\s\S]*?)```/g;
-      let lastIndex = 0;
-      let match;
-      let blockIdx = 0;
-
+      let lastIndex = 0, match, blockIdx = 0;
       while ((match = regex.exec(rawText)) !== null) {
         blockIdx++;
-        if (match.index > lastIndex) {
-          container.appendChild(document.createTextNode(rawText.slice(lastIndex, match.index)));
-        }
-
+        if (match.index > lastIndex) container.appendChild(document.createTextNode(rawText.slice(lastIndex, match.index)));
         const { lang, filename } = normalizeFileMeta(match[1]);
         const code = match[2];
         const targetName = filename || (lang === "makefile" ? "Makefile" : `file_${blockIdx}.${lang === "file" ? "txt" : lang}`);
-
-        const wrap = document.createElement("div");
-        wrap.className = "code-wrap";
-
-        const bar = document.createElement("div");
-        bar.className = "code-bar";
+        const wrap = document.createElement("div"); wrap.className = "code-wrap";
+        const bar = document.createElement("div"); bar.className = "code-bar";
         bar.innerHTML = `<span>${escapeHtml(targetName)} (${escapeHtml(lang)})</span>`;
-
-        const actions = document.createElement("div");
-        actions.className = "code-actions";
-
-        const copyBtn = document.createElement("button");
-        copyBtn.className = "copy-code-btn";
-        copyBtn.textContent = "Copy Code";
+        const actions = document.createElement("div"); actions.className = "code-actions";
+        const copyBtn = document.createElement("button"); copyBtn.type = "button"; copyBtn.className = "copy-code-btn"; copyBtn.textContent = "Copy Code";
         copyBtn.onclick = () => copyToClipboard(code, copyBtn, "Copied ✓");
-
         const isPy = targetName.endsWith(".py") || lang === "python";
         const isCpp = /\.(c|cpp|cc|cxx)$/i.test(targetName) || /^(c|cpp)$/i.test(lang);
         if (isPy || isCpp) {
-          const runBtn = document.createElement("button");
-          runBtn.className = "run-code-btn";
-          runBtn.textContent = "▶ رەن";
+          const runBtn = document.createElement("button"); runBtn.type = "button"; runBtn.className = "run-code-btn"; runBtn.textContent = "▶ رەن";
           runBtn.onclick = async () => {
-            document.getElementById("tabTerm").click();
+            switchMode("terminal");
             appendTerm(`$ RUN ${targetName}`);
-            const res = isPy ? await runPythonInVfs(code) : await runCppCode(code);
-            appendTerm(res.output);
+            appendTerm((isPy ? await runPythonInVfs(code) : await runCppCode(code)).output);
           };
           actions.appendChild(runBtn);
         }
-
-        const dlBtn = document.createElement("button");
-        dlBtn.className = "download-code-btn";
-        dlBtn.textContent = `⬇ داگرتنی ${targetName}`;
-        dlBtn.onclick = () => {
-          downloadFile(targetName, code);
-          const old = dlBtn.textContent;
-          dlBtn.textContent = "داگیرا ✓";
-          setTimeout(() => { dlBtn.textContent = old; }, 1400);
-        };
-
-        const matchingParts = allSessionBlocks.filter(b => b.targetName === targetName);
-        if (matchingParts.length > 1) {
-          const mergeBtn = document.createElement("button");
-          mergeBtn.className = "download-code-btn";
-          mergeBtn.textContent = `⬇ تەواو (${matchingParts.length} بەش)`;
-          mergeBtn.onclick = () => downloadFile(targetName, matchingParts.map(p => p.code).join("\n"));
+        const dlBtn = document.createElement("button"); dlBtn.type = "button"; dlBtn.className = "download-code-btn"; dlBtn.textContent = `⬇ ${targetName}`;
+        dlBtn.onclick = () => downloadFile(targetName, code);
+        const parts = allSessionBlocks.filter(b => b.targetName === targetName);
+        if (parts.length > 1) {
+          const mergeBtn = document.createElement("button"); mergeBtn.type = "button"; mergeBtn.className = "download-code-btn";
+          mergeBtn.textContent = `⬇ تەواو (${parts.length})`;
+          mergeBtn.onclick = () => downloadFile(targetName, parts.map(p => p.code).join("\n"));
           actions.appendChild(mergeBtn);
         }
-
-        actions.appendChild(copyBtn);
-        actions.appendChild(dlBtn);
-        bar.appendChild(actions);
-
-        const pre = document.createElement("pre");
-        pre.innerHTML = escapeHtml(code);
-
-        wrap.appendChild(bar);
-        wrap.appendChild(pre);
-        container.appendChild(wrap);
-
+        actions.append(copyBtn, dlBtn); bar.appendChild(actions);
+        const pre = document.createElement("pre"); pre.innerHTML = escapeHtml(code);
+        wrap.append(bar, pre); container.appendChild(wrap);
         lastIndex = regex.lastIndex;
       }
-
-      if (lastIndex < rawText.length) {
-        container.appendChild(document.createTextNode(rawText.slice(lastIndex)));
-      }
-
+      if (lastIndex < rawText.length) container.appendChild(document.createTextNode(rawText.slice(lastIndex)));
       return container;
     }
 
     function renderChatList() {
-      const el = document.getElementById("chatList");
-      el.innerHTML = "";
+      const el = $("chatList"); el.innerHTML = "";
       state.sessions.forEach(s => {
         const div = document.createElement("div");
         div.className = "chat-item" + (s.id === state.activeId ? " active" : "");
-        const title = document.createElement("span");
-        title.textContent = s.title;
-        const cnt = document.createElement("small");
-        cnt.textContent = `(${s.messages.length})`;
-        div.appendChild(title);
-        div.appendChild(cnt);
-        div.onclick = () => {
-          if (isBusy) return;
-          state.activeId = s.id;
-          saveState();
-          renderAll();
-          document.getElementById("sidebar").classList.remove("open");
-        };
+        div.innerHTML = `<span>${escapeHtml(s.title)}</span><small>(${s.messages.length})</small>`;
+        div.onclick = () => { if (!isBusy) { state.activeId = s.id; saveState(); renderAll(); $("sidebar").classList.remove("open"); } };
         el.appendChild(div);
       });
     }
 
     function renderMessages() {
-      const box = document.getElementById("messages");
-      const session = getActiveSession();
-      updateCharCounter(session);
-      box.innerHTML = "";
-
+      const box = $("messages"); const session = getActiveSession();
+      updateCharCounter(session); box.innerHTML = "";
       if (!session.messages.length) {
-        const welcome = document.createElement("div");
-        welcome.className = "msg assistant";
-        welcome.innerHTML = `<div class="msg-body">سڵاو ${USER_TITLE}، فەرموو. من ${ASSISTANT_NAME}ـم کە لەلایەن ${CREATOR_NAME} دروست کراوم. هەر فایلێک، ZIP، Python، یان C/C++ داوا بکە؛ دەینووسم و تاقی دەکەمەوە.</div>`;
-        box.appendChild(welcome);
+        box.innerHTML = `<div class="msg assistant"><div class="msg-body">سڵاو ${USER_TITLE}، فەرموو. من ${ASSISTANT_NAME}ـم کە لەلایەن ${CREATOR_NAME} دروست کراوم.</div></div>`;
         return;
       }
-
       session.messages.forEach((m, idx) => {
-        const d = document.createElement("div");
-        d.className = "msg " + m.role;
-
+        const d = document.createElement("div"); d.className = "msg " + m.role;
         if (m.role === "assistant") {
           d.appendChild(buildFormattedElement(m.content, session));
-          const footer = document.createElement("div");
-          footer.className = "msg-footer";
-
+          const footer = document.createElement("div"); footer.className = "msg-footer";
           const blocks = extractBlocks(m.content);
           if (blocks.length >= 2) {
-            const zipBtn = document.createElement("button");
-            zipBtn.className = "zip-msg-btn";
-            zipBtn.textContent = `📦 داگرتنی هەموویان (${blocks.length} فایل ZIP)`;
-            zipBtn.onclick = () => downloadMessageZip(m.content, `mamahala_${session.id.slice(-4)}.zip`);
-            footer.appendChild(zipBtn);
+            const z = document.createElement("button"); z.type = "button"; z.className = "zip-msg-btn"; z.textContent = `📦 ZIP (${blocks.length})`;
+            z.onclick = () => downloadMessageZip(m.content, `mamahala_${session.id.slice(-4)}.zip`);
+            footer.appendChild(z);
           }
-
           if (idx === session.messages.length - 1 && !isBusy) {
-            const contBtn = document.createElement("button");
-            contBtn.className = "cont-msg-btn";
-            contBtn.textContent = "↻ بەردەوامبوون لە نووسین";
-            contBtn.onclick = () => continueLastResponse();
-            footer.appendChild(contBtn);
+            const c = document.createElement("button"); c.type = "button"; c.className = "cont-msg-btn"; c.textContent = "↻ بەردەوامبوون";
+            c.onclick = continueLastResponse; footer.appendChild(c);
           }
-
-          const copyBtn = document.createElement("button");
-          copyBtn.className = "copy-msg-btn";
-          copyBtn.textContent = "کۆپیکردنی هەموو وەڵامەکە";
-          copyBtn.onclick = () => copyToClipboard(m.content, copyBtn);
-          footer.appendChild(copyBtn);
+          const cp = document.createElement("button"); cp.type = "button"; cp.className = "copy-msg-btn"; cp.textContent = "کۆپی";
+          cp.onclick = () => copyToClipboard(m.content, cp); footer.appendChild(cp);
           d.appendChild(footer);
-        } else {
-          d.textContent = m.content;
-        }
-
+        } else d.textContent = m.content;
         box.appendChild(d);
       });
       box.scrollTop = box.scrollHeight;
     }
 
     function renderAttachments() {
-      const el = document.getElementById("attachPreview");
-      el.innerHTML = "";
+      const el = $("attachPreview"); el.innerHTML = "";
       pendingFiles.forEach((f, i) => {
-        const chip = document.createElement("span");
-        chip.className = "attach-chip";
-        chip.textContent = f.name + " ";
-        const x = document.createElement("b");
-        x.textContent = "×";
-        x.style.cursor = "pointer";
-        x.onclick = () => { pendingFiles.splice(i, 1); renderAttachments(); };
-        chip.appendChild(x);
+        const chip = document.createElement("span"); chip.className = "attach-chip";
+        chip.innerHTML = `${escapeHtml(f.name)} <b>×</b>`;
+        chip.querySelector("b").onclick = () => { pendingFiles.splice(i, 1); renderAttachments(); };
         el.appendChild(chip);
       });
     }
 
-    function renderAll() {
-      renderChatList();
-      renderMessages();
-      renderAttachments();
-      updateMemoryInfo();
+    function renderAll() { renderChatList(); renderMessages(); renderAttachments(); updateMemoryInfo(); }
+
+    function switchMode(mode) {
+      const isTerm = mode === "terminal";
+      $("tabChat").classList.toggle("active", !isTerm);
+      $("tabTerm").classList.toggle("active", isTerm);
+      $("messages").classList.toggle("hidden", isTerm);
+      $("composer").classList.toggle("hidden", isTerm);
+      $("terminalView").classList.toggle("active", isTerm);
     }
+
+    $("tabChat").onclick = () => switchMode("chat");
+    $("tabTerm").onclick = () => switchMode("terminal");
 
     function newChat() {
       if (isBusy) return;
       const id = Date.now().toString();
       state.sessions.unshift({ id, title: "چاتی نوێ", messages: [] });
-      state.activeId = id;
-      saveState();
-      renderAll();
-      document.getElementById("sidebar").classList.remove("open");
+      state.activeId = id; saveState(); renderAll(); switchMode("chat"); $("sidebar").classList.remove("open");
     }
-
-    function clearCurrentChat() {
+    $("newChatBtn").onclick = newChat;
+    $("sidebarNewChat").onclick = newChat;
+    $("clearCurrentChatBtn").onclick = () => {
       if (isBusy) return;
-      const session = getActiveSession();
-      session.messages = [];
-      session.title = "چاتی نوێ";
-      saveState();
-      renderAll();
-    }
+      const s = getActiveSession(); s.messages = []; s.title = "چاتی نوێ"; saveState(); renderAll();
+    };
+    $("toggleSidebar").onclick = () => $("sidebar").classList.toggle("open");
 
-    document.getElementById("newChatBtn").onclick = newChat;
-    document.getElementById("sidebarNewChat").onclick = newChat;
-    document.getElementById("clearCurrentChatBtn").onclick = clearCurrentChat;
-    document.getElementById("toggleSidebar").onclick = () => document.getElementById("sidebar").classList.toggle("open");
+    const modal = $("settingsModal");
+    $("openSettings").onclick = () => {
+      $("apiKeyInput").value = state.apiKey; $("modelSelect").value = state.model; $("thinkingSelect").value = state.thinkingLevel;
+      $("maxTokensSelect").value = String(state.maxOutputTokens); $("cppCompilerSelect").value = state.cppCompiler;
+      $("autoContinueCheck").checked = state.autoContinue; $("autoAgentCheck").checked = state.autoAgent;
+      $("maxRetriesSelect").value = String(state.maxRetries); $("bridgeUrlInput").value = state.bridgeUrl;
+      $("rulesInput").value = state.rules; modal.classList.add("open");
+    };
+    $("closeSettings").onclick = () => modal.classList.remove("open");
+    $("saveSettings").onclick = () => {
+      state.apiKey = $("apiKeyInput").value.trim(); state.model = $("modelSelect").value; state.thinkingLevel = $("thinkingSelect").value;
+      state.maxOutputTokens = Number($("maxTokensSelect").value) || 65536; state.cppCompiler = $("cppCompilerSelect").value;
+      state.autoContinue = $("autoContinueCheck").checked; state.autoAgent = $("autoAgentCheck").checked;
+      state.maxRetries = Number($("maxRetriesSelect").value) || 4; state.bridgeUrl = $("bridgeUrlInput").value.trim();
+      state.rules = $("rulesInput").value; saveState(); modal.classList.remove("open"); renderAll();
+    };
+    $("clearKeyBtn").onclick = () => { state.apiKey = ""; $("apiKeyInput").value = ""; saveState(); };
+    $("resetLegacyBtn").onclick = () => { LEGACY_KEYS.forEach(k => localStorage.removeItem(k)); saveState(); alert("پاککرایەوە."); };
 
-    const modal = document.getElementById("settingsModal");
-    document.getElementById("openSettings").onclick = () => {
-      document.getElementById("apiKeyInput").value = state.apiKey;
-      document.getElementById("modelSelect").value = state.model;
-      document.getElementById("thinkingSelect").value = state.thinkingLevel || "medium";
-      document.getElementById("maxTokensSelect").value = String(state.maxOutputTokens || 65536);
-      document.getElementById("cppCompilerSelect").value = state.cppCompiler || "gcc-head";
-      document.getElementById("autoContinueCheck").checked = state.autoContinue !== false;
-      document.getElementById("autoAgentCheck").checked = state.autoAgent !== false;
-      document.getElementById("maxRetriesSelect").value = String(state.maxRetries || 4);
-      document.getElementById("bridgeUrlInput").value = state.bridgeUrl || "";
-      document.getElementById("rulesInput").value = state.rules;
-      modal.classList.add("open");
-    };
-    document.getElementById("closeSettings").onclick = () => modal.classList.remove("open");
-    document.getElementById("saveSettings").onclick = () => {
-      state.apiKey = document.getElementById("apiKeyInput").value.trim();
-      state.model = document.getElementById("modelSelect").value;
-      state.thinkingLevel = document.getElementById("thinkingSelect").value;
-      state.maxOutputTokens = Number(document.getElementById("maxTokensSelect").value) || 65536;
-      state.cppCompiler = document.getElementById("cppCompilerSelect").value;
-      state.autoContinue = document.getElementById("autoContinueCheck").checked;
-      state.autoAgent = document.getElementById("autoAgentCheck").checked;
-      state.maxRetries = Number(document.getElementById("maxRetriesSelect").value) || 4;
-      state.bridgeUrl = document.getElementById("bridgeUrlInput").value.trim();
-      state.rules = document.getElementById("rulesInput").value;
-      saveState();
-      modal.classList.remove("open");
-      renderAll();
-    };
-    document.getElementById("clearKeyBtn").onclick = () => {
-      state.apiKey = "";
-      document.getElementById("apiKeyInput").value = "";
-      saveState();
-    };
-    document.getElementById("resetLegacyBtn").onclick = () => {
-      LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
-      state.model = "gemini-3.5-flash-lite";
-      document.getElementById("modelSelect").value = "gemini-3.5-flash-lite";
-      saveState();
-      alert("سەرۆک، ڕێکخستنە کۆنەکان پاککرانەوە.");
-    };
+    $("attachBtn").onclick = () => $("fileInput").click();
+    $("fileInput").onchange = e => { pendingFiles.push(...e.target.files); e.target.value = ""; renderAttachments(); };
+    $("stopBtn").onclick = () => { if (activeController) activeController.abort(); };
 
-    document.getElementById("attachBtn").onclick = () => document.getElementById("fileInput").click();
-    document.getElementById("fileInput").onchange = (e) => {
-      for (const file of e.target.files) pendingFiles.push(file);
-      e.target.value = "";
-      renderAttachments();
-    };
-
-    document.getElementById("stopBtn").onclick = () => {
-      if (activeController) activeController.abort();
-    };
-
-    // Tabs & Terminal
-    document.getElementById("tabChat").onclick = () => {
-      document.getElementById("tabChat").classList.add("active");
-      document.getElementById("tabTerm").classList.remove("active");
-      document.getElementById("messages").classList.remove("hidden");
-      document.getElementById("terminalView").classList.remove("active");
-    };
-    document.getElementById("tabTerm").onclick = () => {
-      document.getElementById("tabTerm").classList.add("active");
-      document.getElementById("tabChat").classList.remove("active");
-      document.getElementById("messages").classList.add("hidden");
-      document.getElementById("terminalView").classList.add("active");
-    };
-    document.getElementById("initPyodideBtn").onclick = () => runPythonInVfs("print('Pyodide OK')");
-    document.getElementById("runCppBtn").onclick = async () => {
-      const code = state.vfs["main.cpp"] || '#include <iostream>\nint main(){ std::cout << "MAMAHALA C++ OK\\n"; return 0; }';
-      const r = await runCppCode(code);
-      appendTerm(r.output);
-    };
-    document.getElementById("vfsListBtn").onclick = () => appendTerm(Object.keys(state.vfs).join("\n") || "(empty)");
-    document.getElementById("vfsZipBtn").onclick = () => {
-      const entries = Object.entries(state.vfs).map(([name, content]) => ({ name, content }));
-      triggerBlobDownload(buildZipBlob(entries), "mamahala_vfs.zip");
-    };
-    document.getElementById("clearTermBtn").onclick = () => { document.getElementById("termLog").textContent = ""; };
+    $("initPyodideBtn").onclick = () => runPythonInVfs("print('Pyodide OK')");
+    $("runCppBtn").onclick = async () => appendTerm((await runCppCode(state.vfs["main.cpp"] || '#include <iostream>\nint main(){ std::cout << "OK\\n"; return 0; }')).output);
+    $("vfsListBtn").onclick = () => appendTerm(Object.keys(state.vfs).join("\n") || "(empty)");
+    $("vfsZipBtn").onclick = () => triggerBlobDownload(buildZipBlob(Object.entries(state.vfs).map(([name, content]) => ({ name, content }))), "mamahala_vfs.zip");
+    $("clearTermBtn").onclick = () => { $("termLog").textContent = ""; };
 
     async function execTermInput() {
-      const inp = document.getElementById("termInput");
-      const raw = inp.value.trim();
-      if (!raw) return;
-      inp.value = "";
+      const raw = $("termInput").value.trim(); if (!raw) return; $("termInput").value = "";
       appendTerm(`$ ${raw}`);
       if (raw === "ls") return appendTerm(Object.keys(state.vfs).join("\n") || "(empty)");
       if (raw.startsWith("cat ")) return appendTerm(state.vfs[raw.slice(4).trim()] ?? "Not found.");
-      if (raw.startsWith("rm ")) {
-        delete state.vfs[raw.slice(3).trim()];
-        saveState();
-        updateMemoryInfo();
-        return appendTerm("Deleted.");
-      }
+      if (raw.startsWith("rm ")) { delete state.vfs[raw.slice(3).trim()]; saveState(); updateMemoryInfo(); return appendTerm("Deleted."); }
       if (raw.startsWith("py ")) return appendTerm((await runPythonInVfs(raw.slice(3))).output);
-      if (raw.startsWith("cpp ")) {
-        const f = raw.slice(4).trim() || "main.cpp";
-        return appendTerm((await runCppCode(state.vfs[f] || "")).output);
-      }
+      if (raw.startsWith("cpp ")) return appendTerm((await runCppCode(state.vfs[raw.slice(4).trim() || "main.cpp"] || "")).output);
       if (raw.startsWith("bridge ")) return appendTerm((await runBridgeCommand(raw.slice(7))).output);
       appendTerm((await runPythonInVfs(raw)).output);
     }
-    document.getElementById("termRunBtn").onclick = execTermInput;
-    document.getElementById("termInput").onkeydown = e => { if (e.key === "Enter") execTermInput(); };
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(",")[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
+    $("termRunBtn").onclick = execTermInput;
+    $("termInput").onkeydown = e => { if (e.key === "Enter") execTermInput(); };
 
     function setBusyState(busy) {
-      isBusy = busy;
-      document.getElementById("sendBtn").disabled = busy;
-      document.getElementById("sendBtn").textContent = busy ? "چاوەڕێ..." : "ناردن";
-      document.getElementById("stopBtn").style.display = busy ? "inline-block" : "none";
+      isBusy = busy; $("sendBtn").disabled = busy; $("sendBtn").textContent = busy ? "چاوەڕێ..." : "ناردن";
+      $("stopBtn").style.display = busy ? "inline-block" : "none";
     }
 
     async function callGemini(contents, signal) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`;
-      const res = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": state.apiKey
-        },
-        signal,
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${state.model}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": state.apiKey }, signal,
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: state.rules }] },
-          contents,
-          generationConfig: {
-            maxOutputTokens: state.maxOutputTokens || 65536,
-            thinkingConfig: { thinkingLevel: state.thinkingLevel || "medium" }
-          }
+          systemInstruction: { parts: [{ text: state.rules }] }, contents,
+          generationConfig: { maxOutputTokens: state.maxOutputTokens || 65536, thinkingConfig: { thinkingLevel: state.thinkingLevel || "medium" } }
         })
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error.message);
-      const candidate = data.candidates?.[0];
-      const outParts = candidate?.content?.parts || [];
-      const text = outParts.map(p => p.text || "").join("\n").trim();
-      const finishReason = candidate?.finishReason || "STOP";
-      return { text, finishReason };
-    }
-
-    async function runGenerationWithAutoContinue(session, initialContents, originalPrompt) {
-      setBusyState(true);
-      activeController = new AbortController();
-      const assistantMsg = { role: "assistant", content: "" };
-      session.messages.push(assistantMsg);
-
-      let contents = initialContents;
-      let attempts = 0;
-      const maxAttempts = state.autoAgent ? (Number(state.maxRetries) || 4) + 1 : 1;
-
-      try {
-        while (attempts < maxAttempts) {
-          attempts++;
-          let rounds = 0;
-          const maxRounds = state.autoContinue ? 6 : 1;
-          let reply = "";
-
-          while (rounds < maxRounds) {
-            rounds++;
-            setStatus(
-              attempts === 1 && rounds === 1
-                ? "سەرۆک، خەریکی نووسینم..."
-                : `سەرۆک، خولی ${attempts} — بەشی ${rounds}...`
-            );
-            const turnContents = rounds === 1 ? contents : [
-              ...contents,
-              { role: "model", parts: [{ text: reply.slice(-3000) }] },
-              { role: "user", parts: [{ text: "بەردەوام بە لە هەمان شوێن کە وەستا بوو، بەبێ دووبارەکردنەوەی سەرەتا." }] }]
-            ];
-            const { text, finishReason } = await callGemini(turnContents, activeController.signal);
-            if (text) reply = reply ? `${reply}\n${text}` : text;
-            assistantMsg.content = assistantMsg.content ? `${assistantMsg.content}\n\n${text}` : text;
-            saveState();
-            renderAll();
-
-            if (finishReason !== "MAX_TOKENS" || rounds >= maxRounds) break;
-          }
-
-          const blocks = syncBlocksToVfs(reply);
-          if (!state.autoAgent || attempts >= maxAttempts) break;
-
-          const pyBlock = blocks.find(b => b.targetName.endsWith(".py") || b.lang === "python");
-          const cppBlock = blocks.find(b => /\.(c|cpp|cc|cxx)$/i.test(b.targetName) || /^(c|cpp)$/i.test(b.lang));
-          let execResult = null;
-
-          if (state.bridgeUrl && /\b(make|build|run|test)\b/i.test(originalPrompt)) {
-            execResult = await runBridgeCommand("make || python3 main.py");
-            appendTerm(`[Bridge] ${execResult.output}`);
-          } else if (pyBlock) {
-            execResult = await runPythonInVfs(pyBlock.code);
-            appendTerm(`[Pyodide ${pyBlock.targetName}] ${execResult.output}`);
-          } else if (cppBlock) {
-            execResult = await runCppCode(cppBlock.code);
-            appendTerm(`[C/C++ ${cppBlock.targetName}] ${execResult.output}`);
-          } else {
-            break;
-          }
-
-          if (execResult.ok) {
-            assistantMsg.content += `\n\n✅ تەواوم کرد، سەرۆک. دەستکەوت:\n${execResult.output}`;
-            break;
-          } else {
-            appendTerm(`Repairing error in attempt ${attempts}...`);
-            contents = [
-              ...contents,
-              { role: "model", parts: [{ text: reply }] },
-              { role: "user", parts: [{ text: `هەڵە ڕوویدا لە کاتی تاقیکردنەوە:\n${execResult.output}\nکۆدە چاککراوەکە بە تەواوی بنووسەرەوە.` }] }]
-            ];
-          }
-        }
-        setStatus("تەواو بوو، سەرۆک.");
-      } catch (err) {
-        const errText = err.name === "AbortError" ? "نووسین لەلایەن سەرۆکەوە ڕاگیرا." : "سەرۆک، هەڵە: " + err.message;
-        assistantMsg.content = assistantMsg.content ? `${assistantMsg.content}\n\n[${errText}]` : errText;
-        setStatus(errText);
-      } finally {
-        activeController = null;
-        setBusyState(false);
-        saveState();
-        renderAll();
-      }
+      const cand = data.candidates?.[0];
+      return { text: (cand?.content?.parts || []).map(p => p.text || "").join("\n").trim(), finishReason: cand?.finishReason || "STOP" };
     }
 
     async function continueLastResponse() {
       if (isBusy || !state.apiKey) return;
-      const session = getActiveSession();
-      const last = session.messages[session.messages.length - 1];
+      const session = getActiveSession(); const last = session.messages[session.messages.length - 1];
       if (!last || last.role !== "assistant") return;
-
-      const historyContents = session.messages.slice(-16, -1).map(m => ({
-        role: m.role === "user" ? "user" : "model",
-        parts: [{ text: m.content }]
-      }));
-      historyContents.push({ role: "model", parts: [{ text: last.content.slice(-4000) }] });
-      historyContents.push({ role: "user", parts: [{ text: "بەردەوام بە لە هەمان شوێن کە وەستا بوو." }] });
-
-      setBusyState(true);
-      activeController = new AbortController();
+      const contents = session.messages.slice(-16, -1).map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.content }] }));
+      contents.push({ role: "model", parts: [{ text: last.content.slice(-4000) }] }, { role: "user", parts: [{ text: "بەردەوام بە." }] });
+      setBusyState(true); activeController = new AbortController();
       try {
-        setStatus("سەرۆک، درێژە بە نووسین دەدەم...");
-        const { text } = await callGemini(historyContents, activeController.signal);
-        if (text) last.content = `${last.content}\n${text}`;
+        const { text } = await callGemini(contents, activeController.signal);
+        if (text) last.content += "\n" + text;
         syncBlocksToVfs(last.content);
-        setStatus("تەواو بوو، سەرۆک.");
-      } catch (err) {
-        setStatus("هەڵە: " + err.message);
-      } finally {
-        activeController = null;
-        setBusyState(false);
-        saveState();
-        renderAll();
-      }
+      } finally { activeController = null; setBusyState(false); saveState(); renderAll(); }
     }
 
     async function sendMessage() {
       if (isBusy) return;
-      const input = document.getElementById("promptInput");
-      const text = input.value.trim();
+      const text = $("promptInput").value.trim();
       if (!text && !pendingFiles.length) return;
-      if (!state.apiKey) {
-        alert("سەرۆک، تکایە سەرەتا لە ڕێکخستن کلیلی دەستگەیشتن دابنێ.");
-        modal.classList.add("open");
-        return;
-      }
+      if (!state.apiKey) { modal.classList.add("open"); return; }
 
       const session = getActiveSession();
-      const userDisplay = text + (pendingFiles.length ? `\n[فایلەکان: ${pendingFiles.map(f => f.name).join(", ")}]` : "");
-      session.messages.push({ role: "user", content: userDisplay });
+      session.messages.push({ role: "user", content: text + (pendingFiles.length ? `\n[${pendingFiles.map(f => f.name).join(", ")}]` : "") });
       if (session.title === "چاتی نوێ" && text) session.title = text.replace(/\n/g, " ").slice(0, 32);
-      input.value = "";
+      $("promptInput").value = "";
 
       const parts = [];
       for (const file of pendingFiles) {
         if (file.type.startsWith("image/") || file.type === "application/pdf") {
-          const b64 = await fileToBase64(file);
+          const b64 = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result.split(",")[1]); fr.onerror = rej; fr.readAsDataURL(file); });
           parts.push({ inlineData: { mimeType: file.type, data: b64 } });
         } else {
-          const content = await file.text();
-          state.vfs[file.name] = content;
+          const content = await file.text(); state.vfs[file.name] = content;
           parts.push({ text: `--- فایل: ${file.name} ---\n${content.slice(0, 120000)}` });
         }
       }
-      pendingFiles = [];
-      parts.push({ text: text || "سەرۆک، تکایە ئەم فایل/ڕەسمە بە وردی بپشکنە." });
+      pendingFiles = []; parts.push({ text: text || "ئەم فایلە بپشکنە." });
 
-      saveState();
-      renderAll();
+      let contents = session.messages.slice(-16, -1).map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.content }] }));
+      contents.push({ role: "user", parts });
 
-      const historyContents = session.messages.slice(-16, -1).map(m => ({
-        role: m.role === "user" ? "user" : "model",
-        parts: [{ text: m.content }]
-      }));
-      historyContents.push({ role: "user", parts });
+      setBusyState(true); activeController = new AbortController();
+      const assistantMsg = { role: "assistant", content: "" };
+      session.messages.push(assistantMsg); saveState(); renderAll();
 
-      await runGenerationWithAutoContinue(session, historyContents, text);
+      try {
+        let attempts = 0;
+        const maxAttempts = state.autoAgent ? (Number(state.maxRetries) || 4) + 1 : 1;
+        while (attempts < maxAttempts) {
+          attempts++;
+          setStatus(`سەرۆک، خولی ${attempts}...`);
+          let { text: reply, finishReason } = await callGemini(contents, activeController.signal);
+          let rounds = 0;
+          while (state.autoContinue && finishReason === "MAX_TOKENS" && rounds < 5) {
+            rounds++;
+            const next = await callGemini([...contents, { role: "model", parts: [{ text: reply.slice(-3000) }] }, { role: "user", parts: [{ text: "بەردەوام بە." }] }], activeController.signal);
+            reply += "\n" + next.text; finishReason = next.finishReason;
+          }
+          assistantMsg.content = assistantMsg.content ? `${assistantMsg.content}\n\n${reply}` : reply;
+          const blocks = syncBlocksToVfs(reply); saveState(); renderAll();
+          if (!state.autoAgent || attempts >= maxAttempts) break;
+          const pyBlock = blocks.find(b => b.targetName.endsWith(".py") || b.lang === "python");
+          const cppBlock = blocks.find(b => /\.(c|cpp|cc|cxx)$/i.test(b.targetName) || /^(c|cpp)$/i.test(b.lang));
+          let execResult = null;
+          if (pyBlock) { execResult = await runPythonInVfs(pyBlock.code); appendTerm(`[Pyodide] ${execResult.output}`); }
+          else if (cppBlock) { execResult = await runCppCode(cppBlock.code); appendTerm(`[C/C++] ${execResult.output}`); }
+          else break;
+          if (execResult.ok) { assistantMsg.content += `\n\n✅ تەواوم کرد، سەرۆک.\n${execResult.output}`; break; }
+          contents = [...contents, { role: "model", parts: [{ text: reply }] }, { role: "user", parts: [{ text: `هەڵە:\n${execResult.output}\nچاکی بکەرەوە.` }] }];
+        }
+        setStatus("تەواو بوو، سەرۆک.");
+      } catch (err) {
+        assistantMsg.content += `\n\n[هەڵە: ${err.message}]`;
+        setStatus("هەڵە ڕوویدا.");
+      } finally { activeController = null; setBusyState(false); saveState(); renderAll(); }
     }
 
-    document.getElementById("sendBtn").onclick = sendMessage;
+    $("sendBtn").onclick = sendMessage;
     renderAll();
   </script>
 </body>
