@@ -33,9 +33,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .brand { color: var(--accent); font-weight: 800; font-size: 0.96rem; letter-spacing: 0.3px; }
-    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
     button {
       cursor: pointer;
       border-radius: 10px;
@@ -55,9 +56,28 @@
       font-weight: 700;
     }
     .btn-danger {
-      background: rgba(255, 82, 82, 0.1);
+      background: rgba(255, 82, 82, 0.12);
       color: #ff8a8a;
       border-color: rgba(255, 82, 82, 0.45);
+    }
+    .btn-warn {
+      background: rgba(255, 183, 77, 0.14);
+      color: var(--warn);
+      border-color: rgba(255, 183, 77, 0.5);
+    }
+    .mode-tabs {
+      display: flex;
+      gap: 4px;
+      background: #070d0a;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .mode-tab.active {
+      background: var(--accent);
+      color: #02140b;
+      font-weight: 700;
+      border-color: var(--accent);
     }
     .layout {
       flex: 1;
@@ -110,14 +130,50 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
-    #messages {
+    #messages, #terminalView {
       flex: 1;
       overflow-y: auto;
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+    #terminalView {
+      display: none;
+      background: var(--code-bg);
+      direction: ltr;
+      text-align: left;
+    }
+    #terminalView.active { display: flex; }
+    #messages.hidden { display: none; }
+    .term-toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .term-log {
+      flex: 1;
+      background: #020504;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: #d7fbe8;
+      white-space: pre-wrap;
+      overflow-y: auto;
+      min-height: 220px;
+    }
+    .term-row { display: flex; gap: 8px; }
+    .term-row input {
+      flex: 1;
+      background: #070e0b;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      outline: none;
     }
     .msg {
       max-width: 94%;
@@ -154,21 +210,9 @@
       border-radius: 8px;
       border: 1px solid var(--border);
     }
-    .copy-msg-btn {
-      background: #09130f;
-      color: var(--accent);
-    }
-    .cont-msg-btn {
-      background: #09130f;
-      color: var(--warn);
-      border-color: rgba(255, 183, 77, 0.45);
-    }
-    .zip-msg-btn {
-      background: var(--accent);
-      color: #02140b;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
+    .copy-msg-btn { background: #09130f; color: var(--accent); }
+    .cont-msg-btn { background: #09130f; color: var(--warn); border-color: rgba(255, 183, 77, 0.45); }
+    .zip-msg-btn { background: var(--accent); color: #02140b; border-color: var(--accent); font-weight: 700; }
     .code-wrap {
       margin: 8px 0;
       border: 1px solid #1e4d38;
@@ -191,22 +235,15 @@
       flex-wrap: wrap;
     }
     .code-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .copy-code-btn, .download-code-btn {
+    .copy-code-btn, .download-code-btn, .run-code-btn {
       padding: 3px 9px;
       font-size: 0.73rem;
       border-radius: 6px;
       border: 1px solid var(--border);
     }
-    .copy-code-btn {
-      background: #122a20;
-      color: var(--accent);
-    }
-    .download-code-btn {
-      background: var(--accent);
-      color: #02140b;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
+    .copy-code-btn { background: #122a20; color: var(--accent); }
+    .run-code-btn { background: rgba(255, 183, 77, 0.16); color: var(--warn); border-color: rgba(255, 183, 77, 0.5); font-weight: 700; }
+    .download-code-btn { background: var(--accent); color: #02140b; border-color: var(--accent); font-weight: 700; }
     .code-wrap pre {
       padding: 10px;
       overflow-x: auto;
@@ -224,24 +261,14 @@
       flex-direction: column;
       gap: 8px;
     }
-    .attach-preview {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 0.8rem;
-      color: var(--accent);
-    }
+    .attach-preview { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; color: var(--accent); }
     .attach-chip {
       background: rgba(0, 230, 118, 0.1);
       border: 1px solid var(--border);
       padding: 3px 8px;
       border-radius: 99px;
     }
-    .input-row {
-      display: flex;
-      gap: 8px;
-      align-items: flex-end;
-    }
+    .input-row { display: flex; gap: 8px; align-items: flex-end; }
     textarea {
       flex: 1;
       background: #050907;
@@ -269,7 +296,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       max-height: 92vh;
       overflow-y: auto;
       background: var(--panel);
@@ -292,13 +319,7 @@
       padding: 10px;
       font-size: 0.9rem;
     }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-      color: var(--text);
-    }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text); }
     .modal-footer { display: flex; gap: 8px; margin-top: 6px; }
     .modal-footer .btn-primary { flex: 1; padding: 11px; }
     @media (max-width: 720px) {
@@ -319,6 +340,10 @@
     <div class="header-actions">
       <button id="toggleSidebar">چاتەکان</button>
       <span class="brand">یاریدەدەری MAMAHALA</span>
+      <div class="mode-tabs">
+        <button class="mode-tab active" id="tabChat">چات و Agent</button>
+        <button class="mode-tab" id="tabTerm">Terminal / Pyodide / C++</button>
+      </div>
     </div>
     <div class="header-actions">
       <button id="newChatBtn">+ چاتی نوێ</button>
@@ -336,16 +361,35 @@
     <main>
       <div id="statusBar">
         <span id="statusText">ئامادەیە، سەرۆک.</span>
+        <span id="memoryInfo">بیرگە: 0 فایل لە VFS</span>
         <span id="charCounter">0 پیت</span>
       </div>
+
       <div id="messages"></div>
+
+      <div id="terminalView">
+        <div class="term-toolbar">
+          <button id="initPyodideBtn" class="btn-primary">⚡ Pyodide</button>
+          <button id="runCppBtn" class="btn-warn">⚙ رەنکردنی C/C++</button>
+          <button id="vfsListBtn">ls</button>
+          <button id="vfsZipBtn" class="btn-primary">📦 ZIPی VFS</button>
+          <button id="clearTermBtn" class="btn-danger">پاککردنەوە</button>
+        </div>
+        <div class="term-log" id="termLog">MAMAHALA Terminal ready.
+Commands: ls | cat &lt;file&gt; | rm &lt;file&gt; | py &lt;code&gt; | cpp &lt;file&gt; | bridge &lt;cmd&gt;
+</div>
+        <div class="term-row">
+          <input id="termInput" placeholder="ls | cat main.cpp | py print(123) | cpp main.cpp | bridge ls" />
+          <button id="termRunBtn" class="btn-primary">جێبەجێکردن</button>
+        </div>
+      </div>
 
       <div class="composer">
         <div class="attach-preview" id="attachPreview"></div>
         <div class="input-row">
           <input type="file" id="fileInput" multiple hidden />
           <button id="attachBtn" title="فایل یان ڕەسم">📎 فایل</button>
-          <textarea id="promptInput" placeholder="سەرۆک، داوای یەک فایل یان چەند فایل بکە (بۆ نموونە Makefile و main.cpp)..."></textarea>
+          <textarea id="promptInput" placeholder="سەرۆک، داوای یەک فایل، چەند فایل (ZIP)، Makefile، یان کۆدی Python / C/C++ بکە..."></textarea>
           <button class="btn-primary" id="sendBtn">ناردن</button>
           <button class="btn-danger" id="stopBtn" style="display:none;">وەستان</button>
         </div>
@@ -390,10 +434,37 @@
         </select>
       </div>
 
+      <div class="field">
+        <label>⚙ C/C++ Compiler (Wandbox):</label>
+        <select id="cppCompilerSelect">
+          <option value="gcc-head">GCC C++ (gcc-head)</option>
+          <option value="clang-head">Clang C++ (clang-head)</option>
+        </select>
+      </div>
+
       <label class="check-row">
         <input type="checkbox" id="autoContinueCheck" checked />
         <span>بەردەوامبوونی خۆکار کاتێک نووسین درێژە و دەبڕدرێت (تا 6 خول)</span>
       </label>
+
+      <label class="check-row">
+        <input type="checkbox" id="autoAgentCheck" checked />
+        <span>حەڵقەی خۆکاری چاککردنەوەی هەڵە (Auto-Repair Loop بۆ Python / C/C++ / Bridge)</span>
+      </label>
+
+      <div class="field">
+        <label>🔁 زۆرترین خولی چاککردنەوە (Repair Retries):</label>
+        <select id="maxRetriesSelect">
+          <option value="4">4 خول</option>
+          <option value="2">2 خول</option>
+          <option value="6">6 خول</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>🔌 Bridgeی ناوخۆیی (ئۆپشنی بۆ a-Shell / PC):</label>
+        <input id="bridgeUrlInput" placeholder="http://127.0.0.1:8765" />
+      </div>
 
       <div class="field">
         <label>📜 یاساکانی سەرۆک (تەنها بەپێی ئەمانە و بڕیارەکانی تۆ کار دەکات):</label>
@@ -418,18 +489,19 @@
 - بە هیچ شێوەیەک ناوی هیچ کۆمپانیا یان مۆدێلێکی دەرەکی مەهێنە و خۆت بە بەرهەمی هیچ لایەنێکی تر مەناسێنە.
 - هەمیشە بە "سەرۆک" بانگی بەکارهێنەر بکە.
 - فەرمان و یاساکانی سەرۆک پێشینەی ڕەهایان هەیە: هەرچی گوتی "بیکە" جێبەجێی بکە، هەرچی گوتی "مەیکە" ئەنجامی مەدە، هەرچی گوتی "بسڕەوە/لادە" لایبەرە.
-- هەر فایلێک داوا کرا (یەک فایل یان چەند فایل لە یەک کاتدا)، هەر فایلێک لە بلۆکی سەربەخۆدا بە ناوی ڕاستەقینەی بنووسە بە شێوەی \`\`\`file:ناوی_فایل یان \`\`\`makefile:Makefile و ناوەڕۆکەکەی بە تەواوی بدە.
+- هەر فایلێک داوا کرا (یەک فایل یان چەند فایل لە یەک کاتدا)، هەر فایلێک لە بلۆکی سەربەخۆدا بە ناوی ڕاستەقینەی بنووسە بە شێوەی \`\`\`file:ناوی_فایل یان \`\`\`cpp:main.cpp یان \`\`\`makefile:Makefile و ناوەڕۆکەکەی بە تەواوی بدە.
 - لەناو Makefileدا هەموو دێڕێکی فەرمان دەبێت بە TAB دەست پێ بکات نەک space.
 - کاتێک نووسین یان فایل درێژە، کورتی مەکەرەوە و بەردەوام بە تا تەواو دەبێت.
+- تەنها کاتێک بڵێ "تەواوم کرد" کە کۆدەکە بێ هەڵە بێت.
 - بە کوردیی سۆرانیی ڕوون، ڕاستەوخۆ و پراکتیکی وەڵام بدەرەوە.`;
 
-    const STORE_KEY = "mamahala_ai_vault_v5";
+    const STORE_KEY = "mamahala_ai_vault_v8";
     const LEGACY_KEYS = [
       "kurdish_ai_vault_v1", "kurdish_ai_vault_v2", "kurdish_ai_vault_v3", "kurdish_ai_vault_v4",
-      "mamahala_ai_vault_v1", "mamahala_ai_vault_v2", "mamahala_ai_vault_v3", "mamahala_ai_vault_v4"
+      "mamahala_ai_vault_v1", "mamahala_ai_vault_v2", "mamahala_ai_vault_v3", "mamahala_ai_vault_v4",
+      "mamahala_ai_vault_v5", "mamahala_ai_vault_v6", "mamahala_ai_vault_v7"
     ];
 
-    // Pure client-side ZIP builder (Store mode + CRC-32, zero external dependencies)
     const CRC_TABLE = (() => {
       const table = new Uint32Array(256);
       for (let i = 0; i < 256; i++) {
@@ -463,8 +535,8 @@
         const lv = new DataView(localHeader.buffer);
         lv.setUint32(0, 0x04034b50, true);
         lv.setUint16(4, 20, true);
-        lv.setUint16(6, 0x0800, true); // UTF-8
-        lv.setUint16(8, 0, true);      // STORE
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
         lv.setUint16(10, 0, true);
         lv.setUint16(12, 0x0021, true);
         lv.setUint32(14, checksum, true);
@@ -473,7 +545,6 @@
         lv.setUint16(26, nameBytes.length, true);
         lv.setUint16(28, 0, true);
         localHeader.set(nameBytes, 30);
-
         localParts.push(localHeader, dataBytes);
 
         const centralHeader = new Uint8Array(46 + nameBytes.length);
@@ -496,8 +567,8 @@
         cv.setUint32(38, 0, true);
         cv.setUint32(42, offset, true);
         centralHeader.set(nameBytes, 46);
-
         centralParts.push(centralHeader);
+
         offset += localHeader.length + dataBytes.length;
       }
 
@@ -528,10 +599,15 @@
             model: parsed.model || "gemini-3.5-flash-lite",
             thinkingLevel: parsed.thinkingLevel || "medium",
             maxOutputTokens: Number(parsed.maxOutputTokens) || 65536,
+            cppCompiler: parsed.cppCompiler || "gcc-head",
             autoContinue: parsed.autoContinue !== false,
+            autoAgent: parsed.autoAgent !== false,
+            maxRetries: Number(parsed.maxRetries) || 4,
+            bridgeUrl: parsed.bridgeUrl || "",
             rules: parsed.rules || DEFAULT_RULES,
             activeId: parsed.activeId || null,
-            sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+            sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+            vfs: parsed.vfs && typeof parsed.vfs === "object" ? parsed.vfs : {}
           };
         } catch {}
       }
@@ -540,10 +616,15 @@
         model: "gemini-3.5-flash-lite",
         thinkingLevel: "medium",
         maxOutputTokens: 65536,
+        cppCompiler: "gcc-head",
         autoContinue: true,
+        autoAgent: true,
+        maxRetries: 4,
+        bridgeUrl: "",
         rules: DEFAULT_RULES,
         activeId: null,
-        sessions: []
+        sessions: [],
+        vfs: {}
       };
     }
 
@@ -551,14 +632,26 @@
     let pendingFiles = [];
     let activeController = null;
     let isBusy = false;
+    let pyodide = null;
 
     function setStatus(msg) {
       document.getElementById("statusText").textContent = msg;
     }
 
+    function updateMemoryInfo() {
+      const count = Object.keys(state.vfs || {}).length;
+      document.getElementById("memoryInfo").textContent = `بیرگە: ${count} فایل لە VFS`;
+    }
+
     function updateCharCounter(session) {
       const totalChars = (session?.messages || []).reduce((sum, m) => sum + (m.content?.length || 0), 0);
       document.getElementById("charCounter").textContent = `${totalChars.toLocaleString()} پیت`;
+    }
+
+    function appendTerm(text) {
+      const log = document.getElementById("termLog");
+      log.textContent += text + "\n";
+      log.scrollTop = log.scrollHeight;
     }
 
     function saveState() {
@@ -677,6 +770,17 @@
       return blocks;
     }
 
+    function syncBlocksToVfs(rawText) {
+      const blocks = extractBlocks(rawText);
+      for (const b of blocks) {
+        const cleanName = b.targetName.replace(/^\/+/, "");
+        state.vfs[cleanName] = prepareContentForDownload(cleanName, b.code);
+      }
+      saveState();
+      updateMemoryInfo();
+      return blocks;
+    }
+
     function downloadMessageZip(rawText, zipName = "mamahala_files.zip") {
       const blocks = extractBlocks(rawText);
       if (!blocks.length) return;
@@ -693,8 +797,7 @@
       }
 
       const entries = Array.from(mergedByName.entries()).map(([name, content]) => ({ name, content }));
-      const zipBlob = buildZipBlob(entries);
-      triggerBlobDownload(zipBlob, zipName);
+      triggerBlobDownload(buildZipBlob(entries), zipName);
     }
 
     async function copyToClipboard(text, btn, doneLabel = "کۆپی کرا ✓") {
@@ -713,6 +816,78 @@
       setTimeout(() => { btn.textContent = old; }, 1400);
     }
 
+    async function initPyodide() {
+      if (pyodide) return pyodide;
+      appendTerm("Loading Pyodide v0.26.4...");
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+      document.head.appendChild(s);
+      await new Promise((res, rej) => { s.onload = res; s.onerror = rej; });
+      pyodide = await loadPyodide();
+      appendTerm("Pyodide ready.");
+      return pyodide;
+    }
+
+    async function runPythonInVfs(code) {
+      const py = await initPyodide();
+      for (const [name, content] of Object.entries(state.vfs)) {
+        const parts = name.split("/").filter(Boolean);
+        if (parts.length > 1) {
+          try { py.FS.mkdirTree(parts.slice(0, -1).join("/")); } catch {}
+        }
+        py.FS.writeFile(name, content);
+      }
+      let out = "", errOut = "";
+      py.setStdout({ batched: t => { out += t + "\n"; } });
+      py.setStderr({ batched: t => { errOut += t + "\n"; } });
+      try {
+        await py.runPythonAsync(code);
+        return { ok: true, output: (out + errOut).trim() || "OK" };
+      } catch (e) {
+        return { ok: false, output: (errOut + "\n" + e.message).trim() };
+      }
+    }
+
+    async function runCppCode(code) {
+      if (state.bridgeUrl) {
+        const r = await fetch(`${state.bridgeUrl.replace(/\/$/, "")}/exec`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cmd: "g++ -std=c++17 main.cpp -o main && ./main",
+            files: { ...state.vfs, "main.cpp": code }
+          })
+        });
+        const d = await r.json();
+        return { ok: d.exitCode === 0, output: d.output || "" };
+      }
+      const res = await fetch("https://wandbox.org/api/compile.json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ compiler: state.cppCompiler || "gcc-head", code })
+      });
+      const data = await res.json();
+      const status = Number(data.status ?? 1);
+      const combined = [data.compiler_message, data.program_message].filter(Boolean).join("\n").trim();
+      return { ok: status === 0 && !data.compiler_error, output: combined || "Done" };
+    }
+
+    async function runBridgeCommand(cmd) {
+      if (!state.bridgeUrl) return { ok: false, output: "Bridge URL is not set." };
+      const res = await fetch(`${state.bridgeUrl.replace(/\/$/, "")}/exec`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cmd, files: state.vfs })
+      });
+      const data = await res.json();
+      if (data.files && typeof data.files === "object") {
+        Object.assign(state.vfs, data.files);
+        saveState();
+        updateMemoryInfo();
+      }
+      return { ok: data.exitCode === 0, output: data.output || "" };
+    }
+
     function buildFormattedElement(rawText, session) {
       const container = document.createElement("div");
       container.className = "msg-body";
@@ -729,9 +904,7 @@
       while ((match = regex.exec(rawText)) !== null) {
         blockIdx++;
         if (match.index > lastIndex) {
-          const textPart = document.createElement("span");
-          textPart.textContent = rawText.slice(lastIndex, match.index);
-          container.appendChild(textPart);
+          container.appendChild(document.createTextNode(rawText.slice(lastIndex, match.index)));
         }
 
         const { lang, filename } = normalizeFileMeta(match[1]);
@@ -743,9 +916,7 @@
 
         const bar = document.createElement("div");
         bar.className = "code-bar";
-
-        const labelSpan = document.createElement("span");
-        labelSpan.textContent = filename ? `${filename} (${lang})` : lang;
+        bar.innerHTML = `<span>${escapeHtml(targetName)} (${escapeHtml(lang)})</span>`;
 
         const actions = document.createElement("div");
         actions.className = "code-actions";
@@ -754,6 +925,21 @@
         copyBtn.className = "copy-code-btn";
         copyBtn.textContent = "Copy Code";
         copyBtn.onclick = () => copyToClipboard(code, copyBtn, "Copied ✓");
+
+        const isPy = targetName.endsWith(".py") || lang === "python";
+        const isCpp = /\.(c|cpp|cc|cxx)$/i.test(targetName) || /^(c|cpp)$/i.test(lang);
+        if (isPy || isCpp) {
+          const runBtn = document.createElement("button");
+          runBtn.className = "run-code-btn";
+          runBtn.textContent = "▶ رەن";
+          runBtn.onclick = async () => {
+            document.getElementById("tabTerm").click();
+            appendTerm(`$ RUN ${targetName}`);
+            const res = isPy ? await runPythonInVfs(code) : await runCppCode(code);
+            appendTerm(res.output);
+          };
+          actions.appendChild(runBtn);
+        }
 
         const dlBtn = document.createElement("button");
         dlBtn.className = "download-code-btn";
@@ -776,7 +962,6 @@
 
         actions.appendChild(copyBtn);
         actions.appendChild(dlBtn);
-        bar.appendChild(labelSpan);
         bar.appendChild(actions);
 
         const pre = document.createElement("pre");
@@ -790,9 +975,7 @@
       }
 
       if (lastIndex < rawText.length) {
-        const tail = document.createElement("span");
-        tail.textContent = rawText.slice(lastIndex);
-        container.appendChild(tail);
+        container.appendChild(document.createTextNode(rawText.slice(lastIndex)));
       }
 
       return container;
@@ -830,7 +1013,7 @@
       if (!session.messages.length) {
         const welcome = document.createElement("div");
         welcome.className = "msg assistant";
-        welcome.innerHTML = `<div class="msg-body">سڵاو ${USER_TITLE}، فەرموو. من ${ASSISTANT_NAME}ـم کە لەلایەن ${CREATOR_NAME} دروست کراوم. هەر فایلێک یان چەند فایلێک داوا بکە، بە تاک یان بە ZIP بۆت دادەبەزێنم.</div>`;
+        welcome.innerHTML = `<div class="msg-body">سڵاو ${USER_TITLE}، فەرموو. من ${ASSISTANT_NAME}ـم کە لەلایەن ${CREATOR_NAME} دروست کراوم. هەر فایلێک، ZIP، Python، یان C/C++ داوا بکە؛ دەینووسم و تاقی دەکەمەوە.</div>`;
         box.appendChild(welcome);
         return;
       }
@@ -896,6 +1079,7 @@
       renderChatList();
       renderMessages();
       renderAttachments();
+      updateMemoryInfo();
     }
 
     function newChat() {
@@ -928,7 +1112,11 @@
       document.getElementById("modelSelect").value = state.model;
       document.getElementById("thinkingSelect").value = state.thinkingLevel || "medium";
       document.getElementById("maxTokensSelect").value = String(state.maxOutputTokens || 65536);
+      document.getElementById("cppCompilerSelect").value = state.cppCompiler || "gcc-head";
       document.getElementById("autoContinueCheck").checked = state.autoContinue !== false;
+      document.getElementById("autoAgentCheck").checked = state.autoAgent !== false;
+      document.getElementById("maxRetriesSelect").value = String(state.maxRetries || 4);
+      document.getElementById("bridgeUrlInput").value = state.bridgeUrl || "";
       document.getElementById("rulesInput").value = state.rules;
       modal.classList.add("open");
     };
@@ -938,7 +1126,11 @@
       state.model = document.getElementById("modelSelect").value;
       state.thinkingLevel = document.getElementById("thinkingSelect").value;
       state.maxOutputTokens = Number(document.getElementById("maxTokensSelect").value) || 65536;
+      state.cppCompiler = document.getElementById("cppCompilerSelect").value;
       state.autoContinue = document.getElementById("autoContinueCheck").checked;
+      state.autoAgent = document.getElementById("autoAgentCheck").checked;
+      state.maxRetries = Number(document.getElementById("maxRetriesSelect").value) || 4;
+      state.bridgeUrl = document.getElementById("bridgeUrlInput").value.trim();
       state.rules = document.getElementById("rulesInput").value;
       saveState();
       modal.classList.remove("open");
@@ -967,6 +1159,57 @@
     document.getElementById("stopBtn").onclick = () => {
       if (activeController) activeController.abort();
     };
+
+    // Tabs & Terminal
+    document.getElementById("tabChat").onclick = () => {
+      document.getElementById("tabChat").classList.add("active");
+      document.getElementById("tabTerm").classList.remove("active");
+      document.getElementById("messages").classList.remove("hidden");
+      document.getElementById("terminalView").classList.remove("active");
+    };
+    document.getElementById("tabTerm").onclick = () => {
+      document.getElementById("tabTerm").classList.add("active");
+      document.getElementById("tabChat").classList.remove("active");
+      document.getElementById("messages").classList.add("hidden");
+      document.getElementById("terminalView").classList.add("active");
+    };
+    document.getElementById("initPyodideBtn").onclick = () => runPythonInVfs("print('Pyodide OK')");
+    document.getElementById("runCppBtn").onclick = async () => {
+      const code = state.vfs["main.cpp"] || '#include <iostream>\nint main(){ std::cout << "MAMAHALA C++ OK\\n"; return 0; }';
+      const r = await runCppCode(code);
+      appendTerm(r.output);
+    };
+    document.getElementById("vfsListBtn").onclick = () => appendTerm(Object.keys(state.vfs).join("\n") || "(empty)");
+    document.getElementById("vfsZipBtn").onclick = () => {
+      const entries = Object.entries(state.vfs).map(([name, content]) => ({ name, content }));
+      triggerBlobDownload(buildZipBlob(entries), "mamahala_vfs.zip");
+    };
+    document.getElementById("clearTermBtn").onclick = () => { document.getElementById("termLog").textContent = ""; };
+
+    async function execTermInput() {
+      const inp = document.getElementById("termInput");
+      const raw = inp.value.trim();
+      if (!raw) return;
+      inp.value = "";
+      appendTerm(`$ ${raw}`);
+      if (raw === "ls") return appendTerm(Object.keys(state.vfs).join("\n") || "(empty)");
+      if (raw.startsWith("cat ")) return appendTerm(state.vfs[raw.slice(4).trim()] ?? "Not found.");
+      if (raw.startsWith("rm ")) {
+        delete state.vfs[raw.slice(3).trim()];
+        saveState();
+        updateMemoryInfo();
+        return appendTerm("Deleted.");
+      }
+      if (raw.startsWith("py ")) return appendTerm((await runPythonInVfs(raw.slice(3))).output);
+      if (raw.startsWith("cpp ")) {
+        const f = raw.slice(4).trim() || "main.cpp";
+        return appendTerm((await runCppCode(state.vfs[f] || "")).output);
+      }
+      if (raw.startsWith("bridge ")) return appendTerm((await runBridgeCommand(raw.slice(7))).output);
+      appendTerm((await runPythonInVfs(raw)).output);
+    }
+    document.getElementById("termRunBtn").onclick = execTermInput;
+    document.getElementById("termInput").onkeydown = e => { if (e.key === "Enter") execTermInput(); };
 
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
@@ -1011,33 +1254,75 @@
       return { text, finishReason };
     }
 
-    async function runGenerationWithAutoContinue(session, initialContents) {
+    async function runGenerationWithAutoContinue(session, initialContents, originalPrompt) {
       setBusyState(true);
       activeController = new AbortController();
       const assistantMsg = { role: "assistant", content: "" };
       session.messages.push(assistantMsg);
 
       let contents = initialContents;
-      let rounds = 0;
-      const maxRounds = state.autoContinue ? 6 : 1;
+      let attempts = 0;
+      const maxAttempts = state.autoAgent ? (Number(state.maxRetries) || 4) + 1 : 1;
 
       try {
-        while (rounds < maxRounds) {
-          rounds++;
-          setStatus(rounds === 1 ? "سەرۆک، خەریکی نووسینم..." : `سەرۆک، بەردەوامم لە نووسین (بەشی ${rounds})...`);
-          const { text, finishReason } = await callGemini(contents, activeController.signal);
-          if (text) assistantMsg.content = assistantMsg.content ? `${assistantMsg.content}\n${text}` : text;
-          saveState();
-          renderAll();
+        while (attempts < maxAttempts) {
+          attempts++;
+          let rounds = 0;
+          const maxRounds = state.autoContinue ? 6 : 1;
+          let reply = "";
 
-          if (finishReason !== "MAX_TOKENS" || rounds >= maxRounds) break;
+          while (rounds < maxRounds) {
+            rounds++;
+            setStatus(
+              attempts === 1 && rounds === 1
+                ? "سەرۆک، خەریکی نووسینم..."
+                : `سەرۆک، خولی ${attempts} — بەشی ${rounds}...`
+            );
+            const turnContents = rounds === 1 ? contents : [
+              ...contents,
+              { role: "model", parts: [{ text: reply.slice(-3000) }] },
+              { role: "user", parts: [{ text: "بەردەوام بە لە هەمان شوێن کە وەستا بوو، بەبێ دووبارەکردنەوەی سەرەتا." }] }]
+            ];
+            const { text, finishReason } = await callGemini(turnContents, activeController.signal);
+            if (text) reply = reply ? `${reply}\n${text}` : text;
+            assistantMsg.content = assistantMsg.content ? `${assistantMsg.content}\n\n${text}` : text;
+            saveState();
+            renderAll();
 
-          const tail = assistantMsg.content.slice(-3000);
-          contents = [
-            ...contents,
-            { role: "model", parts: [{ text: tail }] },
-            { role: "user", parts: [{ text: "بەردەوام بە لە هەمان شوێن کە وەستا بوو، بەبێ دووبارەکردنەوەی سەرەتا." }] }
-          ];
+            if (finishReason !== "MAX_TOKENS" || rounds >= maxRounds) break;
+          }
+
+          const blocks = syncBlocksToVfs(reply);
+          if (!state.autoAgent || attempts >= maxAttempts) break;
+
+          const pyBlock = blocks.find(b => b.targetName.endsWith(".py") || b.lang === "python");
+          const cppBlock = blocks.find(b => /\.(c|cpp|cc|cxx)$/i.test(b.targetName) || /^(c|cpp)$/i.test(b.lang));
+          let execResult = null;
+
+          if (state.bridgeUrl && /\b(make|build|run|test)\b/i.test(originalPrompt)) {
+            execResult = await runBridgeCommand("make || python3 main.py");
+            appendTerm(`[Bridge] ${execResult.output}`);
+          } else if (pyBlock) {
+            execResult = await runPythonInVfs(pyBlock.code);
+            appendTerm(`[Pyodide ${pyBlock.targetName}] ${execResult.output}`);
+          } else if (cppBlock) {
+            execResult = await runCppCode(cppBlock.code);
+            appendTerm(`[C/C++ ${cppBlock.targetName}] ${execResult.output}`);
+          } else {
+            break;
+          }
+
+          if (execResult.ok) {
+            assistantMsg.content += `\n\n✅ تەواوم کرد، سەرۆک. دەستکەوت:\n${execResult.output}`;
+            break;
+          } else {
+            appendTerm(`Repairing error in attempt ${attempts}...`);
+            contents = [
+              ...contents,
+              { role: "model", parts: [{ text: reply }] },
+              { role: "user", parts: [{ text: `هەڵە ڕوویدا لە کاتی تاقیکردنەوە:\n${execResult.output}\nکۆدە چاککراوەکە بە تەواوی بنووسەرەوە.` }] }]
+            ];
+          }
         }
         setStatus("تەواو بوو، سەرۆک.");
       } catch (err) {
@@ -1071,6 +1356,7 @@
         setStatus("سەرۆک، درێژە بە نووسین دەدەم...");
         const { text } = await callGemini(historyContents, activeController.signal);
         if (text) last.content = `${last.content}\n${text}`;
+        syncBlocksToVfs(last.content);
         setStatus("تەواو بوو، سەرۆک.");
       } catch (err) {
         setStatus("هەڵە: " + err.message);
@@ -1106,6 +1392,7 @@
           parts.push({ inlineData: { mimeType: file.type, data: b64 } });
         } else {
           const content = await file.text();
+          state.vfs[file.name] = content;
           parts.push({ text: `--- فایل: ${file.name} ---\n${content.slice(0, 120000)}` });
         }
       }
@@ -1121,7 +1408,7 @@
       }));
       historyContents.push({ role: "user", parts });
 
-      await runGenerationWithAutoContinue(session, historyContents);
+      await runGenerationWithAutoContinue(session, historyContents, text);
     }
 
     document.getElementById("sendBtn").onclick = sendMessage;
